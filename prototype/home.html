@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141216">
+<title>Empathway: a quiet place to land</title>
+<link rel="icon" href="assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=gambetta@400,500,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<!-- Prototype only: one static file to preview the look. Real build moves to Next.js per the design plan. -->
+<style>
+  :root {
+    --desk: #DCCBAE; --paper: #F6F0E4; --paper-2: #EFE6D4; --kraft: #C59F76; --kraft-dark: #A9825A;
+    --ink: #2A2730; --ink-soft: #5A5560; --pencil: #8C877F;
+    --sage: #7F9A7A; --sage-ink: #4C6849; --dusk: #6F8BA6; --rose: #C98C84; --mustard: #E2B65E;
+    --shadow: 0 1px 2px rgb(42 39 48 / .16), 0 6px 14px rgb(42 39 48 / .10);
+    --shadow-lift: 0 3px 6px rgb(42 39 48 / .16), 0 16px 30px rgb(42 39 48 / .14);
+    --display: "Gambetta", Georgia, serif;
+    --body: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+    --hand: "Reenie Beanie", "Segoe Print", cursive;
+    --ease: cubic-bezier(.22, .61, .36, 1);
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .15 0 0 0 0 .19 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --fibres: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--desk) var(--fibres); color: var(--ink); font: 400 1.125rem/1.6 var(--body); overflow-x: hidden; }
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: .1; background-image: var(--grain); mix-blend-mode: multiply; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+  figure { margin: 0; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 500; line-height: 1.12; margin: 0; text-wrap: balance; }
+  p { margin: 0; text-wrap: pretty; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--paper); padding: 8px 16px; z-index: 100; }
+  .skip:focus { left: 8px; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; position: relative; }
+  .hand { font-family: var(--hand); line-height: 1.05; color: var(--ink); }
+  [data-speed], [data-depth] { will-change: translate; }
+
+  /* ---------- paper materials ---------- */
+  .sheet { background-color: var(--paper); box-shadow: var(--shadow); position: relative; }
+  .torn-b { clip-path: polygon(0 0, 100% 0, 100% 96%, 96% 98.5%, 91% 96.5%, 86% 99%, 80% 97%, 73% 99.5%, 67% 97.2%, 60% 99%, 54% 96.8%, 47% 99.4%, 41% 97%, 34% 99%, 27% 96.6%, 21% 99.3%, 14% 97.1%, 8% 99%, 3% 97%, 0 98.5%); }
+  .torn-t { clip-path: polygon(0 2%, 5% .5%, 11% 2.5%, 17% .3%, 24% 2.2%, 31% .6%, 38% 2.6%, 45% .4%, 52% 2.4%, 59% .5%, 66% 2.3%, 73% .2%, 80% 2.5%, 87% .6%, 94% 2.4%, 100% .8%, 100% 100%, 0 100%); }
+  .grid-paper { background-color: #F3F1EA; background-image: linear-gradient(rgb(111 139 166 / .22) 1px, transparent 1px), linear-gradient(90deg, rgb(111 139 166 / .22) 1px, transparent 1px); background-size: 18px 18px; }
+  .ruled { background-color: #FBF8F1; background-image: linear-gradient(90deg, transparent 52px, rgb(201 140 132 / .55) 52px 54px, transparent 54px), repeating-linear-gradient(transparent 0 31px, rgb(111 139 166 / .28) 31px 32px); }
+  .kraft { background-color: var(--kraft); background-image: var(--fibres), var(--grain); }
+
+  /* washi tape */
+  .tape { position: absolute; height: 30px; width: 120px; z-index: 3; opacity: .9; box-shadow: 0 1px 1px rgb(42 39 48 / .08);
+    clip-path: polygon(1.5% 6%, 0 26%, 2% 48%, 0 72%, 1.5% 95%, 98.5% 92%, 100% 70%, 98% 49%, 100% 27%, 98.5% 5%); }
+  .tape.mustard { background: rgb(226 182 94 / .7); }
+  .tape.stripe { background: repeating-linear-gradient(135deg, rgb(201 140 132 / .75) 0 8px, rgb(246 240 228 / .75) 8px 16px); }
+  .tape.dots { background-color: rgb(127 154 122 / .65); background-image: radial-gradient(rgb(246 240 228 / .9) 2px, transparent 2.5px); background-size: 12px 12px; }
+  .tape.grid { background-color: rgb(111 139 166 / .45); background-image: linear-gradient(rgb(246 240 228 / .6) 1px, transparent 1px), linear-gradient(90deg, rgb(246 240 228 / .6) 1px, transparent 1px); background-size: 8px 8px; }
+  .tape.kraft-t { background: rgb(197 159 118 / .8); }
+
+  /* polaroid */
+  .polaroid { position: absolute; background: #FCFAF5; padding: 12px 12px 14px; box-shadow: var(--shadow); }
+  .polaroid .ph { aspect-ratio: 1; background-size: cover; position: relative; overflow: hidden; }
+  .polaroid .ph::after { content: ""; position: absolute; inset: 0; background: var(--grain); opacity: .5; mix-blend-mode: multiply; }
+  .polaroid figcaption { font-family: var(--hand); font-size: 1.5rem; text-align: center; margin-top: 8px; line-height: 1; }
+  /* placeholder "photos": soft scenes until real ones exist */
+  .ph.sky { background: linear-gradient(180deg, #E9C9A8 0%, #E7B9A0 35%, #B7A7B4 70%, #7F8FA8 100%); }
+  .ph.sky::before { content: ""; position: absolute; left: -10%; right: -10%; bottom: -30%; height: 60%; border-radius: 50%; background: #5E6E5A; }
+  .ph.sea { background: linear-gradient(180deg, #DDE4E6 0%, #BFD0D6 45%, #7F9DAE 46%, #6A8798 100%); }
+  .ph.field { background: linear-gradient(180deg, #F1E3C4 0%, #E8D5AE 50%, #A9B27F 51%, #7F9A6A 100%); }
+  .ph.tea { background: radial-gradient(circle at 50% 55%, #8C5E3C 0 22%, #F3ECE0 23% 31%, transparent 32%), linear-gradient(180deg, #D9C3A5, #C4A27E); }
+  .ph.window { background: linear-gradient(90deg, transparent 48%, #6B5B4E 48% 52%, transparent 52%), linear-gradient(180deg, transparent 48%, #6B5B4E 48% 52%, transparent 52%), linear-gradient(180deg, #CFE0E6, #F1E6CF); }
+
+  /* postage stamp */
+  .stamp { position: absolute; width: 112px; padding: 9px; background: #FCFAF5; filter: drop-shadow(0 2px 3px rgb(42 39 48 / .18));
+    -webkit-mask: radial-gradient(circle 4px, transparent 97%, #000) -4px -4px / 12px 12px, linear-gradient(#000 0 0) 6px 6px / calc(100% - 12px) calc(100% - 12px) no-repeat;
+    mask: radial-gradient(circle 4px, transparent 97%, #000) -4px -4px / 12px 12px, linear-gradient(#000 0 0) 6px 6px / calc(100% - 12px) calc(100% - 12px) no-repeat; }
+  .stamp .in { background: #E9E2D2; border: 1px solid rgb(42 39 48 / .25); padding: 8px 6px 6px; text-align: center; }
+  .stamp .in img { width: 70px; margin: 0 auto 2px; }
+  .stamp .in span { font-size: .625rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+  .postmark { position: absolute; width: 110px; height: 110px; border: 2px solid rgb(76 104 73 / .55); border-radius: 50%; display: grid; place-items: center; text-align: center; font-size: .6875rem; letter-spacing: .16em; text-transform: uppercase; color: rgb(76 104 73 / .75); }
+  .postmark::before, .postmark::after { content: ""; position: absolute; left: 100%; width: 90px; height: 2px; background: repeating-linear-gradient(90deg, rgb(76 104 73 / .5) 0 60%, transparent 60% 100%); }
+  .postmark::before { top: 40%; } .postmark::after { top: 58%; }
+
+  /* sticky note */
+  .sticky { position: absolute; width: 190px; padding: 26px 20px 22px; background: #F2DA8C; box-shadow: 0 2px 2px rgb(42 39 48 / .12), 6px 12px 18px -8px rgb(42 39 48 / .3); font-family: var(--hand); font-size: 1.75rem; line-height: 1.05; }
+  .sticky::after { content: ""; position: absolute; right: 0; bottom: 0; width: 26px; height: 26px; background: linear-gradient(135deg, #E3C66F 50%, rgb(42 39 48 / .12) 50%); }
+  .sticky.pink { background: #EDC2BA; } .sticky.pink::after { background: linear-gradient(135deg, #DDAA9F 50%, rgb(42 39 48 / .12) 50%); }
+
+  /* label maker strip */
+  .label { position: absolute; display: inline-block; background: #2E3A2C; color: #F2EEE4; padding: 6px 14px 5px; font: 600 .8125rem/1 var(--body); letter-spacing: .22em; text-transform: uppercase; box-shadow: var(--shadow); text-shadow: 0 1px 0 rgb(0 0 0 / .35); white-space: nowrap; }
+  .label.rose { background: #9C5F58; }
+
+  /* ticket */
+  .ticket { position: absolute; width: 250px; padding: 18px 60px 18px 22px; color: var(--ink); box-shadow: var(--shadow);
+    -webkit-mask: radial-gradient(circle 10px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 10px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle 10px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 10px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat; }
+  .ticket::after { content: ""; position: absolute; right: 46px; top: 10px; bottom: 10px; border-left: 2px dashed rgb(42 39 48 / .35); }
+  .ticket small { display: block; font-size: .625rem; letter-spacing: .2em; text-transform: uppercase; color: rgb(42 39 48 / .7); }
+  .ticket b { display: block; font-family: var(--display); font-weight: 500; font-size: 1.375rem; line-height: 1.15; margin-top: 4px; }
+  .ticket .no { position: absolute; right: 8px; top: 50%; transform: translateY(-50%) rotate(90deg); font-size: .625rem; letter-spacing: .2em; color: rgb(42 39 48 / .7); }
+
+  .clip { position: absolute; width: 26px; z-index: 4; color: #8E949A; filter: drop-shadow(0 1px 1px rgb(42 39 48 / .25)); }
+  .doodle { position: absolute; color: var(--ink); pointer-events: none; }
+  .ring { position: absolute; width: 150px; height: 150px; border-radius: 50%; border: 9px solid rgb(140 94 60 / .12); box-shadow: inset 0 0 0 2px rgb(140 94 60 / .08); filter: blur(.5px); }
+
+  /* ---------- header ---------- */
+  header { position: absolute; top: 0; left: 0; right: 0; z-index: 20; padding: 18px 0; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand img { width: 54px; }
+  .brand span { font-family: var(--display); font-size: 1.375rem; font-weight: 600; letter-spacing: .04em; }
+  .tabs { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
+  .tabs a { display: block; padding: 10px 18px 8px; text-decoration: none; font-weight: 600; font-size: .9375rem; background: var(--paper); border-radius: 6px 6px 0 0; box-shadow: 0 -1px 2px rgb(42 39 48 / .08); transition: translate .2s var(--ease); }
+  .tabs li:nth-child(2) a { background: #E4EBDF; } .tabs li:nth-child(3) a { background: #F2DA8C; } .tabs li:nth-child(4) a { background: #EDD2CC; }
+  .tabs a:hover { translate: 0 -3px; }
+  @media (max-width: 760px) { .tabs { display: none; } }
+
+  /* buttons */
+  .btn { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 14px 26px; font: 600 1.0625rem/1 var(--body); text-decoration: none; border-radius: 6px; background: var(--sage-ink); color: #F6F0E4; box-shadow: 0 2px 0 #34492F, var(--shadow); transition: translate .2s var(--ease), box-shadow .2s var(--ease); touch-action: manipulation; }
+  .btn:hover { translate: 0 -2px; box-shadow: 0 4px 0 #34492F, var(--shadow-lift); }
+  .btn:active { translate: 0 1px; box-shadow: 0 1px 0 #34492F, var(--shadow); }
+  .link { font-weight: 600; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+  .arrow { display: inline-block; transition: translate .2s var(--ease); }
+  a:hover .arrow { translate: 4px 0; }
+
+  /* ---------- intro ---------- */
+  #intro { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: var(--paper); transform-origin: 50% 0; cursor: pointer; }
+  #intro .inner { text-align: center; }
+  #intro img { width: min(300px, 60vw); margin: 0 auto; clip-path: inset(0 100% 0 0); animation: ink 1.3s var(--ease) .15s forwards; }
+  #intro .word { margin-top: 18px; font-family: var(--display); font-weight: 600; font-size: clamp(1.4rem, 3vw, 2rem); letter-spacing: .32em; padding-left: .32em; }
+  #intro .word span { display: inline-block; opacity: 0; translate: 0 10px; animation: rise .5s var(--ease) forwards; }
+  #intro .skip-hint { position: absolute; bottom: 28px; left: 0; right: 0; text-align: center; font-size: .875rem; color: var(--ink-soft); opacity: 0; animation: rise .4s .8s forwards; }
+  #intro.out { animation: lift .9s cubic-bezier(.6, 0, .3, 1) forwards; }
+  @keyframes ink { to { clip-path: inset(0 0 0 0); } }
+  @keyframes rise { to { opacity: 1; translate: 0 0; } }
+  @keyframes lift { to { transform: perspective(1400px) rotateX(78deg) translateY(-40px); opacity: 0; visibility: hidden; } }
+  body.intro-on { overflow: hidden; }
+
+  /* ---------- 3D scroll story ---------- */
+  .story3d { position: relative; height: 460vh; }
+  .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; perspective: 1100px; perspective-origin: 50% 46%; --sx: 1;
+    background: radial-gradient(ellipse at 50% 45%, transparent 40%, rgb(80 58 36 / .28) 100%); }
+  .world { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .it { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; will-change: transform, opacity;
+    transform: translate(-50%, -50%) translate3d(calc(var(--x) * var(--sx)), var(--y), var(--z)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotate(var(--r, 0deg)); }
+  .it.polaroid, .it.sticky, .it.stamp, .it.ticket, .it.label, .it.postmark, .it.ring { position: absolute; }
+  /* paper thickness: a hairline edge + a soft contact shadow */
+  .it.polaroid, .it .sheet, .it.grid-card, .it.ticket { box-shadow: 0 0 0 .5px rgb(42 39 48 / .12), 0 2px 1px rgb(42 39 48 / .08), 0 24px 40px -12px rgb(42 39 48 / .35); }
+  .chapter { width: min(600px, 88vw); }
+  .chapter .paper { padding: 52px 52px 60px; }
+  .chapter .tape { z-index: 6; }
+  .chapter .note { font-size: 2rem; color: var(--ink-soft); padding-right: 120px; }
+  .chapter h1, .chapter h2 { font-size: clamp(2.3rem, 4.8vw, 3.6rem); letter-spacing: -.015em; margin: 14px 0 18px; }
+  .chapter .lead { color: var(--ink-soft); max-width: 42ch; }
+  .chapter .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 28px; }
+  .chapter .bigmark { position: absolute; right: 36px; top: 26px; width: 116px; rotate: 4deg; }
+  .grid-card { width: 270px; height: 200px; }
+  .scroll-hint { position: absolute; left: 0; right: 0; bottom: 26px; z-index: 5; text-align: center; font-family: var(--hand); font-size: 1.75rem; color: var(--ink-soft); pointer-events: none; transition: opacity .4s; }
+  .scroll-hint svg { display: block; margin: 2px auto 0; width: 22px; animation: nudge 1.8s ease-in-out infinite; }
+  @keyframes nudge { 50% { translate: 0 6px; } }
+  .progress { position: absolute; right: 26px; top: 50%; translate: 0 -50%; z-index: 5; display: grid; gap: 10px; pointer-events: none; }
+  .progress i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ink); transition: background-color .3s; }
+  .progress i.on { background: var(--ink); }
+
+  /* static fallback: reduced motion */
+  .flat .story3d { height: auto; }
+  .flat .stage { position: relative; height: auto; overflow: visible; perspective: none; padding: 40px 0 80px; background: none; }
+  .flat .world { position: relative; display: grid; gap: 56px; justify-items: center; }
+  .flat .it { position: relative; left: auto; top: auto; transform: rotate(var(--r, 0deg)); }
+  .flat .it:not(.chapter) { display: none; }
+  .flat .scroll-hint, .flat .progress { display: none; }
+
+  /* 3D landing + tilt for cards further down */
+  .land { transition: transform .8s var(--ease), opacity .8s var(--ease); transform: perspective(1000px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); }
+  .land.pending { transform: perspective(1000px) rotateX(38deg) translateY(60px) translateZ(-160px); opacity: 0; }
+  .land.tilting { transition: transform .35s var(--ease); }
+
+  /* ---------- section scaffolding ---------- */
+  section { position: relative; padding: 120px 0; }
+  .sec-title { position: relative; display: inline-block; padding: 14px 30px 12px; margin-bottom: 18px; }
+  .sec-title h2 { font-size: clamp(1.9rem, 3.4vw, 2.75rem); }
+  .sec-sub { max-width: 52ch; color: var(--ink-soft); margin-bottom: 48px; }
+
+  /* mood: notebook page */
+  .notebook { position: relative; max-width: 860px; margin: 0 auto; padding: 56px 56px 64px 104px; rotate: .6deg; }
+  .notebook::before { content: ""; position: absolute; left: 18px; top: 24px; bottom: 24px; width: 22px; background: radial-gradient(circle 8px at 11px 50%, var(--desk) 7px, rgb(42 39 48 / .25) 8px, transparent 9px) 0 0 / 22px 46px repeat-y; }
+  .notebook h2 { font-size: clamp(1.9rem, 3.4vw, 2.75rem); }
+  .notebook .hint { font-family: var(--hand); font-size: 1.75rem; color: var(--rose); }
+  .slips { display: flex; flex-wrap: wrap; gap: 18px 16px; list-style: none; margin: 32px 0 0; padding: 0; }
+  .slip { position: relative; min-height: 48px; padding: 10px 22px; border: 0; cursor: pointer; background: #FFFDF7; color: var(--ink); font: 400 1.0625rem/1.4 var(--body); box-shadow: 0 1px 2px rgb(42 39 48 / .18);
+    clip-path: polygon(0 6%, 7% 0, 19% 5%, 33% 1%, 51% 5%, 66% 0, 83% 4%, 100% 2%, 99% 95%, 86% 100%, 70% 94%, 52% 100%, 34% 95%, 16% 100%, 2% 95%);
+    rotate: var(--r); transition: rotate .25s var(--ease), translate .25s var(--ease), background-color .25s var(--ease); touch-action: manipulation; }
+  .slip:hover { rotate: 0deg; translate: 0 -2px; }
+  .slip[aria-pressed="true"] { rotate: 0deg; background: #E4EBDF; }
+  .slip[aria-pressed="true"]::before { content: ""; position: absolute; top: 5px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #E7AFA7, var(--rose) 60%, #8E5650); }
+  .reply { margin-top: 36px; position: relative; max-width: 520px; }
+  .reply[hidden] { display: none; }
+  .reply .sticky { position: relative; width: auto; font-size: 1.9rem; rotate: -1.5deg; padding: 28px 28px 26px; }
+  .reply .sticky .link { display: inline-block; margin-top: 10px; font: 600 1rem/1.3 var(--body); }
+  .nb-doodle { right: 36px; top: 40px; width: 92px; rotate: 8deg; }
+  .nb-tape { right: 120px; top: -12px; rotate: 3deg; }
+  .nb-pol { right: -70px; bottom: 30px; width: 170px; rotate: 7deg; }
+
+  /* four rooms */
+  .rooms { position: relative; height: 900px; }
+  .room { position: absolute; display: block; text-decoration: none; transition: box-shadow .3s var(--ease); }
+  .room:hover { box-shadow: var(--shadow-lift); }
+  .room h3 { font-size: 1.75rem; margin-bottom: 8px; }
+  .room p { color: var(--ink-soft); }
+  .room .go { display: inline-block; margin-top: 14px; font-weight: 600; }
+  /* envelope */
+  .r-talk { left: 2%; top: 30px; width: 460px; rotate: -2deg; }
+  .envelope { position: relative; height: 270px; box-shadow: var(--shadow); }
+  .envelope::before { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, transparent 49.6%, rgb(42 39 48 / .1) 50%, transparent 50.4%), linear-gradient(20deg, transparent 49.6%, rgb(42 39 48 / .1) 50%, transparent 50.4%); }
+  .envelope .flap { position: absolute; left: 0; right: 0; top: 0; height: 54%; clip-path: polygon(0 0, 100% 0, 50% 100%); filter: brightness(.95); }
+  .letter-out { position: absolute; left: 34px; right: 34px; bottom: 120px; padding: 26px 28px 30px; z-index: 2; rotate: 2deg; }
+  /* index card on cork-ish board */
+  .r-work { left: 54%; top: 0; width: 400px; rotate: 2.5deg; }
+  .index { padding: 30px 30px 34px; background-color: #FFFDF7; background-image: linear-gradient(transparent 52px, rgb(201 140 132 / .6) 52px 54px, transparent 54px), repeating-linear-gradient(transparent 0 29px, rgb(111 139 166 / .25) 29px 30px); background-position: 0 0, 0 54px; box-shadow: var(--shadow); }
+  .pin { position: absolute; top: -8px; left: 50%; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #E7AFA7, var(--rose) 55%, #7E4A45); box-shadow: 2px 4px 4px rgb(42 39 48 / .3); z-index: 3; }
+  /* ticket room */
+  .r-sess { left: 8%; top: 500px; rotate: 3deg; }
+  .r-sess .bigticket { position: relative; width: 470px; padding: 30px 120px 32px 34px; box-shadow: var(--shadow);
+    -webkit-mask: radial-gradient(circle 14px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 14px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle 14px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 14px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat; }
+  .bigticket::after { content: ""; position: absolute; right: 92px; top: 14px; bottom: 14px; border-left: 2px dashed rgb(42 39 48 / .35); }
+  .bigticket .no { position: absolute; right: 24px; top: 50%; transform: translateY(-50%) rotate(90deg); font-size: .75rem; letter-spacing: .24em; text-transform: uppercase; color: #3E3A42; }
+  .bigticket p { color: #3E3A42; }
+  /* folded blank page with breathing circle */
+  .r-reset { left: 58%; top: 450px; width: 380px; rotate: -1.5deg; }
+  .blank { padding: 34px 32px 36px; }
+  .blank::after { content: ""; position: absolute; right: 0; top: 0; width: 46px; height: 46px; background: linear-gradient(225deg, var(--desk) 50%, #E3D8C4 50%); box-shadow: -2px 2px 3px rgb(42 39 48 / .12); }
+  .breath { width: 74px; height: 74px; border-radius: 50%; border: 2px solid var(--sage); display: grid; place-items: center; margin-bottom: 18px; }
+  .breath i { width: 40px; height: 40px; border-radius: 50%; background: rgb(127 154 122 / .35); animation: breathe 8s ease-in-out infinite; }
+  @keyframes breathe { 0%, 100% { transform: scale(.55); } 45%, 55% { transform: scale(1.5); } }
+  .rooms-deco1 { left: 44%; top: 360px; width: 40px; }
+  .rooms-label { left: 40%; top: 420px; rotate: -6deg; }
+  .rooms-stamp { left: 40%; top: 640px; rotate: -8deg; }
+
+  /* stories on a string */
+  .line-wrap { position: relative; height: 520px; }
+  .string { position: absolute; left: -5%; right: -5%; top: 40px; height: 80px; color: #8C7A66; }
+  .story { position: absolute; top: 70px; width: 230px; transform-origin: 50% 0; }
+  .story .polaroid { position: relative; }
+  .story .polaroid .ph { aspect-ratio: 4 / 3.4; }
+  .story figcaption { font-size: 1.45rem !important; text-align: left !important; padding: 0 4px; }
+  .peg { position: absolute; top: -26px; left: 50%; width: 16px; height: 46px; margin-left: -8px; background: linear-gradient(90deg, #C9A57E, #E2C49E 50%, #B89068); border-radius: 3px; box-shadow: 1px 2px 3px rgb(42 39 48 / .25); z-index: 3; }
+  .peg::after { content: ""; position: absolute; left: 2px; right: 2px; top: 16px; height: 6px; background: #9F9AA2; border-radius: 2px; }
+  .s1 { left: 4%; rotate: -4deg; } .s2 { left: 28%; top: 92px; rotate: 3deg; } .s3 { left: 52%; top: 86px; rotate: -2deg; } .s4 { left: 76%; top: 70px; rotate: 5deg; }
+  .sample { position: absolute; left: 0; bottom: 0; font-size: .8125rem; color: var(--ink-soft); }
+
+  /* footer */
+  footer { position: relative; margin-top: 40px; padding: 100px 0 56px; }
+  footer .sheet { position: absolute; inset: 0; }
+  footer .wrap { z-index: 2; }
+  .crisis { max-width: 660px; background: #FFFDF7; padding: 26px 30px; border: 2px solid var(--ink); position: relative; }
+  .crisis h2 { font-family: var(--body); font-weight: 600; font-size: 1.125rem; margin-bottom: 8px; }
+  .crisis a { font-weight: 600; }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px; margin-top: 56px; }
+  .foot .brand img { width: 70px; }
+  .foot nav ul { display: flex; gap: 24px; list-style: none; margin: 0; padding: 0; }
+  .foot nav a { text-decoration: none; font-weight: 600; }
+  .foot small { display: block; width: 100%; color: var(--ink-soft); font-size: .875rem; }
+  .f-sticky { right: 4%; top: 40px; rotate: 5deg; z-index: 3; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1100px) {
+    .nb-pol { display: none; }
+  }
+  @media (max-width: 900px) {
+    .stage { --sx: .42; }
+    .chapter .paper { padding: 40px 26px 46px; }
+    .chapter .note { padding-right: 0; font-size: 1.7rem; }
+    .chapter .bigmark { display: none; }
+    .it.m-hide { display: none; }
+    .progress { right: 10px; }
+    .notebook { padding: 44px 24px 48px 64px; }
+    .notebook::before { left: 8px; }
+    .rooms { height: auto; display: grid; gap: 48px; }
+    .room { position: relative; left: auto !important; top: auto !important; width: auto !important; }
+    .r-sess .bigticket { width: auto; }
+    .rooms .doodle, .rooms .label, .rooms .stamp { display: none; }
+    .line-wrap { height: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 48px 20px; padding-top: 60px; padding-bottom: 40px; }
+    .story { position: relative; left: auto !important; top: auto !important; width: auto; }
+    .string { display: none; }
+    section { padding: 80px 0; }
+    .f-sticky { display: none; }
+  }
+  @media (max-width: 520px) { .line-wrap { grid-template-columns: 1fr; } .story { max-width: 260px; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
+  }
+
+  /* ================= NIGHT ALBUM: the default theme =================
+     A black-page photo album: charcoal desk, dark pages, white gel pen.
+     The cream palette above becomes the optional light mode later. */
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --desk: #141216; --paper: #1F1C22; --paper-2: #2A262D; --kraft: #5A4634; --kraft-dark: #47372A;
+    --ink: #ECE5D8; --ink-soft: #B5ADA2; --pencil: #7D766E; --gel: #F1EBDF;
+    --sage: #93B08D; --sage-ink: #93B08D; --dusk: #8FA6BD; --rose: #D79A92; --mustard: #C9A35A;
+    --shadow: 0 1px 2px rgb(0 0 0 / .5), 0 8px 18px rgb(0 0 0 / .35);
+    --shadow-lift: 0 3px 6px rgb(0 0 0 / .5), 0 18px 34px rgb(0 0 0 / .45);
+    --fibres: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .26 0 0 0 0 .22 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  }
+  [data-theme="dark"] body::before { filter: invert(1); mix-blend-mode: soft-light; opacity: .22; }
+  [data-theme="dark"] img[src*="logo-mark"] { filter: invert(.9) sepia(.25); }
+  [data-theme="dark"] #intro { background: var(--desk); }
+  [data-theme="dark"] .stage { background: radial-gradient(ellipse at 50% 45%, transparent 35%, rgb(0 0 0 / .6) 100%); }
+  [data-theme="dark"] .tape { opacity: .62; }
+  [data-theme="dark"] .grid-paper { background-color: #232027; background-image: linear-gradient(rgb(236 229 216 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(236 229 216 / .07) 1px, transparent 1px); }
+  [data-theme="dark"] .ruled { background-color: #1F1C22; background-image: linear-gradient(90deg, transparent 52px, rgb(215 154 146 / .35) 52px 54px, transparent 54px), repeating-linear-gradient(transparent 0 31px, rgb(143 166 189 / .14) 31px 32px); }
+  [data-theme="dark"] .polaroid { background: #CBC2B2; }
+  [data-theme="dark"] .polaroid figcaption { color: #2A2730; }
+  [data-theme="dark"] .ph { filter: brightness(.8) saturate(.85); }
+  [data-theme="dark"] .stamp { background: #BDB4A5; }
+  [data-theme="dark"] .stamp .in { background: #2A262D; border-color: rgb(236 229 216 / .2); }
+  [data-theme="dark"] .stamp .in span { color: var(--ink-soft); }
+  [data-theme="dark"] .postmark { border-color: rgb(147 176 141 / .5); color: rgb(147 176 141 / .75); }
+  [data-theme="dark"] .postmark::before, [data-theme="dark"] .postmark::after { background: repeating-linear-gradient(90deg, rgb(147 176 141 / .45) 0 60%, transparent 60% 100%); }
+  [data-theme="dark"] .sticky { background: #A08D57; color: #1B1812; }
+  [data-theme="dark"] .sticky::after { background: linear-gradient(135deg, #8A7848 50%, rgb(0 0 0 / .25) 50%); }
+  [data-theme="dark"] .sticky.pink { background: #A07873; }
+  [data-theme="dark"] .sticky.pink::after { background: linear-gradient(135deg, #87605C 50%, rgb(0 0 0 / .25) 50%); }
+  [data-theme="dark"] .sticky .link { color: #1B1812; }
+  [data-theme="dark"] .label { background: #2C3A2A; box-shadow: 0 0 0 1px rgb(236 229 216 / .08), var(--shadow); }
+  [data-theme="dark"] .label.rose { background: #6E423E; }
+  [data-theme="dark"] .ticket small, [data-theme="dark"] .ticket .no { color: rgb(236 229 216 / .7); }
+  [data-theme="dark"] .ticket::after, [data-theme="dark"] .bigticket::after { border-color: rgb(236 229 216 / .3); }
+  [data-theme="dark"] .bigticket p, [data-theme="dark"] .bigticket .no { color: #E2D8C8; }
+  [data-theme="dark"] .tabs a { background: #2A262D; color: var(--ink); box-shadow: 0 0 0 1px rgb(236 229 216 / .06); }
+  [data-theme="dark"] .tabs li:nth-child(2) a { background: #2F3A2D; }
+  [data-theme="dark"] .tabs li:nth-child(3) a { background: #463D2B; }
+  [data-theme="dark"] .tabs li:nth-child(4) a { background: #44302E; }
+  [data-theme="dark"] .btn { color: #141216; box-shadow: 0 2px 0 #5F7A5A, var(--shadow); }
+  [data-theme="dark"] .btn:hover { box-shadow: 0 4px 0 #5F7A5A, var(--shadow-lift); }
+  [data-theme="dark"] .btn:active { box-shadow: 0 1px 0 #5F7A5A, var(--shadow); }
+  [data-theme="dark"] .slip { background: #2A262D; color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .5); }
+  [data-theme="dark"] .slip[aria-pressed="true"] { background: #34432F; }
+  [data-theme="dark"] .index { background-color: #26232A; background-image: linear-gradient(transparent 52px, rgb(215 154 146 / .4) 52px 54px, transparent 54px), repeating-linear-gradient(transparent 0 29px, rgb(143 166 189 / .14) 29px 30px); }
+  [data-theme="dark"] .blank::after { background: linear-gradient(225deg, var(--desk) 50%, #3A353E 50%); }
+  [data-theme="dark"] .crisis { background: #26232A; border-color: var(--ink); }
+  [data-theme="dark"] .sec-title.kraft h2 { color: var(--ink) !important; }
+  [data-theme="dark"] .ring { border-color: rgb(201 160 110 / .1); }
+  [data-theme="dark"] .notebook::before { background: radial-gradient(circle 8px at 11px 50%, var(--desk) 7px, rgb(0 0 0 / .5) 8px, transparent 9px) 0 0 / 22px 46px repeat-y; }
+
+  /* ---------- human touch: gel pen, stitches, dates ---------- */
+  .gel { position: absolute; font-family: var(--hand); font-size: 1.7rem; line-height: 1; color: var(--gel); white-space: nowrap; }
+  .gel svg { display: block; width: 60px; margin-top: 2px; color: var(--gel); }
+  .gel s { text-decoration-thickness: 2px; text-decoration-color: var(--rose); }
+  .chapter .paper::after { content: ""; position: absolute; inset: 12px; border: 1.5px dashed rgb(236 229 216 / .14); pointer-events: none; }
+  .date { position: absolute; right: 28px; bottom: 30px; font-family: var(--hand); font-size: 1.35rem; color: var(--ink-soft); rotate: -3deg; }
+
+  /* ---------- the dotted hand ---------- */
+  .picker, .picked { position: absolute; top: 0; z-index: 4; pointer-events: none; will-change: transform, opacity; }
+  .picker { left: calc(50% - 620px); width: 240px; transform: translateY(-120vh); }
+  .picker svg { display: block; width: 100%; height: auto; }
+  .picked { opacity: 0; }
+  .picked.polaroid { position: absolute; }
+  @media (max-width: 1240px) { .picker { left: 3%; } }
+  @media (max-width: 900px) { .picker, .picked { display: none; } }
+  .flat .picker, .flat .picked { display: none; }
+</style>
+</head>
+<body class="intro-on">
+<div id="intro" role="presentation">
+  <div class="inner">
+    <img src="assets/logo-mark.png" alt="" width="300" height="257">
+    <div class="word" aria-hidden="true"><span style="animation-delay:0.90s">E</span><span style="animation-delay:0.95s">M</span><span style="animation-delay:1.00s">P</span><span style="animation-delay:1.05s">A</span><span style="animation-delay:1.10s">T</span><span style="animation-delay:1.15s">H</span><span style="animation-delay:1.20s">W</span><span style="animation-delay:1.25s">A</span><span style="animation-delay:1.30s">Y</span></div>
+  </div>
+  <p class="skip-hint">click anywhere to skip</p>
+</div>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="star" viewBox="0 0 40 40"><path d="M20 3 L24.5 15 L37 15.5 L27 23.5 L30.5 36 L20 28.5 L9.5 36 L13 23.5 L3 15.5 L15.5 15 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+    <symbol id="star-f" viewBox="0 0 40 40"><path d="M20 3 L24.5 15 L37 15.5 L27 23.5 L30.5 36 L20 28.5 L9.5 36 L13 23.5 L3 15.5 L15.5 15 Z" fill="currentColor"/></symbol>
+    <symbol id="clip" viewBox="0 0 26 70"><path d="M8 18 V52 a5 5 0 0 0 10 0 V12 a8 8 0 0 0 -16 0 V56 a11 11 0 0 0 22 0 V20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="assets/logo-mark.png" alt="" width="54" height="46"><span>EMPATHWAY</span></a>
+    <nav aria-label="Main">
+      <ul class="tabs">
+        <li><a href="#">Talk</a></li>
+        <li><a href="#">Reset</a></li>
+        <li><a href="#">Workshops</a></li>
+        <li><a href="#">Sessions</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ================= 3D SCROLL STORY ================= -->
+  <div class="story3d" id="story">
+    <div class="stage" id="stage">
+      <div class="world" id="world">
+        <div aria-hidden="true" style="display:contents">
+                <div class="it label" style="--x:-330px;--y:-250px;--z:120px;--r:-3deg;">you are not alone</div>
+        <figure class="it polaroid" style="--x:-470px;--y:-60px;--z:-220px;--r:-7deg;width:230px;--ry:14deg"><span class="tape stripe" style="top:-14px;left:50%;margin-left:-60px;rotate:-3deg"></span><div class="ph sky"></div><figcaption>the sky held on</figcaption></figure>
+        <figure class="it polaroid m-hide" style="--x:480px;--y:-170px;--z:-320px;--r:6deg;width:210px;--ry:-16deg"><span class="tape mustard" style="top:-12px;left:20px;rotate:-8deg;width:90px"></span><div class="ph sea"></div><figcaption>slow waves</figcaption></figure>
+        <div class="it sticky" style="--x:-440px;--y:230px;--z:140px;--r:-5deg;--rx:8deg">breathe in…<br>&nbsp;&nbsp;&nbsp;breathe out</div>
+        <div class="it stamp m-hide" style="--x:330px;--y:-290px;--z:60px;--r:9deg;"><div class="in"><img src="assets/logo-mark.png" alt=""><span>empathway</span></div></div>
+        <div class="it postmark m-hide" style="--x:430px;--y:40px;--z:-120px;--r:-14deg;">gentle<br>post<br>2026</div>
+        <div class="it ticket kraft" style="--x:440px;--y:260px;--z:80px;--r:-6deg;--ry:-10deg"><small>admit one</small><b>to a calmer day</b><span class="no">No. 0001</span></div>
+        <div class="it doodle" style="--x:-230px;--y:-330px;--z:260px;--r:0deg;"><svg viewBox="0 0 40 40" style="width:34px"><use href="#star"/></svg></div>
+        <div class="it doodle" style="--x:300px;--y:330px;--z:220px;--r:0deg;"><svg viewBox="0 0 40 40" style="width:28px;color:var(--rose)"><use href="#star-f"/></svg></div>
+        <div class="it doodle m-hide" style="--x:-360px;--y:90px;--z:-40px;--r:0deg;width:58px;color:var(--sage-ink)"><svg viewBox="0 0 64 120" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M34 118 C 30 90, 34 60, 30 6"/><path d="M31 92 C 18 88, 10 78, 8 68 C 20 70, 28 80, 31 92Z"/><path d="M32 70 C 46 66, 54 56, 56 46 C 44 48, 36 58, 32 70Z"/><path d="M31 48 C 20 44, 14 34, 12 26 C 22 28, 29 36, 31 48Z"/><path d="M30 26 C 38 22, 42 14, 44 8 C 36 10, 31 16, 30 26Z"/></svg></div>
+        <figure class="it polaroid" style="--x:-380px;--y:-40px;--z:-900px;--r:5deg;width:200px;--ry:18deg"><span class="tape dots" style="top:-12px;right:14px;rotate:6deg;width:84px"></span><div class="ph tea"></div><figcaption>tea first</figcaption></figure>
+        <div class="it grid-paper grid-card" style="--x:400px;--y:120px;--z:-1100px;--r:-4deg;--ry:-14deg"><svg class="clip" style="left:30px;top:-22px;width:22px" viewBox="0 0 26 70"><use href="#clip"/></svg><p class="hand" style="font-size:1.6rem;padding:28px 24px;rotate:-2deg">things that helped today:<br>— opening a window<br>— one deep breath<br>— this</p></div>
+        <div class="it label rose" style="--x:260px;--y:-280px;--z:-1300px;--r:4deg;">small steps still count</div>
+        <div class="it ring m-hide" style="--x:-300px;--y:260px;--z:-1250px;--r:0deg;"></div>
+        <figure class="it polaroid" style="--x:470px;--y:-120px;--z:-1900px;--r:7deg;width:220px;--ry:-14deg"><span class="tape kraft-t" style="top:-12px;left:40px;rotate:-5deg;width:80px"></span><div class="ph window"></div><figcaption>the window i open first</figcaption></figure>
+        <div class="it sticky pink" style="--x:380px;--y:-300px;--z:-1500px;--r:-6deg;--ry:-12deg">it’s okay to not be okay</div>
+        <div class="it doodle" style="--x:-420px;--y:250px;--z:-1600px;--r:0deg;"><svg viewBox="0 0 40 40" style="width:40px"><use href="#star"/></svg></div>
+        <div class="it stamp m-hide" style="--x:470px;--y:230px;--z:-1800px;--r:-10deg;"><div class="in"><img src="assets/logo-mark.png" alt=""><span>with care</span></div></div>
+        <figure class="it polaroid" style="--x:360px;--y:160px;--z:-2600px;--r:-5deg;width:210px;--ry:-18deg"><span class="tape grid" style="top:-12px;left:50%;margin-left:-60px;rotate:2deg"></span><div class="ph field"></div><figcaption>notice one thing</figcaption></figure>
+        <div class="it sticky" style="--x:-380px;--y:-150px;--z:-2800px;--r:4deg;--ry:16deg">drink some water :)</div>
+        <div class="it doodle" style="--x:120px;--y:-330px;--z:-2700px;--r:0deg;"><svg viewBox="0 0 40 40" style="width:30px;color:var(--rose)"><use href="#star-f"/></svg></div>
+        <figure class="it polaroid m-hide" style="--x:-480px;--y:60px;--z:-3600px;--r:-6deg;width:200px;--ry:16deg"><span class="tape mustard" style="top:-12px;left:30px;rotate:-6deg;width:90px"></span><div class="ph sea"></div><figcaption>still here</figcaption></figure>
+        <div class="it ticket kraft m-hide" style="--x:460px;--y:-200px;--z:-3550px;--r:7deg;--ry:-12deg"><small>next stop</small><b>whatever you need</b><span class="no">No. 0002</span></div>
+        <div class="it label" style="--x:330px;--y:250px;--z:-3300px;--r:-4deg;">keep going</div>
+        <div class="it gel" style="--x:-440px;--y:-250px;--z:-180px;--r:-5deg">me, trying.<span style="display:block;margin-left:40px"><svg viewBox="0 0 60 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4 C 20 6, 38 14, 52 24"/><path d="M42 25 L 53 25 L 50 14"/></svg></span></div>
+        <div class="it gel m-hide" style="--x:470px;--y:175px;--z:90px;--r:4deg"><span style="display:block;margin-left:-10px"><svg viewBox="0 0 60 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="transform:scaleX(-1)"><path d="M4 4 C 20 6, 38 14, 52 24"/><path d="M42 25 L 53 25 L 50 14"/></svg></span>keep this one</div>
+        <div class="it gel m-hide" style="--x:360px;--y:-60px;--z:-250px;--r:6deg"><svg viewBox="0 0 100 60" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="width:52px"><path d="M50 52 C 20 34, 6 22, 16 10 C 24 2, 40 6, 50 18 C 60 6, 76 2, 84 10 C 94 22, 80 34, 50 52Z"/></svg></div>
+        <div class="it gel" style="--x:320px;--y:230px;--z:-1650px;--r:-3deg">both. always both.</div>
+        <div class="it gel m-hide" style="--x:-300px;--y:-280px;--z:-1750px;--r:0deg"><svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:44px"><path d="M30 30 c 0 -3 4 -3 4 0 c 0 6 -9 6 -9 0 c 0 -9 14 -9 14 0 c 0 12 -19 12 -19 0 c 0 -15 24 -15 24 0"/></svg></div>
+        <div class="it gel" style="--x:-300px;--y:230px;--z:-3450px;--r:-4deg">you got here <span style="color:var(--rose)">♡</span></div>
+        </div>
+        <div class="it chapter" data-ch="0" style="--x:0px;--y:0px;--z:0px;--r:-1deg">
+      <span class="tape mustard" style="top:6px;left:-34px;rotate:-38deg" aria-hidden="true"></span>
+      <span class="tape grid" style="top:6px;right:-34px;rotate:34deg" aria-hidden="true"></span>
+      <div class="sheet torn-b paper">
+        <img class="bigmark" src="assets/logo-mark.png" alt="" width="116" height="99">
+        <p class="hand note">you don't have to have the words yet.</p>
+        <h1>A quiet place to land when everything feels <span id="mark">loud</span>.</h1>
+        <p class="lead">Talk it through, take a breath, or just sit here for a minute. No sign-up, no rush.</p>
+        <div class="actions">
+          <a class="btn" href="#">Talk to someone</a>
+          <a class="link" href="#">Just breathe for a minute <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+        <span class="date" aria-hidden="true">20 dec · 2:14am</span>
+      </div>
+    </div>
+        <div class="it chapter" data-ch="1" style="--x:0px;--y:0px;--z:-1700px;--r:1.5deg">
+      <span class="tape stripe" style="top:-10px;left:50%;margin-left:-60px;rotate:-2deg" aria-hidden="true"></span>
+      <div class="sheet ruled paper" style="padding-left:84px">
+        <p class="hand note" style="color:var(--rose)">some days are <s>fine</s> heavy.</p>
+        <h2>Some are just loud. Both are allowed here.</h2>
+        <p class="lead">Nothing to prove and nothing to fix right now. You can stay as long as you like, and leave whenever you want.</p>
+      </div>
+    </div>
+        <div class="it chapter" data-ch="2" style="--x:0px;--y:0px;--z:-3400px;--r:-1.5deg">
+      <span class="tape dots" style="top:-12px;right:40px;rotate:6deg" aria-hidden="true"></span>
+      <div class="sheet grid-paper paper">
+        <p class="hand note">so, where to?</p>
+        <h2>Pick one small thing. That's enough for today.</h2>
+        <div class="actions">
+          <a class="btn" href="#mood-h">Check in with yourself</a>
+          <a class="link" href="#rooms-h">See what's inside <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+      </div>
+      <div class="picker" id="picker" aria-hidden="true">
+        <svg viewBox="0 0 300 600">
+          <defs>
+            <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.7" fill="#A3B0DA"/></pattern>
+            <pattern id="dots-fine" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#C7CFEA"/></pattern>
+            <linearGradient id="armfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".35" stop-color="#fff" stop-opacity="1"/></linearGradient>
+            <radialGradient id="light" cx=".42" cy=".78" r=".35"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+            <mask id="armmask"><rect width="300" height="600" fill="url(#armfade)"/></mask>
+            <mask id="lightmask"><rect width="300" height="600" fill="url(#light)"/></mask>
+            <filter id="jitter"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+            <clipPath id="handclip"><path d="M108 0 L192 0 C194 110 196 220 200 330 C212 345 222 362 226 382 C230 400 232 420 228 438 C226 462 222 488 214 506 C211 514 202 513 203 504 C206 486 207 468 205 452 C204 478 200 508 192 532 C189 541 180 540 181 531 C185 510 187 486 186 466 C185 494 180 528 170 556 C167 565 158 564 159 555 C163 530 166 500 166 476 C163 504 158 536 150 568 C147 578 138 576 140 567 C144 548 146 520 146 496 C138 498 128 494 120 486 C118 510 124 540 134 562 C136 570 128 574 124 568 C110 548 100 520 98 494 C96 470 98 440 104 412 C106 380 106 350 106 330 C106 220 106 110 108 0Z"/></clipPath>
+          </defs>
+          <g clip-path="url(#handclip)" mask="url(#armmask)" filter="url(#jitter)">
+            <rect width="300" height="600" fill="url(#dots)"/>
+            <rect width="300" height="600" fill="url(#dots-fine)" mask="url(#lightmask)"/>
+          </g>
+        </svg>
+      </div>
+      <figure class="polaroid picked" id="picked" aria-hidden="true" style="width:160px"><div class="ph sky"></div><figcaption>a good memory</figcaption></figure>
+      <p class="scroll-hint" id="hint" aria-hidden="true">scroll to turn the page<svg viewBox="0 0 22 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 3 V26 M3 18 L11 27 L19 18"/></svg></p>
+      <div class="progress" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+    </div>
+  </div>
+
+  <!-- ================= MOOD: NOTEBOOK ================= -->
+  <section aria-labelledby="mood-h">
+    <div class="wrap">
+      <div class="sheet ruled notebook land" data-speed="-.04">
+        <span class="tape stripe nb-tape" aria-hidden="true"></span>
+        <svg class="doodle nb-doodle" viewBox="0 0 100 60" fill="none" stroke="var(--rose)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M50 52 C 20 34, 6 22, 16 10 C 24 2, 40 6, 50 18 C 60 6, 76 2, 84 10 C 94 22, 80 34, 50 52Z"/></svg>
+        <figure class="polaroid nb-pol" data-speed=".3" aria-hidden="true">
+          <span class="tape kraft-t" style="top:-12px;left:40px;rotate:-5deg;width:80px"></span>
+          <div class="ph field"></div><figcaption>notice one thing</figcaption>
+        </figure>
+        <p class="hint" aria-hidden="true">pick one, or a few →</p>
+        <h2 id="mood-h">How are you feeling right now?</h2>
+        <p style="color:var(--ink-soft);margin-top:10px">There's no right answer. We'll suggest one small thing that might help.</p>
+        <ul class="slips" id="slips">
+          <li><button class="slip" style="--r:-2deg" aria-pressed="false" data-mood="anxious">anxious</button></li>
+          <li><button class="slip" style="--r:1.5deg" aria-pressed="false" data-mood="tired">tired</button></li>
+          <li><button class="slip" style="--r:-1deg" aria-pressed="false" data-mood="overwhelmed">overwhelmed</button></li>
+          <li><button class="slip" style="--r:2deg" aria-pressed="false" data-mood="lonely">lonely</button></li>
+          <li><button class="slip" style="--r:-1.5deg" aria-pressed="false" data-mood="numb">numb</button></li>
+          <li><button class="slip" style="--r:1deg" aria-pressed="false" data-mood="sad">sad</button></li>
+          <li><button class="slip" style="--r:-2.5deg" aria-pressed="false" data-mood="restless">restless</button></li>
+          <li><button class="slip" style="--r:1.5deg" aria-pressed="false" data-mood="okay">actually okay</button></li>
+          <li><button class="slip" style="--r:-1deg" aria-pressed="false" data-mood="hopeful">hopeful</button></li>
+        </ul>
+        <div class="reply" id="reply" hidden aria-live="polite">
+          <div class="sticky"><span id="reply-text"></span><br><a class="link" id="reply-link" href="#"></a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOUR ROOMS ================= -->
+  <section aria-labelledby="rooms-h" style="padding-top:40px">
+    <div class="wrap">
+      <div class="sec-title kraft" style="rotate:-1.5deg">
+        <span class="tape mustard" style="top:-14px;left:-20px;rotate:-20deg;width:80px" aria-hidden="true"></span>
+        <h2 id="rooms-h" style="color:#2A2730">What's in here</h2>
+      </div>
+      <p class="sec-sub">Four rooms. Go wherever feels right today.</p>
+
+      <div class="rooms">
+        <a class="room r-talk land" href="#" data-speed=".08">
+          <div class="envelope kraft"><div class="flap kraft"></div></div>
+          <div class="sheet letter-out">
+            <span class="tape dots" style="top:-12px;right:30px;rotate:5deg;width:80px" aria-hidden="true"></span>
+            <h3>Talk it through</h3>
+            <p>Write whatever's on your mind. You'll get a gentle reply, at your pace.</p>
+            <span class="go">Start a conversation <span class="arrow" aria-hidden="true">→</span></span>
+          </div>
+        </a>
+
+        <a class="room r-work land" href="#" data-speed=".18">
+          <span class="pin" aria-hidden="true"></span>
+          <div class="index">
+            <h3>Workshops</h3>
+            <p>Small group sessions on sleep, stress and starting again.</p>
+            <span class="go">See what's on <span class="arrow" aria-hidden="true">→</span></span>
+          </div>
+          <div class="sticky pink" style="position:absolute;right:-30px;bottom:-60px;width:150px;font-size:1.5rem;rotate:6deg" aria-hidden="true">new: sleep club!</div>
+        </a>
+
+        <a class="room r-sess land" href="#" data-speed=".12">
+          <div class="bigticket kraft">
+            <h3>Sessions</h3>
+            <p>Real people to talk to are coming soon. Save your spot.</p>
+            <span class="go">Join the waitlist <span class="arrow" aria-hidden="true">→</span></span>
+            <span class="no">Admit one</span>
+          </div>
+        </a>
+
+        <a class="room r-reset land" href="#" data-speed=".22">
+          <div class="sheet grid-paper blank">
+            <svg class="clip" style="left:28px;top:-26px" viewBox="0 0 26 70" aria-hidden="true"><use href="#clip"/></svg>
+            <div class="breath" aria-hidden="true"><i></i></div>
+            <h3>Reset</h3>
+            <p>Breathing, grounding, and a quiet timer. Nothing else.</p>
+            <span class="go">Take a breath <span class="arrow" aria-hidden="true">→</span></span>
+          </div>
+        </a>
+
+        <div aria-hidden="true">
+          <svg class="doodle rooms-deco1" data-speed="-.3" viewBox="0 0 40 40"><use href="#star"/></svg>
+          <span class="label rose rooms-label" data-speed="-.2">one step at a time</span>
+          <div class="stamp rooms-stamp" data-speed="-.12"><div class="in"><img src="assets/logo-mark.png" alt=""><span>with care</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STORIES ON A STRING ================= -->
+  <section aria-labelledby="stories-h" style="padding-top:40px">
+    <div class="wrap">
+      <div class="sec-title sheet" style="rotate:1deg">
+        <span class="tape stripe" style="top:-14px;right:-20px;rotate:18deg;width:84px" aria-hidden="true"></span>
+        <h2 id="stories-h">Notes left behind</h2>
+      </div>
+      <div class="line-wrap">
+        <svg class="string" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10 Q 500 90 1000 10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        <figure class="story s1 land" data-speed=".1"><span class="peg" aria-hidden="true"></span><div class="polaroid"><div class="ph window"></div><figcaption>“I came here at 2am and it was the first thing that slowed my breathing down.”</figcaption></div></figure>
+        <figure class="story s2 land" data-speed=".2"><span class="peg" aria-hidden="true"></span><div class="polaroid"><div class="ph field"></div><figcaption>“It didn’t try to fix me. It just listened.”</figcaption></div></figure>
+        <figure class="story s3 land" data-speed=".14"><span class="peg" aria-hidden="true"></span><div class="polaroid"><div class="ph sea"></div><figcaption>“The grounding cards live in my pocket now.”</figcaption></div></figure>
+        <figure class="story s4 land" data-speed=".24"><span class="peg" aria-hidden="true"></span><div class="polaroid"><div class="ph sky"></div><figcaption>“Small steps. Still steps.”</figcaption></div></figure>
+        <p class="sample">Sample notes for this preview. Real stories will be shared with permission.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="sheet ruled torn-t" aria-hidden="true"></div>
+  <div class="sticky f-sticky" data-speed="-.1" aria-hidden="true">you made it to the bottom. that counts.</div>
+  <div class="wrap">
+    <aside class="crisis" aria-labelledby="crisis-h">
+      <h2 id="crisis-h">If you're in danger or thinking about ending your life</h2>
+      <p>Please reach out now. Call your local emergency number, or find a free, confidential helpline in your country at <a href="https://findahelpline.com" rel="noopener">findahelpline.com</a>.</p>
+    </aside>
+    <div class="foot">
+      <a class="brand" href="#"><img src="assets/logo-mark.png" alt="Empathway home" width="70" height="60"></a>
+      <nav aria-label="Footer"><ul><li><a href="#">Talk</a></li><li><a href="#">Reset</a></li><li><a href="#">Workshops</a></li><li><a href="#">Sessions</a></li></ul></nav>
+      <small>Empathway is a support space, not a replacement for professional care.</small>
+    </div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/rough-notation@0.5.1/lib/rough-notation.iife.js"></script>
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
+
+  // ---------- intro: logo inks in, then the page lifts away ----------
+  const intro = $('intro');
+  let introDone = false;
+  function endIntro() {
+    if (introDone) return; introDone = true;
+    intro.classList.add('out');
+    document.body.classList.remove('intro-on');
+    flyIn();
+    setTimeout(() => intro.remove(), 950);
+  }
+  if (reduce) { intro.remove(); document.body.classList.remove('intro-on'); document.documentElement.classList.add('flat'); }
+  else {
+    scrollTo(0, 0);
+    setTimeout(endIntro, 2300);
+    intro.addEventListener('click', endIntro);
+    addEventListener('keydown', endIntro, { once: true });
+  }
+
+  function highlight() {
+    if (window.RoughNotation) RoughNotation.annotate($('mark'), { type: 'underline', color: '#D79A92', strokeWidth: 3, padding: 3, iterations: 2, animate: !reduce, animationDuration: 900 }).show();
+  }
+  if (reduce) highlight();
+
+  // ---------- 3D scroll story: scroll moves a camera forward through the scrapbook ----------
+  const story = $('story'), stage = $('stage'), world = $('world'), hint = $('hint'), picker = $('picker'), picked = $('picked');
+  const dots = [...document.querySelectorAll('.progress i')];
+  const TRAVEL = 3400;                      // depth from chapter 1 to chapter 3, in px
+  const pieces = [...world.querySelectorAll('.it')].map(el => ({ el, z: parseFloat(el.style.getPropertyValue('--z')), ch: el.dataset.ch }));
+  let mx = 0, my = 0, tx = 0, ty = 0, entry = 1, queued = false;
+
+  function flyIn() {                        // pieces rush in from far away once the intro lifts
+    const t0 = performance.now();
+    (function step(t) { const k = Math.min(1, (t - t0) / 1600); entry = Math.pow(1 - k, 3); request(); if (k < 1) requestAnimationFrame(step); else highlight(); })(t0);
+  }
+
+  function storyFrame() {
+    const r = story.getBoundingClientRect(), vh = innerHeight;
+    const prog = Math.min(1, Math.max(0, -r.top / (r.height - vh)));
+    const cam = prog * TRAVEL - entry * 1400;
+    tx += (mx - tx) * .07; ty += (my - ty) * .07;
+    world.style.transform = `rotateY(${(tx * 7).toFixed(2)}deg) rotateX(${(-ty * 5).toFixed(2)}deg) translateZ(${cam.toFixed(1)}px)`; // rotate around the camera, not the far pages
+    for (const p of pieces) {
+      const rel = p.z + cam;                // > 0: passed the camera, < 0: still ahead
+      let o = rel > 260 ? 1 - (rel - 260) / 320 : rel < -1500 ? 1 - (-rel - 1500) / 1100 : 1;
+      o = Math.max(0, Math.min(1, o));
+      p.el.style.opacity = o.toFixed(3);
+      p.el.style.visibility = o < .02 ? 'hidden' : 'visible';
+      if (p.ch !== undefined) p.el.style.pointerEvents = o > .6 ? 'auto' : 'none';
+    }
+    // the dotted hand: reaches down (36–48%), pinches, lifts the polaroid away (52–67%)
+    if (picker.offsetParent) {
+      const hw = picker.offsetWidth, k = hw / 300, rest = vh * .58;
+      const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+      const down = ease((prog - .36) / .12), up = ease((prog - .52) / .15);
+      const handTop = rest - 572 * k + 8;
+      const away = rest + 600;
+      picker.style.transform = `translateY(${(handTop - (1 - down) * (handTop + 620 * k) - up * away).toFixed(1)}px)`;
+      picked.style.left = `${picker.offsetLeft + 138 * k - picked.offsetWidth / 2}px`;
+      picked.style.transform = `translateY(${(rest - up * away).toFixed(1)}px) rotate(${(-5 + up * 12).toFixed(1)}deg)`;
+      picked.style.opacity = (ease((prog - .30) / .06) * (prog > .75 ? 0 : 1)).toFixed(3);
+    }
+    const ch = prog < .3 ? 0 : prog < .75 ? 1 : 2;
+    dots.forEach((d, i) => d.classList.toggle('on', i === ch));
+    hint.style.opacity = prog > .04 ? 0 : 1;
+    return Math.abs(mx - tx) > .001 || Math.abs(my - ty) > .001;
+  }
+
+  // ---------- 2D parallax for the sections below ----------
+  const flats = [...document.querySelectorAll('[data-speed]')].map(el => ({ el, speed: +el.dataset.speed, box: el.closest('section, footer') || document.body }));
+  const desktop = matchMedia('(min-width: 901px)');
+  function parallaxFrame() {
+    const vh = innerHeight;
+    for (const it of flats) {
+      const r = it.box.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > vh + 200) continue;
+      const d = (r.top + r.height / 2) - vh / 2;
+      it.el.style.translate = `0 ${(-d * (desktop.matches ? it.speed : it.speed * .4)).toFixed(1)}px`;
+    }
+  }
+
+  function frame() {
+    queued = false;
+    const more = storyFrame();
+    parallaxFrame();
+    if (more) request();
+  }
+  const request = () => { if (!reduce && !queued) { queued = true; requestAnimationFrame(frame); } };
+  if (!reduce) {
+    addEventListener('scroll', request, { passive: true });
+    addEventListener('resize', request);
+    addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; request(); }, { passive: true });
+    request();
+  }
+
+  // ---------- cards land on the desk in 3D, then tilt toward the mouse ----------
+  const lands = document.querySelectorAll('.land');
+  if (!reduce) {
+    lands.forEach(el => el.classList.add('pending'));
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove('pending'); io.unobserve(e.target); } }), { threshold: .15 });
+    lands.forEach(el => io.observe(el));
+    document.querySelectorAll('.room.land, .story.land').forEach(el => {
+      el.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse' || el.classList.contains('pending')) return;
+        const b = el.getBoundingClientRect();
+        el.classList.add('tilting');
+        el.style.setProperty('--ty', `${((e.clientX - b.left) / b.width - .5) * 10}deg`);
+        el.style.setProperty('--tx', `${-((e.clientY - b.top) / b.height - .5) * 10}deg`);
+      });
+      el.addEventListener('pointerleave', () => { el.style.setProperty('--tx', '0deg'); el.style.setProperty('--ty', '0deg'); });
+    });
+  }
+
+  const replies = {
+    anxious:     ['in for 4, hold for 4, out for 6. once is enough.', 'Breathe with me'],
+    tired:       ['tired is information, not failure. one small thing today.', 'Try a 2-minute reset'],
+    overwhelmed: ['name three things you can see right now.', 'Do a grounding exercise'],
+    lonely:      ["you're not the only one feeling this tonight.", 'Start a conversation'],
+    numb:        ['numb is the mind taking a break. try something gentle.', 'Try a body scan'],
+    sad:         ["it's okay to be sad here. no need to explain.", 'Write it down'],
+    restless:    ['give that energy a shape. ten quiet minutes.', 'Open the focus timer'],
+    okay:        ['glad to hear it. notice what helped.', 'Leave a note for future you'],
+    hopeful:     ['hold onto that. what sparked it?', 'Write it down'],
+  };
+  const slips = document.querySelectorAll('.slip'), reply = document.getElementById('reply');
+  slips.forEach(btn => btn.addEventListener('click', () => {
+    const on = btn.getAttribute('aria-pressed') !== 'true';
+    slips.forEach(b => b.setAttribute('aria-pressed', 'false'));
+    btn.setAttribute('aria-pressed', String(on));
+    reply.hidden = !on;
+    if (on) {
+      const [text, link] = replies[btn.dataset.mood];
+      document.getElementById('reply-text').textContent = text;
+      document.getElementById('reply-link').innerHTML = link + ' <span class="arrow" aria-hidden="true">→</span>';
+    }
+  }));
+</script>
+</body>
+</html>
