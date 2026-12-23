@@ -2,7 +2,8 @@
 
 **Site:** empathway.life. **Date:** 23 December 2026.
 **Replaces:** Design Plan v1 (`.docx`) and Design Plan v2 (19–20 December 2026). Everything still valid in v2 is here, so nobody needs the older files.
-**Look at first:** [`prototype/home.html`](prototype/home.html). Open it in a browser. It shows the approved look.
+**Look at first:** [`prototype/home.html`](prototype/home.html) (approved look) and [`prototype/pages.html`](prototype/pages.html) (mockups of every other page, new and not yet approved). Open them in a browser.
+**Goes with:** [Build guide](docs/BUILD-GUIDE.md), step by step with prompts · [BUILD](docs/AUTOBUILD.md), how one word builds the whole site · [Page layouts](docs/PAGE-LAYOUTS.md), sizes and positions · [Content](docs/CONTENT.md), all the words.
 
 > **In one line:** a quiet, handmade journal that someone has kept for you. You can see it was made by hand, and it never shouts.
 
@@ -213,7 +214,7 @@ HSE source: [mental health supports and services](https://www2.hse.ie/mental-hea
 ```
 
 - **[DECIDE]** Which countries to show. Default: Ireland in full, then findahelpline.com. Never guess the country from the visitor's IP address. Let them choose.
-- A named person checks every number **once a month** and updates `lastChecked`. The build **fails** if any entry is over 45 days old.
+- A named person checks every number **once a month** and updates `lastChecked`. The release check **fails** if any entry is over 45 days old.
 - Test-call policy: check numbers on official websites. Do not ring crisis lines to test them.
 
 ### 4.5 Crisis detection in chat
@@ -817,7 +818,7 @@ Fixed rules, in the browser. No AI model. For each message:
 
 **Reply rules:** at most 35 words. One question at most. Never ask "why". Never say "I understand", "I feel", "I'm here for you" or "I care", because it cannot. No advice on medication, diagnosis or relationships. No exclamation marks. No pet names. Use the visitor's own feeling word. After two turns without a match, offer the tools and helplines instead of more questions. After about 15 turns, gently mention talking to a person.
 
-At least 8 lines for each feeling and type at launch, all approved by the reviewer in section 4.
+At launch: at least 4 reflect lines and 3 ask lines for each feeling, plus the shared lines for the other types. Drafts are in [docs/CONTENT.md](docs/CONTENT.md), section 3. All of them need approval from the reviewer in section 4.
 
 ```json
 {
@@ -1439,7 +1440,7 @@ Not checked: screen readers, real phones, speed, Safari or Firefox.
 
 ## 23. Build phases
 
-One branch and one pull request for each row. Finish one before starting the next.
+This is the overview. **[docs/BUILD-GUIDE.md](docs/BUILD-GUIDE.md) splits it into 19 small steps**, with a prompt and a finish line for each, and says which can run side by side.
 
 | Phase | Build | Done when |
 |---|---|---|
@@ -1481,6 +1482,9 @@ This moves Reset before Home and puts Help first, unlike v2, because those matte
 | 15 | Real sound recordings and a voice for the body scan? | Launch without | No |
 | 16 | Stories: who reads and approves them? | No stories | No |
 | 17 | Is the hand comforting or unsettling? | Test with 5 people | No |
+| 18 | Which languages, for the site and for crisis detection? | English only, and the page says so | No |
+| 19 | Whose names, or what description, go on the About page? | None. The page stays unpublished | **Yes** |
+| 20 | Are the mockups in `prototype/pages.html` approved? | Use them | No |
 
 ---
 
