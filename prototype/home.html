@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#DCCBAE">
+<meta name="theme-color" content="#141216">
 <title>Empathway: a quiet place to land</title>
 <link rel="icon" href="assets/logo-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -293,6 +293,76 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
   }
+
+  /* ================= NIGHT ALBUM: the default theme =================
+     A black-page photo album: charcoal desk, dark pages, white gel pen.
+     The cream palette above becomes the optional light mode later. */
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --desk: #141216; --paper: #1F1C22; --paper-2: #2A262D; --kraft: #5A4634; --kraft-dark: #47372A;
+    --ink: #ECE5D8; --ink-soft: #B5ADA2; --pencil: #7D766E; --gel: #F1EBDF;
+    --sage: #93B08D; --sage-ink: #93B08D; --dusk: #8FA6BD; --rose: #D79A92; --mustard: #C9A35A;
+    --shadow: 0 1px 2px rgb(0 0 0 / .5), 0 8px 18px rgb(0 0 0 / .35);
+    --shadow-lift: 0 3px 6px rgb(0 0 0 / .5), 0 18px 34px rgb(0 0 0 / .45);
+    --fibres: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .26 0 0 0 0 .22 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  }
+  [data-theme="dark"] body::before { filter: invert(1); mix-blend-mode: soft-light; opacity: .22; }
+  [data-theme="dark"] img[src*="logo-mark"] { filter: invert(.9) sepia(.25); }
+  [data-theme="dark"] #intro { background: var(--desk); }
+  [data-theme="dark"] .stage { background: radial-gradient(ellipse at 50% 45%, transparent 35%, rgb(0 0 0 / .6) 100%); }
+  [data-theme="dark"] .tape { opacity: .62; }
+  [data-theme="dark"] .grid-paper { background-color: #232027; background-image: linear-gradient(rgb(236 229 216 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(236 229 216 / .07) 1px, transparent 1px); }
+  [data-theme="dark"] .ruled { background-color: #1F1C22; background-image: linear-gradient(90deg, transparent 52px, rgb(215 154 146 / .35) 52px 54px, transparent 54px), repeating-linear-gradient(transparent 0 31px, rgb(143 166 189 / .14) 31px 32px); }
+  [data-theme="dark"] .polaroid { background: #CBC2B2; }
+  [data-theme="dark"] .polaroid figcaption { color: #2A2730; }
+  [data-theme="dark"] .ph { filter: brightness(.8) saturate(.85); }
+  [data-theme="dark"] .stamp { background: #BDB4A5; }
+  [data-theme="dark"] .stamp .in { background: #2A262D; border-color: rgb(236 229 216 / .2); }
+  [data-theme="dark"] .stamp .in span { color: var(--ink-soft); }
+  [data-theme="dark"] .postmark { border-color: rgb(147 176 141 / .5); color: rgb(147 176 141 / .75); }
+  [data-theme="dark"] .postmark::before, [data-theme="dark"] .postmark::after { background: repeating-linear-gradient(90deg, rgb(147 176 141 / .45) 0 60%, transparent 60% 100%); }
+  [data-theme="dark"] .sticky { background: #A08D57; color: #1B1812; }
+  [data-theme="dark"] .sticky::after { background: linear-gradient(135deg, #8A7848 50%, rgb(0 0 0 / .25) 50%); }
+  [data-theme="dark"] .sticky.pink { background: #A07873; }
+  [data-theme="dark"] .sticky.pink::after { background: linear-gradient(135deg, #87605C 50%, rgb(0 0 0 / .25) 50%); }
+  [data-theme="dark"] .sticky .link { color: #1B1812; }
+  [data-theme="dark"] .label { background: #2C3A2A; box-shadow: 0 0 0 1px rgb(236 229 216 / .08), var(--shadow); }
+  [data-theme="dark"] .label.rose { background: #6E423E; }
+  [data-theme="dark"] .ticket small, [data-theme="dark"] .ticket .no { color: rgb(236 229 216 / .7); }
+  [data-theme="dark"] .ticket::after, [data-theme="dark"] .bigticket::after { border-color: rgb(236 229 216 / .3); }
+  [data-theme="dark"] .bigticket p, [data-theme="dark"] .bigticket .no { color: #E2D8C8; }
+  [data-theme="dark"] .tabs a { background: #2A262D; color: var(--ink); box-shadow: 0 0 0 1px rgb(236 229 216 / .06); }
+  [data-theme="dark"] .tabs li:nth-child(2) a { background: #2F3A2D; }
+  [data-theme="dark"] .tabs li:nth-child(3) a { background: #463D2B; }
+  [data-theme="dark"] .tabs li:nth-child(4) a { background: #44302E; }
+  [data-theme="dark"] .btn { color: #141216; box-shadow: 0 2px 0 #5F7A5A, var(--shadow); }
+  [data-theme="dark"] .btn:hover { box-shadow: 0 4px 0 #5F7A5A, var(--shadow-lift); }
+  [data-theme="dark"] .btn:active { box-shadow: 0 1px 0 #5F7A5A, var(--shadow); }
+  [data-theme="dark"] .slip { background: #2A262D; color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .5); }
+  [data-theme="dark"] .slip[aria-pressed="true"] { background: #34432F; }
+  [data-theme="dark"] .index { background-color: #26232A; background-image: linear-gradient(transparent 52px, rgb(215 154 146 / .4) 52px 54px, transparent 54px), repeating-linear-gradient(transparent 0 29px, rgb(143 166 189 / .14) 29px 30px); }
+  [data-theme="dark"] .blank::after { background: linear-gradient(225deg, var(--desk) 50%, #3A353E 50%); }
+  [data-theme="dark"] .crisis { background: #26232A; border-color: var(--ink); }
+  [data-theme="dark"] .sec-title.kraft h2 { color: var(--ink) !important; }
+  [data-theme="dark"] .ring { border-color: rgb(201 160 110 / .1); }
+  [data-theme="dark"] .notebook::before { background: radial-gradient(circle 8px at 11px 50%, var(--desk) 7px, rgb(0 0 0 / .5) 8px, transparent 9px) 0 0 / 22px 46px repeat-y; }
+
+  /* ---------- human touch: gel pen, stitches, dates ---------- */
+  .gel { position: absolute; font-family: var(--hand); font-size: 1.7rem; line-height: 1; color: var(--gel); white-space: nowrap; }
+  .gel svg { display: block; width: 60px; margin-top: 2px; color: var(--gel); }
+  .gel s { text-decoration-thickness: 2px; text-decoration-color: var(--rose); }
+  .chapter .paper::after { content: ""; position: absolute; inset: 12px; border: 1.5px dashed rgb(236 229 216 / .14); pointer-events: none; }
+  .date { position: absolute; right: 28px; bottom: 30px; font-family: var(--hand); font-size: 1.35rem; color: var(--ink-soft); rotate: -3deg; }
+
+  /* ---------- the dotted hand ---------- */
+  .picker, .picked { position: absolute; top: 0; z-index: 4; pointer-events: none; will-change: transform, opacity; }
+  .picker { left: calc(50% - 620px); width: 240px; transform: translateY(-120vh); }
+  .picker svg { display: block; width: 100%; height: auto; }
+  .picked { opacity: 0; }
+  .picked.polaroid { position: absolute; }
+  @media (max-width: 1240px) { .picker { left: 3%; } }
+  @media (max-width: 900px) { .picker, .picked { display: none; } }
+  .flat .picker, .flat .picked { display: none; }
 </style>
 </head>
 <body class="intro-on">
@@ -348,15 +418,21 @@
         <div class="it label rose" style="--x:260px;--y:-280px;--z:-1300px;--r:4deg;">small steps still count</div>
         <div class="it ring m-hide" style="--x:-300px;--y:260px;--z:-1250px;--r:0deg;"></div>
         <figure class="it polaroid" style="--x:470px;--y:-120px;--z:-1900px;--r:7deg;width:220px;--ry:-14deg"><span class="tape kraft-t" style="top:-12px;left:40px;rotate:-5deg;width:80px"></span><div class="ph window"></div><figcaption>the window i open first</figcaption></figure>
-        <div class="it sticky pink" style="--x:-460px;--y:-200px;--z:-1550px;--r:-6deg;--ry:12deg">it’s okay to not be okay</div>
+        <div class="it sticky pink" style="--x:380px;--y:-300px;--z:-1500px;--r:-6deg;--ry:-12deg">it’s okay to not be okay</div>
         <div class="it doodle" style="--x:-420px;--y:250px;--z:-1600px;--r:0deg;"><svg viewBox="0 0 40 40" style="width:40px"><use href="#star"/></svg></div>
-        <div class="it stamp m-hide" style="--x:-470px;--y:120px;--z:-1800px;--r:-10deg;"><div class="in"><img src="assets/logo-mark.png" alt=""><span>with care</span></div></div>
+        <div class="it stamp m-hide" style="--x:470px;--y:230px;--z:-1800px;--r:-10deg;"><div class="in"><img src="assets/logo-mark.png" alt=""><span>with care</span></div></div>
         <figure class="it polaroid" style="--x:360px;--y:160px;--z:-2600px;--r:-5deg;width:210px;--ry:-18deg"><span class="tape grid" style="top:-12px;left:50%;margin-left:-60px;rotate:2deg"></span><div class="ph field"></div><figcaption>notice one thing</figcaption></figure>
         <div class="it sticky" style="--x:-380px;--y:-150px;--z:-2800px;--r:4deg;--ry:16deg">drink some water :)</div>
         <div class="it doodle" style="--x:120px;--y:-330px;--z:-2700px;--r:0deg;"><svg viewBox="0 0 40 40" style="width:30px;color:var(--rose)"><use href="#star-f"/></svg></div>
         <figure class="it polaroid m-hide" style="--x:-480px;--y:60px;--z:-3600px;--r:-6deg;width:200px;--ry:16deg"><span class="tape mustard" style="top:-12px;left:30px;rotate:-6deg;width:90px"></span><div class="ph sea"></div><figcaption>still here</figcaption></figure>
         <div class="it ticket kraft m-hide" style="--x:460px;--y:-200px;--z:-3550px;--r:7deg;--ry:-12deg"><small>next stop</small><b>whatever you need</b><span class="no">No. 0002</span></div>
         <div class="it label" style="--x:330px;--y:250px;--z:-3300px;--r:-4deg;">keep going</div>
+        <div class="it gel" style="--x:-440px;--y:-250px;--z:-180px;--r:-5deg">me, trying.<span style="display:block;margin-left:40px"><svg viewBox="0 0 60 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4 C 20 6, 38 14, 52 24"/><path d="M42 25 L 53 25 L 50 14"/></svg></span></div>
+        <div class="it gel m-hide" style="--x:470px;--y:175px;--z:90px;--r:4deg"><span style="display:block;margin-left:-10px"><svg viewBox="0 0 60 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="transform:scaleX(-1)"><path d="M4 4 C 20 6, 38 14, 52 24"/><path d="M42 25 L 53 25 L 50 14"/></svg></span>keep this one</div>
+        <div class="it gel m-hide" style="--x:360px;--y:-60px;--z:-250px;--r:6deg"><svg viewBox="0 0 100 60" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="width:52px"><path d="M50 52 C 20 34, 6 22, 16 10 C 24 2, 40 6, 50 18 C 60 6, 76 2, 84 10 C 94 22, 80 34, 50 52Z"/></svg></div>
+        <div class="it gel" style="--x:320px;--y:230px;--z:-1650px;--r:-3deg">both. always both.</div>
+        <div class="it gel m-hide" style="--x:-300px;--y:-280px;--z:-1750px;--r:0deg"><svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:44px"><path d="M30 30 c 0 -3 4 -3 4 0 c 0 6 -9 6 -9 0 c 0 -9 14 -9 14 0 c 0 12 -19 12 -19 0 c 0 -15 24 -15 24 0"/></svg></div>
+        <div class="it gel" style="--x:-300px;--y:230px;--z:-3450px;--r:-4deg">you got here <span style="color:var(--rose)">♡</span></div>
         </div>
         <div class="it chapter" data-ch="0" style="--x:0px;--y:0px;--z:0px;--r:-1deg">
       <span class="tape mustard" style="top:6px;left:-34px;rotate:-38deg" aria-hidden="true"></span>
@@ -370,12 +446,13 @@
           <a class="btn" href="#">Talk to someone</a>
           <a class="link" href="#">Just breathe for a minute <span class="arrow" aria-hidden="true">→</span></a>
         </div>
+        <span class="date" aria-hidden="true">20 dec · 2:14am</span>
       </div>
     </div>
         <div class="it chapter" data-ch="1" style="--x:0px;--y:0px;--z:-1700px;--r:1.5deg">
       <span class="tape stripe" style="top:-10px;left:50%;margin-left:-60px;rotate:-2deg" aria-hidden="true"></span>
       <div class="sheet ruled paper" style="padding-left:84px">
-        <p class="hand note" style="color:var(--rose)">some days are heavy.</p>
+        <p class="hand note" style="color:var(--rose)">some days are <s>fine</s> heavy.</p>
         <h2>Some are just loud. Both are allowed here.</h2>
         <p class="lead">Nothing to prove and nothing to fix right now. You can stay as long as you like, and leave whenever you want.</p>
       </div>
@@ -392,6 +469,25 @@
       </div>
     </div>
       </div>
+      <div class="picker" id="picker" aria-hidden="true">
+        <svg viewBox="0 0 300 600">
+          <defs>
+            <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.7" fill="#A3B0DA"/></pattern>
+            <pattern id="dots-fine" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#C7CFEA"/></pattern>
+            <linearGradient id="armfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".35" stop-color="#fff" stop-opacity="1"/></linearGradient>
+            <radialGradient id="light" cx=".42" cy=".78" r=".35"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+            <mask id="armmask"><rect width="300" height="600" fill="url(#armfade)"/></mask>
+            <mask id="lightmask"><rect width="300" height="600" fill="url(#light)"/></mask>
+            <filter id="jitter"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+            <clipPath id="handclip"><path d="M108 0 L192 0 C194 110 196 220 200 330 C212 345 222 362 226 382 C230 400 232 420 228 438 C226 462 222 488 214 506 C211 514 202 513 203 504 C206 486 207 468 205 452 C204 478 200 508 192 532 C189 541 180 540 181 531 C185 510 187 486 186 466 C185 494 180 528 170 556 C167 565 158 564 159 555 C163 530 166 500 166 476 C163 504 158 536 150 568 C147 578 138 576 140 567 C144 548 146 520 146 496 C138 498 128 494 120 486 C118 510 124 540 134 562 C136 570 128 574 124 568 C110 548 100 520 98 494 C96 470 98 440 104 412 C106 380 106 350 106 330 C106 220 106 110 108 0Z"/></clipPath>
+          </defs>
+          <g clip-path="url(#handclip)" mask="url(#armmask)" filter="url(#jitter)">
+            <rect width="300" height="600" fill="url(#dots)"/>
+            <rect width="300" height="600" fill="url(#dots-fine)" mask="url(#lightmask)"/>
+          </g>
+        </svg>
+      </div>
+      <figure class="polaroid picked" id="picked" aria-hidden="true" style="width:160px"><div class="ph sky"></div><figcaption>a good memory</figcaption></figure>
       <p class="scroll-hint" id="hint" aria-hidden="true">scroll to turn the page<svg viewBox="0 0 22 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 3 V26 M3 18 L11 27 L19 18"/></svg></p>
       <div class="progress" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
     </div>
@@ -545,12 +641,12 @@
   }
 
   function highlight() {
-    if (window.RoughNotation) RoughNotation.annotate($('mark'), { type: 'highlight', color: 'rgb(226 182 94 / .55)', iterations: 1, animate: !reduce, animationDuration: 900 }).show();
+    if (window.RoughNotation) RoughNotation.annotate($('mark'), { type: 'underline', color: '#D79A92', strokeWidth: 3, padding: 3, iterations: 2, animate: !reduce, animationDuration: 900 }).show();
   }
   if (reduce) highlight();
 
   // ---------- 3D scroll story: scroll moves a camera forward through the scrapbook ----------
-  const story = $('story'), stage = $('stage'), world = $('world'), hint = $('hint');
+  const story = $('story'), stage = $('stage'), world = $('world'), hint = $('hint'), picker = $('picker'), picked = $('picked');
   const dots = [...document.querySelectorAll('.progress i')];
   const TRAVEL = 3400;                      // depth from chapter 1 to chapter 3, in px
   const pieces = [...world.querySelectorAll('.it')].map(el => ({ el, z: parseFloat(el.style.getPropertyValue('--z')), ch: el.dataset.ch }));
@@ -569,11 +665,23 @@
     world.style.transform = `rotateY(${(tx * 7).toFixed(2)}deg) rotateX(${(-ty * 5).toFixed(2)}deg) translateZ(${cam.toFixed(1)}px)`; // rotate around the camera, not the far pages
     for (const p of pieces) {
       const rel = p.z + cam;                // > 0: passed the camera, < 0: still ahead
-      let o = rel > 120 ? 1 - (rel - 120) / 260 : rel < -1500 ? 1 - (-rel - 1500) / 1100 : 1;
+      let o = rel > 260 ? 1 - (rel - 260) / 320 : rel < -1500 ? 1 - (-rel - 1500) / 1100 : 1;
       o = Math.max(0, Math.min(1, o));
       p.el.style.opacity = o.toFixed(3);
       p.el.style.visibility = o < .02 ? 'hidden' : 'visible';
       if (p.ch !== undefined) p.el.style.pointerEvents = o > .6 ? 'auto' : 'none';
+    }
+    // the dotted hand: reaches down (36–48%), pinches, lifts the polaroid away (52–67%)
+    if (picker.offsetParent) {
+      const hw = picker.offsetWidth, k = hw / 300, rest = vh * .58;
+      const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+      const down = ease((prog - .36) / .12), up = ease((prog - .52) / .15);
+      const handTop = rest - 572 * k + 8;
+      const away = rest + 600;
+      picker.style.transform = `translateY(${(handTop - (1 - down) * (handTop + 620 * k) - up * away).toFixed(1)}px)`;
+      picked.style.left = `${picker.offsetLeft + 138 * k - picked.offsetWidth / 2}px`;
+      picked.style.transform = `translateY(${(rest - up * away).toFixed(1)}px) rotate(${(-5 + up * 12).toFixed(1)}deg)`;
+      picked.style.opacity = (ease((prog - .30) / .06) * (prog > .75 ? 0 : 1)).toFixed(3);
     }
     const ch = prog < .3 ? 0 : prog < .75 ? 1 : 2;
     dots.forEach((d, i) => d.classList.toggle('on', i === ch));
