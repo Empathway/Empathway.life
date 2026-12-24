@@ -1,0 +1,118 @@
+/*
+ * Ground (DESIGN.md 12.3, PAGE-LAYOUTS.md 5). A calm page. Left-aligned, and the
+ * number, words and buttons keep their places from card to card.
+ */
+@layer components {
+  /* The line above the card says where you are, so the title is for screen readers and focus. */
+  .tool-page:has(.ground) h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ground-step {
+    margin: 0 0 var(--space-3);
+    color: var(--color-ink-soft);
+    font-size: var(--text-small);
+  }
+
+  .ground-cards,
+  .ground-words {
+    display: grid;
+  }
+
+  .ground-cards > *,
+  .ground-words > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .ground [data-shown='false'] {
+    visibility: hidden;
+  }
+
+  /* A hidden card must not let its visible side show through. */
+  .ground-card[data-shown='false'] * {
+    visibility: hidden;
+  }
+
+  .ground-card[data-shown='true'] {
+    animation: tool-fade var(--d-quick) var(--ease);
+  }
+
+  .ground-number {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-family: var(--font-heading);
+    font-size: 112px;
+    line-height: 1;
+  }
+
+  .ground h2 {
+    margin: 0 0 var(--space-2);
+  }
+
+  .ground h2.ground-swapped {
+    font-size: var(--text-h3);
+    line-height: 1.3;
+  }
+
+  .ground-words p {
+    margin: 0;
+  }
+
+  .ground-taps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: var(--space-4) 0;
+  }
+
+  .ground-taps button {
+    width: 44px;
+    height: 44px;
+    border: 2px solid var(--color-ink-soft);
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .ground-taps button[aria-pressed='true'] {
+    border-color: var(--color-sage);
+    background: var(--color-sage);
+  }
+
+  @media (hover: hover) {
+    .ground-taps button:hover {
+      border-color: var(--color-ink);
+    }
+  }
+
+  .ground .tool-controls {
+    column-gap: var(--space-3);
+  }
+
+  .ground-back[data-first='true'] {
+    visibility: hidden;
+  }
+
+  .ground .btn-text[aria-pressed='true'] {
+    text-decoration-thickness: 3px;
+  }
+
+  @media (max-width: 520px) {
+    .ground-step {
+      margin-bottom: var(--space-2);
+    }
+
+    .ground-taps {
+      margin: var(--space-3) 0;
+    }
+  }
+}

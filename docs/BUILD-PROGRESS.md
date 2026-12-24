@@ -11,7 +11,7 @@ Branch: `build/site`. Started 24 December 2026.
 | 3 | Paper materials and controls | Done. "As handmade as the prototype" was judged by the builder from screenshots, not by a person | typecheck passes; 50 unit tests; 104 browser tests (Chromium desktop, Pixel 7, preview); both builds; check:text passes; `npm audit` 0; `/dev/materials` is 404 in public; axe WCAG 2.2 AA clean on it; lowest contrast on screenshot 4.55 (pink sticky) | No real photo used (step 10); logo rights unconfirmed; see step 3 notes | Touch is Chromium emulation only; no real phone, Safari, Firefox or screen reader |
 | 4 | Reset chooser | Done. No tool is built yet, so in the **public** build the "How was that?" question cannot be reached; `Worse` is tested in preview only | typecheck passes; 166 unit tests, 1 skipped; 216 browser tests (Chromium desktop, Pixel 7, preview), 2 skipped; both builds; check:text passes; launch-check fails with 41 problems, none from tests; axe WCAG 2.2 AA clean on every state at 320, 375, 1440 | See step 4 notes | Chromium only. No real phone or screen reader |
 | 5 | Breathe | Done. **No person has felt whether it is calm** (LAUNCH.md) | typecheck passes; 188 unit tests, 1 skipped; 258 browser tests (Chromium desktop, Pixel 7, preview), 2 skipped; both builds; check:text passes; launch-check fails with 41 problems, none from tests; full 2 minutes run in real time: 126 samples of word, count and circle, 0 differ from the timing function; `web-design-guidelines` run | See step 5 notes | Chromium only. No real phone or screen reader |
-| 6 | Ground, Body scan | Not started | | | |
+| 6 | Ground, Body scan | Done. **No person has tried it with their eyes half closed** (LAUNCH.md) | typecheck passes; 191 unit tests, 1 skipped; 316 browser tests, 2 skipped; both builds; check:text passes; browser tests compare the button boxes on every card and passage at 320, 375 and 1440 px and at 200% text, and go through both tools by clicking one spot on 375 x 667; `web-design-guidelines` run | See step 6 notes | Chromium only. No real phone or screen reader |
 | 7 | Timer, Write, sound | Not started | | | |
 | 8 | Home, plain version | Not started | | | |
 | 9 | Home, 3D story and intro | Not started | | | |
@@ -235,3 +235,14 @@ The component wraps everything in the frame:
 - **Labels written by the builder, for review:** "Screen reader words: on / off" and "Vibration: on / off" (no document names these switches). "Pattern", "Length" and "min" are from PAGE-LAYOUTS 5.
 - **Where documents differ:** the before screen uses the whole CONTENT.md 4.1 intro, not the mockup's "Follow the circle."; "Change pattern" in the mockup is not in any document and is left out; while breathing the title is hidden visually, since the line "Breathe · Gentle · 2 min" says it.
 - On a 375 x 667 phone, `Start` is in view on the before screen and all controls are in view while breathing. With larger text the page scrolls.
+
+## Step 6: Ground and Body scan
+
+- **Buttons that do not move:** every card (and its swap) or passage is stacked in one grid cell, so the tallest sets the height at any width and text size. Controls that do not apply yet (`Back` on card 1, `Skip this part` before `Start`) are hidden but keep their room. `Start` and `Next` are one button of one width.
+- **No `Stop`-free screen, and no extra screen:** Body scan's words before are the first thing in the same stack, with `Start` where `Next` will be. Ground's sixth card ("You're here…") is the frame's closing line above "How was that?".
+- **Focus** goes to each new heading, without scrolling. Never on arrival. On `Swap it` it stays on the button and the new words are announced. With a slow pace, focus moves only if it was inside the tool.
+- **Slow pace:** 30 seconds a passage; starts after `Start`; stops at "Whole body" ("Stay as long as you like"); does not run while the page is hidden. The choice survives `Again` and is not stored. There is no voice recording.
+- `Skip this part` moves on one passage; on the last it ends the exercise. The documents give Body scan no `Back`, so there is none.
+- **Words:** swaps are the CONTENT.md 4.3 table (not the single example in DESIGN.md 12.3). "found", in the circles' names ("1 found"), is from `prototype/pages.html`. No passage or prompt is missing.
+- The title is hidden visually while a tool runs: the line "Ground · 2 of 5" says it (PAGE-LAYOUTS 5).
+- On a 375 px phone Ground's buttons take three rows, with `Stop` on its own.
