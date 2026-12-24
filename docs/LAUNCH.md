@@ -21,6 +21,9 @@
 ## Try on real devices
 - A phone with JavaScript off: from several pages press `Get help now`, and check that a `Call` and a `Text` button open the dialler and the message app with the right number and word (iPhone and Android). Do not send or call.
 - iPhone Safari, Firefox, and a screen reader (VoiceOver, TalkBack, NVDA): header, phone menu, footer and `/help`.
+- A person compares `/dev/materials` (preview) with `prototype/home.html` and says whether it looks as handmade.
+- On a real iPhone and Android phone, open `/dev/materials` (preview): tap the slips, press and hold `Hold to clear` (no text menu should appear), and check that scrolling stays smooth.
+- With a screen reader, try the `Clear…` path, the form errors and the status messages on `/dev/materials`.
 
 ## Accounts and hosting
 - GitHub: turn on secret scanning and Dependabot alerts (Settings, Code security).
@@ -28,7 +31,7 @@
 - After the first deployment: check that the production site shows no "Preview, not open to the public" line.
 
 ## Decide
-- Logo: who drew `prototype/assets/logo-mark.png`, and may Empathway use it? Then fill `licence` for `logo/mark-cream.webp` in `content/image-credits.json`.
+- Logo: who drew `prototype/assets/logo-mark.png`, and may Empathway use it? Then fill `licence` for `logo/mark-cream.webp` and `logo/mark-cream-299.webp` in `content/image-credits.json`.
 - Countries: Ireland only, then findahelpline.com (DESIGN.md 4.4 [DECIDE]).
 - Heading font: Newsreader is used, because Gambetta's licence does not allow its files in a public repository (`docs/BUILD-PROGRESS.md`). Keep it, or ask Indian Type Foundry for permission.
 - Hallmark `audit` skill (DESIGN.md 22): install after reading its licence, or drop that check.

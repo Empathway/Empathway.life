@@ -8,7 +8,7 @@ Branch: `build/site`. Started 24 December 2026.
 |---|---|---|---|---|---|
 | 1 | Project base | Done. The pull request check has not run yet (no pull request) | typecheck passes; 37 unit tests; 91 browser tests (Chromium, desktop, Pixel 7, preview); both builds; `npm audit` 0; fonts 76,904 bytes; `actionlint` 1.7.12 passes; launch-check fails with 34 problems, as intended | Newsreader instead of Gambetta; see step 1 notes | Phone tests are Chromium emulation only. Not tried on Vercel |
 | 2 | Header, footer, Help | Done. A person has **not** checked the numbers yet (LAUNCH.md) | typecheck passes; 49 unit tests; 146 browser tests (Chromium, desktop, Pixel 7, preview); both builds; launch-check fails with 34 problems, none from tests or helplines; `web-design-guidelines` run on `/help` and the shell | See step 2 notes | Chromium only. No real phone or screen reader. gov.ie refused automated reading |
-| 3 | Paper materials and controls | Not started | | | |
+| 3 | Paper materials and controls | Done. "As handmade as the prototype" was judged by the builder from screenshots, not by a person | typecheck passes; 50 unit tests; 104 browser tests (Chromium desktop, Pixel 7, preview); both builds; check:text passes; `npm audit` 0; `/dev/materials` is 404 in public; axe WCAG 2.2 AA clean on it; lowest contrast on screenshot 4.55 (pink sticky) | No real photo used (step 10); logo rights unconfirmed; see step 3 notes | Touch is Chromium emulation only; no real phone, Safari, Firefox or screen reader |
 | 4 | Reset chooser | Not started | | | |
 | 5 | Breathe | Not started | | | |
 | 6 | Ground, Body scan | Not started | | | |
@@ -97,6 +97,17 @@ Import `test` and `expect` from `tests/e2e/fixtures.ts`, never from Playwright d
 
 The text scan cannot see bracketed wording that only JavaScript adds from a client bundle (except `[DECIDE]`, `[CHECK]` and lorem ipsum). Keep wording in `content/`, where it is scanned.
 
+### Paper and controls (step 3)
+- Materials: `components/paper/` with `styles/materials.css` (also the desk texture, the one grain overlay `body::before`, motion tokens `--ease`, `--d-*`, shadows `--shadow-rest`, `--shadow-lifted`, `--drop-*`). Controls: `components/ui/` with `styles/controls.css`. `/dev/materials` shows every piece and state: look there before making a new one.
+- `Paper` (variant plain, ruled, grid, kraft; torn top, bottom; tilt needs `id`; tape, pins and clips go in `attached`). `RuledPage` is `Paper` ruled: text sits on the lines when it is in `p`, `li`, `h2` or `h3`. Do not tilt long sheets: at large text sizes their corners push the page sideways.
+- Others: `Tape` (at most 2), `Polaroid` (`src` for a credited picture, else `children` or a leaf drawing; never a gradient), `PaperSlip`, `StickyNote`, `LabelStrip`, `PostageStamp`, `Postmark`, `GelNote`, `Ticket` (`torn` needs `tornLabel` words), `IndexCard` (title, children, details, expanded), `Envelope`, `Handwritten` (8 words, warns in `next dev`), `Doodle`, `PaperClip`, `PushPin`, `CoffeeRing`.
+- `Button` (primary, secondary, text; `loading` with `loadingLabel`, `success` with `successLabel`; `href` makes a link). Loading appears after 200 ms and stays 400 ms (`useDelayedFlag`). One primary per section.
+- `Field` (text, email, textarea, checkbox): pass `validate` for check-on-leave; `error` for errors found on send, and clear it in the form when the value is fixed. Focus the first bad field yourself. `useUnsavedWarning(dirty)` for writing.
+- `HoldToConfirm` brings its own two-step choice; words are props (defaults are CONTENT.md 1). Timing is in `lib/holdToConfirm.ts`.
+- `StatusMessage`: keep it mounted and change its children. `Skeleton`, `EmptyState`.
+- Tilt: `seededTilt(id)` from `lib/seededTilt.ts`. Reduced motion in JavaScript: `useReducedMotion()` or `reducedMotionNow()`; both follow `<html data-motion>` (step 2's switch) over the device setting. CSS: use the `--d-*` durations.
+- `<FocusGlide />` (the gliding pencil ring, DESIGN.md 10.3) is mounted once in `app/layout.tsx`.
+
 ### Chat safety (step 11)
 
 - `lib/chat/safety.ts` (with `normalise.ts`): `createSafetyCheck(safetyData)` gives `check(message)`; `initialSafetyState({ alwaysShow: !safetyListsReady })`, `nextSafetyState(state, result)` after every message sent, `crisisCard(state)`. Keep the state in memory only. A new state only when the conversation is cleared.
@@ -137,7 +148,27 @@ The text scan cannot see bracketed wording that only JavaScript adds from a clie
 - **Client components:** `NavLink` and `HeaderFrame` only (under 0.5 KB), so that `aria-current` and the fixed header are in the static HTML. The menu uses `<dialog>` with `command`/`commandfor`; an inline script covers older browsers. With no JavaScript in an older browser `Menu` does nothing, and the footer has the same links.
 - **Still in brackets:** preview footer `[contact email]`. Not in public.
 - **For step 3:** `.help-button` styles and the footer's ruled page are local; they can move to the shared Button and `<RuledPage>` later, without adding any movement or texture to crisis information.
+- Fixed after step 3 found it: at 320 px wide with text at 200%, the header pushed every page sideways to 388 px. The header row now wraps, so `Menu` drops to a second line and `Get help now` stays fully in view. The footer's two link columns fall to one when a word no longer fits. Tested on `/`, `/help` and `/reset`.
 
+## Step 3: paper materials and controls
+
+- Desk (DESIGN.md 8.1): the wood-like noise is replaced by dark card (two stitched SVG noise passes in one 600 px tile). At 1920 px the pixel differences at the tile joins are below the image median, and no join is visible.
+- Contrast measured on 2x screenshots with grain and texture on (median / worst 5% of background): ink on kraft 6.9 to 7.0 / 6.0; dark on yellow sticky 5.55 / 5.39; dark on pink sticky 4.73 / 4.55; cream on green label 9.23 / 8.22; cream on rose label 6.52 / 5.92; dark on polaroid 8.18 / 8.18; ink on pinned slip 7.48 / 6.68; on-sage on button 7.88 / 7.79.
+- Logo: cream recolour of the PNG, alpha kept; not traced to SVG. `public/logo/mark-cream.webp` (210 px, byte-identical to step 2's) plus `mark-cream-299.webp` (original size, lossless; enough for the 300 px intro at 1x only). Both have an empty `licence`, so launch-check flags them.
+- Assumptions:
+  - Fixed tilt stays with reduced motion (the prototype's flat version keeps it); it is halved on screens up to 520 px.
+  - DESIGN.md 13.2 asks for more contrast when pressed but also gives Dusk for a pressed text button (6.7 against 13.4). The table was followed, with a thicker underline and a 1 px drop.
+  - `IndexCard` takes title and text slots, not a `workshop` object: step 13 maps one onto it.
+  - The `Ticket` torn state is shown by the caller's words; `Envelope` was built because DESIGN.md 8.2 uses it for the Talk room.
+  - `HoldToConfirm`'s default question and answers are CONTENT.md 1. "Hold to clear" on the materials page is a demo label, not approved wording.
+  - The materials page has demo words and `[Workshop title]`-style brackets taken from the mockup. It is never in public builds.
+  - `Skeleton` says "Loading…" to screen readers.
+- Not built: peg and string (stories are off), `InkMark`, `ScrollStory`, `DottedHand`.
+- Not checked: a real phone, Safari, Firefox, a screen reader, Windows high contrast, speed of the SVG textures and grain on a mid-range phone (step 16; DESIGN.md 8.3 allows baking the grain if scrolling stutters).
+- Merged into `build/site` after steps 2 and 11. Two conflicts, both resolved by keeping both sides (`styles/globals.css` imports, `content/image-credits.json`).
+- Found while testing step 3, in step 2's header: at 320 px wide with 200% text, every page scrolled sideways to 388 px because of the Menu button. DESIGN.md 15.1 forbids this. See the fix note under step 2.
+- One browser test is unreliable when the tests run side by side: `materials.preview.spec.ts`, "reacts when the reduced-motion setting changes while open". It failed 1 time in 12 in parallel, 0 in 12 one at a time, and 0 in 48 in a direct reproduction; when it fails, the page still says "Motion: reduced" after the device setting is switched back. The cause is not found. Step 17 must look again before this is called a test problem and not a page problem.
+- After the merge: typecheck passes, 165 unit tests (1 waiting for the reviewer), 179 browser tests of 181 (2 screenshot-only skipped), both builds.
 
 ## Step 11: chat safety check
 

@@ -1,0 +1,81 @@
+/* Layout of the internal page only. Nothing here is a material. */
+.materials {
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding: var(--space-5) var(--page-margin) var(--space-7);
+}
+
+.materials > section {
+  margin-top: var(--space-section);
+}
+
+.materials > section > h2 {
+  margin: 0 0 var(--space-4);
+}
+
+.materials > section > h3,
+.materials > section > div > h3 {
+  margin: var(--space-5) 0 var(--space-3);
+}
+
+.materials :is(.paper, .envelope-letter, .ticket-body) :is(h3, p):first-child {
+  margin-top: 0;
+}
+
+.spread > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.spread {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 48px 40px;
+}
+
+.sheets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 48px 40px;
+}
+
+.states {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: var(--space-4) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.states > li {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  justify-items: start;
+}
+
+.states .field {
+  width: 100%;
+}
+
+.state-name {
+  color: var(--color-ink-soft);
+  font-size: var(--text-small);
+}
+
+.demo-form {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.at-clip {
+  position: absolute;
+  top: -24px;
+  right: 22px;
+}
+
+.rose {
+  color: var(--color-rose);
+}

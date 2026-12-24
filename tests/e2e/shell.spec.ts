@@ -90,6 +90,18 @@ test.describe('a phone without JavaScript', () => {
   })
 })
 
+test.describe('text at 200%', () => {
+  for (const path of ['/', '/help', '/reset']) {
+    test(`${path} does not scroll sideways at 320 px, and Get help now stays in view`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 800 })
+      await page.goto(path)
+      await page.evaluate(() => (document.documentElement.style.fontSize = '200%'))
+      expect(await sideways(page)).toBe(0)
+      await expect(helpNow(page)).toBeInViewport({ ratio: 1 })
+    })
+  }
+})
+
 test.describe('/help', () => {
   for (const width of [320, 375, 1440]) {
     test(`has no sideways scroll and no axe violations at ${width} px`, async ({ page }) => {

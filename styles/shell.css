@@ -59,12 +59,14 @@
     transition-duration: 170ms;
   }
 
+  /* A wrapping row: at 320 px with text at 200%, Menu drops to a second line
+     so the page never scrolls sideways (DESIGN.md 15.1). */
   .header-row {
-    display: grid;
-    grid-template-columns: 1fr auto auto;
-    grid-template-areas: 'brand help menu';
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     align-items: center;
-    column-gap: var(--space-1);
+    gap: var(--space-1);
     max-width: calc(var(--container-content) + 2 * var(--page-margin));
     margin-inline: auto;
     padding: 12px var(--space-2);
@@ -73,6 +75,8 @@
   .brand {
     grid-area: brand;
     justify-self: start;
+    order: 0;
+    margin-inline-end: auto;
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -116,6 +120,7 @@
 
   .help-now {
     grid-area: help;
+    order: 1;
   }
 
   .help-now:hover,
@@ -131,6 +136,7 @@
 
   .menu-button {
     grid-area: menu;
+    order: 2;
   }
 
   .tabs {
@@ -202,6 +208,7 @@
 
   @media (min-width: 901px) {
     .header-row {
+      display: grid;
       grid-template-columns: 1fr auto auto;
       grid-template-areas: 'brand tabs help';
       column-gap: var(--space-3);
@@ -343,11 +350,18 @@
     list-style: none;
   }
 
+  /* Two columns, falling to one when a word no longer fits half the width
+     (320 px with text at 200%), so the page never scrolls sideways. */
   .footer-pages nav ul,
   .footer-settings nav ul {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-wrap: wrap;
     column-gap: var(--space-2);
+  }
+
+  .footer-pages nav li,
+  .footer-settings nav li {
+    flex: 1 0 calc(50% - var(--space-2) / 2);
   }
 
   .footer-pages a,

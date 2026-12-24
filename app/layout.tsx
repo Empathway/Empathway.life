@@ -3,6 +3,7 @@ import { preload } from 'react-dom'
 import { Footer } from '@/components/shell/Footer'
 import { Header } from '@/components/shell/Header'
 import { SkipLink } from '@/components/shell/SkipLink'
+import { FocusGlide } from '@/components/ui/FocusGlide'
 import { shared } from '@/content/copy'
 import { shellScript } from '@/lib/shell-script'
 import { features } from '@/lib/site-mode'
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         {children}
         <Footer />
+        <FocusGlide />
       </body>
     </html>
   )
