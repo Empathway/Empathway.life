@@ -1,6 +1,8 @@
 # Launch: what people must do, in order
 
-The site is built but must not be published yet. `npm run launch-check` fails with 77 problems, all missing facts and approvals, none from tests. That is correct. Never edit the check to make it pass, and never fill in an approval for someone else. Every task below has its full detail in [LAUNCH-DETAILS.md](LAUNCH-DETAILS.md).
+The site is built and merged into `main`, but it is not published and must not be yet. `npm run launch-check` fails with 77 problems, all missing facts and approvals, none from tests. That is correct. Never edit the check to make it pass, and never fill in an approval for someone else. Every task below has its full detail in [LAUNCH-DETAILS.md](LAUNCH-DETAILS.md).
+
+**Nothing can publish the public site early.** A production build (the one a host makes from `main`) runs the same check and stops with the list while anything is missing, so the host publishes nothing. Builds for looking at (any other branch, or on a computer) are not held back.
 
 Two versions exist. **Public** is what visitors get: chat is off, the waitlist form is hidden, three policy pages say "This page isn't ready yet." **Preview** shows everything, with a banner, and is hidden from search engines.
 
@@ -9,10 +11,10 @@ Two versions exist. **Public** is what visitors get: chat is off, the waitlist f
 The address `empathway.life` is registered at GoDaddy and shows a parking page. Nothing is hosted yet. To look at the site without publishing it:
 
 1. Someone with admin rights on the GitHub repository signs in to Vercel with GitHub, chooses **Add New, Project**, and imports `Empathway/Empathway.life`. No setting needs changing: `vercel.json` on the build branch sets the framework and build command.
-2. The first deployment is made from `main`, which has no site yet. Ignore it, whatever it says.
+2. The first deployment is made from `main`. It fails on purpose, ending "Stopped: 77 problems. Nothing is published." That is the release check doing its job.
 3. In the project, open **Deployments**, choose **Create Deployment**, and enter the branch `build/site`. Any branch other than `main` is built as the **Preview** version: banner, chat and demo pages on, hidden from search engines. No environment variable is needed.
 4. Vercel protects preview addresses by default, so only people in the Vercel team can open them. To show someone else, use **Share** on the deployment for a shareable link.
-5. Do not add `empathway.life` to the project yet. When the release check passes and the pull request is merged (sections 7 and 8), add the domain under **Settings, Domains** and set at GoDaddy the exact DNS records Vercel shows there.
+5. Do not add `empathway.life` to the project yet. That is the last step of publishing (section 7).
 
 Not tried on Vercel: the build was only run on a computer with Vercel's settings imitated. If the deployment fails, the build log's first error is the thing to send back.
 
@@ -41,15 +43,15 @@ Not tried on Vercel: the build was only run on a computer with Vercel's settings
 - Read every visible word aloud. Only Chromium on a computer has been used so far.
 
 ## 6. Optional parts, each off until done
-- **Chat:** the reviewer supplies the crisis phrase lists (`content/chat/safety.json`), 200 test messages (`tests/safety/reviewer/messages.json`), and signs every reply (`content/chat/*.json`) and the word lists (`content/chat-matching.json`). Read `docs/REVIEWER-CHAT-SAFETY.md` first. Three people must each say it is not a person.
+- **Chat:** the reviewer supplies the crisis phrase lists (`content/chat/safety.json`), 200 test messages (`tests/safety/reviewer/messages.json`), and signs every reply (`content/chat/*.json`) and the word lists (`content/chat-matching.json`). Read `docs/REVIEWER-CHAT-SAFETY.md` first. Three people must each say it is not a person. **As built, the release check counts these chat approvals even though chat stays off without them**, so the public site cannot launch until they are in. `docs/AUTOBUILD.md` words it as "chat is on but its replies or phrase lists are not approved". If the team wants to launch without chat, a person changes that on purpose in `lib/release/gate.ts`; the build did not.
 - **Workshops:** add real ones to `content/workshops.json`.
 - **Waitlist:** follow "Open the waitlist" in the details, in order. First give the server a database user that can only add rows (DESIGN.md 17.1); the build uses the all-powerful key, so do not set the database settings on the public site until then.
 
 ## 7. Publish
-1. Run `npm run launch-check` until it passes.
-2. Vercel is already connected (see "A preview link for the team" above). `vercel.json` sets the build command; never change it to plain `next build`, or the pages would have no working scripts. `main` is published as the Public version, whatever is set.
+1. Work through sections 1 to 6 with pull requests into `main`. Each production build stops with what is still missing, and `npm run launch-check` says the same on a computer.
+2. Vercel is already connected (see "A preview link for the team"). `vercel.json` sets the build command; never change it to plain `next build`, or the pages would have no working scripts.
 3. Add the waitlist's settings, if used, as Production environment variables only. Never put them in a file here.
-4. Merge the pull request into `main`. That push is the launch.
+4. **The first production build that passes is the launch**, at the project's Vercel address. So merge the last missing fact or approval on the day you mean to launch.
 5. In Vercel, under Settings, Domains, add `empathway.life` and set at GoDaddy the DNS records shown there.
 6. On the live site: open `/help`; check there is no "Preview" banner and no console error; check the `Content-Security-Policy` header has `sha256-` values; join the waitlist six times from one connection (the sixth must be refused); run Lighthouse (mobile) on Home.
 

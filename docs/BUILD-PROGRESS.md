@@ -811,3 +811,14 @@ After the preview-link commit the check failed on one browser test, `review.spec
 The real cause, reproduced here by slowing the processor 8 times: the test emptied the page's body to photograph the bare desk, and on a slow machine the page's script started afterwards, found the body empty (React error 418) and drew the whole page again. The picture was then sometimes of the page. On a fast machine the script had already finished, so it never showed here.
 
 The test now runs in a context with JavaScript off, checks that the body is still empty when the picture is taken, and checks that the texture really is in the picture (a blank one would have passed). The join assertion is unchanged. The desk itself measures the same as before: joins 4.0 to 4.8 against neighbouring lines of 4.3 to 6.6.
+
+## Merging before launch: the production guard
+
+Asked for after the build: take the pull request out of draft and merge it if that is safe. On its own it was not: a host publishes `main` as the public site, and the first deployment of a newly imported Vercel project is a production one, so merging would have put the public version online the moment hosting was connected, with the release check still failing.
+
+Made safe this way:
+- `lib/release/gate.ts` (new) holds the release check's sections, apart from the tests. `scripts/launch-check.ts` and `scripts/build.ts` both use it, so they cannot disagree.
+- `scripts/build.ts`: when `VERCEL_ENV` is `production`, the build runs those sections after building and exits with an error while any problem is left ("Stopped: 77 problems. Nothing is published."). No setting skips it. Preview deployments, the pull request check and builds on a computer are not held back.
+- Tried here with Vercel's settings imitated: production stops with the 77 problems and exit code 1; preview builds. Not tried on Vercel itself.
+- Consequence for the team: the launch is no longer "merge the pull request". It is the first production build that passes, so the last missing fact or approval should be merged on the day they mean to launch (`docs/LAUNCH.md` section 7).
+- Found while doing this: the release check counts the chat approvals even when chat is off, so the public site cannot launch without them. `docs/AUTOBUILD.md` words that condition as "chat is on but its replies or phrase lists are not approved". Left as built and written in `docs/LAUNCH.md` section 6 for a person to decide; the check was not loosened.

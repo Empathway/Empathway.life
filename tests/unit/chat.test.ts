@@ -75,7 +75,8 @@ describe('content/chat/', () => {
     for (const name of files) expect(problems.join('\n')).toContain(`content/chat/${name}`)
     expect(chatApproval(root).approved).toBe(false)
     expect(matchingApproval(root).problems).toEqual(['content/chat-matching.json: the word lists that pick a reply are not approved'])
-    expect(read('scripts/launch-check.ts')).toContain("['Chat replies', [...replies.problems, ...matching.problems]]")
+    expect(read('lib/release/gate.ts')).toContain("['Chat replies', [...replies.problems, ...matching.problems]]")
+    expect(read('scripts/launch-check.ts')).toContain('releaseSections(root, env)')
   })
 })
 

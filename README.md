@@ -2,7 +2,7 @@
 
 A quiet, handmade space to write things down, take a breath, or find support.
 
-**Status:** built on the branch `build/site`, not published. People still have to supply facts and approvals before launch: see **[docs/LAUNCH.md](docs/LAUNCH.md)**.
+**Status:** built, not published. A production build stops until the release check passes, so nothing can go public early. People still have to supply facts and approvals before launch: see **[docs/LAUNCH.md](docs/LAUNCH.md)**.
 
 ## Run it
 

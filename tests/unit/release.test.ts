@@ -13,6 +13,8 @@ import {
   waitlistProblems,
 } from '../../lib/release/checks'
 import { scanText } from '../../lib/release/text-scan'
+import { isProductionRelease, printSections } from '../../lib/release/gate'
+import { readFileSync } from 'node:fs'
 
 describe('visible text', () => {
   it.each(['Call [name]', 'Who? [DECIDE]', 'Number [check]', 'Lorem ipsum dolor', 'one ] bracket'])('rejects %s', (text) => {
@@ -140,5 +142,27 @@ describe('chat approval', () => {
     const dir = root(complete)
     writeFileSync(join(dir, 'content/chat/safety.json'), '{')
     expect(chatApproval(dir).problems).toContain('content/chat/safety.json cannot be read')
+  })
+})
+
+describe('a production build is held back', () => {
+  it('only the host\'s production deployment counts as a release', () => {
+    expect(isProductionRelease({ VERCEL_ENV: 'production' })).toBe(true)
+    for (const value of [undefined, '', 'preview', 'development', 'Production']) {
+      expect(isProductionRelease({ VERCEL_ENV: value })).toBe(false)
+    }
+  })
+
+  it('counts every problem it prints', () => {
+    expect(printSections([['A', []], ['B', ['one', 'two']], ['C', ['three']]])).toBe(3)
+    expect(printSections([['A', []]])).toBe(0)
+  })
+
+  it('the build script stops a production build that has problems, with no way round', () => {
+    const build = readFileSync('scripts/build.ts', 'utf8')
+    expect(build).toContain('if (isProductionRelease(process.env)) {')
+    expect(build).toContain('process.exit(1)')
+    // The check cannot be skipped by a setting.
+    expect(build).not.toMatch(/SKIP|FORCE|BYPASS/i)
   })
 })
