@@ -1,8 +1,8 @@
-import { PageStub } from '@/components/ui/PageStub'
+import { LostPage } from '@/components/errors/LostPage'
 import { pageMetadata } from '@/lib/page-metadata'
 
 export const metadata = pageMetadata('/404')
 
 export default function NotFound() {
-  return <PageStub path="/404" />
+  return <LostPage />
 }

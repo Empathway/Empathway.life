@@ -1,0 +1,85 @@
+/* Lost page and server error (PAGE-LAYOUTS.md 8). The numbers sit flat, below the torn sheet. */
+@layer components {
+  .page.error-page {
+    padding-top: var(--space-6);
+    overflow-wrap: break-word;
+  }
+
+  .error-page h1 {
+    margin: 0 0 var(--space-4);
+  }
+
+  .error-page .paper {
+    padding-bottom: var(--space-6);
+  }
+
+  .error-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+  }
+
+  .error-links a:not(.btn) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  .numbers {
+    margin-top: var(--space-5);
+  }
+
+  .crisis-note.numbers h2 {
+    margin-bottom: var(--space-2);
+  }
+
+  .crisis-note.numbers ul {
+    margin: var(--space-2) 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .numbers li {
+    padding: var(--space-2) 0;
+    border-top: 1px solid var(--color-pencil);
+  }
+
+  .numbers-links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-4);
+  }
+
+  .error-links a:not(.btn):hover,
+  .crisis-note.numbers a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .crisis-note.numbers a {
+    text-decoration: underline;
+    touch-action: manipulation;
+  }
+
+  .error-links a {
+    touch-action: manipulation;
+  }
+
+  /* 44 px to touch, as on the rest of the site. */
+  .crisis-note .numbers-links a {
+    min-height: 44px;
+    box-sizing: border-box;
+    padding-block: 8px;
+  }
+
+  .numbers-small {
+    color: var(--color-ink-soft);
+    font-size: var(--text-small);
+    line-height: 1.5;
+  }
+}

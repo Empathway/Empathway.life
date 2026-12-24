@@ -1,8 +1,8 @@
-import { PageStub } from '@/components/ui/PageStub'
+import { PolicyPage } from '@/components/policies/PolicyPage'
 import { pageMetadata } from '@/lib/page-metadata'
 
 export const metadata = pageMetadata('/about')
 
 export default function Page() {
-  return <PageStub path="/about" />
+  return <PolicyPage id="about" />
 }

@@ -40,5 +40,17 @@
     "words": "CONTENT.md 2",
     "approvedBy": null,
     "approvedOn": null
+  },
+  {
+    "id": "privacy",
+    "words": "CONTENT.md 8",
+    "approvedBy": null,
+    "approvedOn": null
+  },
+  {
+    "id": "terms",
+    "words": "CONTENT.md 9",
+    "approvedBy": null,
+    "approvedOn": null
   }
 ]

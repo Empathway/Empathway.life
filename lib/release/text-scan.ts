@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { pages, shared } from '../../content/copy.ts'
+import { fill, placeholders, plainText, policyIds } from '../../content/policies.ts'
 import { strings, textProblems, visibleText } from './checks.ts'
 
 export const listFiles = (dir: string): string[] =>
@@ -37,6 +38,16 @@ export function scanText(root: string, distDir = '.next'): string[] {
     content.push(...strings(JSON.parse(readFileSync(join(contentDir, file), 'utf8')), `content/${file}`))
   }
   for (const [where, text] of content) problems.push(...textProblems(text, where))
+
+  // 4. Policy words with the facts put in. Public pages leave brackets out, so look here too.
+  const siteFile = join(contentDir, 'site.json')
+  if (existsSync(siteFile)) {
+    const site = JSON.parse(readFileSync(siteFile, 'utf8'))
+    for (const id of policyIds) {
+      const gaps = placeholders(plainText(fill(id, site)))
+      problems.push(...gaps.flatMap((gap) => textProblems(gap, `content/policy-text.ts ${id}`)))
+    }
+  }
 
   return problems
 }
