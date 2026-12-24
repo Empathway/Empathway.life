@@ -35,8 +35,8 @@
   --color-tab-4: #44302e;
 
   --font-*: initial;
-  --font-heading: 'Newsreader', 'Newsreader Fallback', Georgia, serif;
-  --font-body: 'Atkinson Hyperlegible Next', 'Atkinson Fallback', system-ui, sans-serif;
+  --font-heading: 'Newsreader', 'Newsreader Fallback', 'Newsreader Fallback Times', 'Newsreader Fallback DejaVu', Georgia, serif;
+  --font-body: 'Atkinson Hyperlegible Next', 'Atkinson Fallback', 'Atkinson Fallback Roboto', 'Atkinson Fallback DejaVu', system-ui, sans-serif;
   --font-hand: 'Reenie Beanie', cursive;
 
   --text-*: initial;

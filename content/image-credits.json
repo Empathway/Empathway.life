@@ -10,5 +10,35 @@
     "credit": "Empathway logo mark, recoloured cream at the original size. The original maker is not recorded",
     "licence": "",
     "source": "prototype/assets/logo-mark.png"
+  },
+  {
+    "file": "favicon.ico",
+    "credit": "Browser icon, drawn by scripts/make-pictures.ts from the logo mark. The original maker is not recorded",
+    "licence": "",
+    "source": "prototype/assets/logo-mark.png"
+  },
+  {
+    "file": "icons/icon-192.png",
+    "credit": "App icon, 192, drawn by scripts/make-pictures.ts from the logo mark. The original maker is not recorded",
+    "licence": "",
+    "source": "prototype/assets/logo-mark.png"
+  },
+  {
+    "file": "icons/icon-512.png",
+    "credit": "App icon, 512, drawn by scripts/make-pictures.ts from the logo mark. The original maker is not recorded",
+    "licence": "",
+    "source": "prototype/assets/logo-mark.png"
+  },
+  {
+    "file": "icons/apple-touch-icon.png",
+    "credit": "Apple touch icon, drawn by scripts/make-pictures.ts from the logo mark. The original maker is not recorded",
+    "licence": "",
+    "source": "prototype/assets/logo-mark.png"
+  },
+  {
+    "file": "share.jpg",
+    "credit": "Sharing picture: the mark and a strip of tape, drawn by scripts/make-pictures.ts from the logo mark. The original maker is not recorded",
+    "licence": "",
+    "source": "prototype/assets/logo-mark.png"
   }
 ]

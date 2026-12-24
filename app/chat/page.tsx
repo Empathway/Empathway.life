@@ -1,13 +1,16 @@
 import type { Metadata, Viewport } from 'next'
 import { NotReady } from '@/components/chat/NotReady'
+import words from '@/content/chat-page.json'
 import { safetyData, safetyListsReady } from '@/content/chat/safety'
 import { pages } from '@/content/copy'
-import { pageMetadata } from '@/lib/page-metadata'
+import { pageMetadata, sharedMetadata } from '@/lib/page-metadata'
 import { features } from '@/lib/site-mode'
 import '@/styles/chat.css'
 
 // While chat is off, no text may promise it, the description included.
-export const metadata: Metadata = features.chat ? pageMetadata('/chat') : { title: pages['/chat'].title }
+export const metadata: Metadata = features.chat
+  ? pageMetadata('/chat')
+  : sharedMetadata('/chat', pages['/chat'].title, words.notReady)
 
 // Android shrinks the page for its keyboard, so the box stays above it.
 export const viewport: Viewport = { interactiveWidget: 'resizes-content' }

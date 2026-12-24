@@ -14,7 +14,8 @@ test('/chat says it is not ready, in the written words, with links to Reset and 
   await expect(main.getByRole('link', { name: shared.names.reset })).toHaveAttribute('href', '/reset')
   await expect(main.getByRole('link', { name: shared.header.helpNow })).toHaveAttribute('href', '/help')
   await expect(page.getByRole('textbox')).toHaveCount(0)
-  await expect(page.locator('meta[name="description"]')).toHaveCount(0)
+  // The sentence on the page: no description may promise chat while it is off.
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', words.notReady)
 })
 
 test('no Talk entry appears anywhere', async ({ page }) => {

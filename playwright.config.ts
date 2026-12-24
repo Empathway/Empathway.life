@@ -16,7 +16,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
-  use: { trace: 'retain-on-failure' },
+  // The service worker stores pages and fetches them in the background, which the
+  // tests of "nothing is stored or requested" would count. Only offline.spec.ts turns it on.
+  use: { trace: 'retain-on-failure', serviceWorkers: 'block' },
   webServer: [server('public', publicPort), server('preview', previewPort)],
   projects: [
     {
