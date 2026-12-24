@@ -2,7 +2,7 @@
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { chatApproval } from '../lib/release/approvals.ts'
+import { replyApproval, safetyApproval } from '../lib/release/approvals.ts'
 import { helplineProblems, imageProblems, missingSiteValues, unapproved, waitlistProblems } from '../lib/release/checks.ts'
 import { listFiles, scanText } from '../lib/release/text-scan.ts'
 import { hasDatabaseSettings, resolveFeatures } from '../lib/site-mode.ts'
@@ -18,10 +18,11 @@ for (const script of ['typecheck', 'test', 'test:e2e']) {
   if (run.status !== 0) failedTests.push(`npm run ${script} failed`)
 }
 
-const chat = chatApproval(root)
+const safety = safetyApproval(root)
+const replies = replyApproval(root)
 const features = resolveFeatures({
   mode: 'public',
-  chatApproved: chat.approved,
+  chatApproved: safety.approved && replies.approved,
   waitlistSetting: env.WAITLIST,
   hasDatabase: hasDatabaseSettings(env),
 })
@@ -32,7 +33,8 @@ const sections: [string, string[]][] = [
   ['Team facts', missingSiteValues(json('content/site.json'))],
   ['Visible text', scanText(root)],
   ['Reviewer approval of exercises and help wording', unapproved(json('content/approvals.json'))],
-  ['Chat', features.chat ? chat.problems : []],
+  ['Chat safety check (docs/REVIEWER-CHAT-SAFETY.md)', safety.problems],
+  ['Chat replies', features.chat ? replies.problems : []],
   ['Helplines', helplineProblems(json('content/helplines.json'), new Date())],
   ['Image credits', imageProblems(images, json('content/image-credits.json'))],
   ['Waitlist', waitlistProblems(env.WAITLIST, hasDatabaseSettings(env))],
@@ -40,7 +42,7 @@ const sections: [string, string[]][] = [
 ]
 
 console.log('\nRelease check')
-if (!features.chat) console.log(`Chat is off in the public version, so its approvals are not required yet.`)
+if (!features.chat) console.log(`Chat is off in the public version.`)
 if (!features.waitlist) console.log('The waitlist is off (no database settings).')
 let count = 0
 for (const [name, problems] of sections) {

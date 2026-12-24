@@ -94,14 +94,47 @@
   .crisis-line {
     display: flex;
     flex-wrap: wrap;
+    align-items: baseline;
     gap: 0 var(--space-3);
     padding-block: var(--space-1);
+  }
+
+  /* Space between the card and what is around it; none while it is empty. */
+  .crisis-card-region:has(.crisis-note) {
+    margin-block: var(--space-2);
   }
 
   @media (max-width: 520px) {
     .crisis-actions li,
     .crisis-actions .help-button {
       width: 100%;
+    }
+  }
+
+  /* The chat card may take up to 45% of a phone screen (PAGE-LAYOUTS.md 4). */
+  @media (max-width: 520px) {
+    .crisis-note.crisis-line {
+      gap: 0 var(--space-2);
+      padding: 4px 12px;
+      font-size: var(--text-small);
+    }
+
+    .crisis-card {
+      padding: 12px var(--space-2);
+    }
+
+    .crisis-card .help-button {
+      min-height: 48px;
+      padding-block: 8px;
+    }
+
+    .crisis-card p {
+      line-height: 1.4;
+    }
+
+    .crisis-note.crisis-card ul.crisis-actions {
+      gap: var(--space-1);
+      margin: var(--space-1) 0;
     }
   }
 
@@ -257,5 +290,20 @@
       flex-direction: row;
       flex-wrap: wrap;
     }
+  }
+}
+
+/* The demo page of step 11 (preview only). */
+@layer components {
+  .demo-box {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: var(--space-1) 0 var(--space-2);
+    padding: var(--space-2);
+    border: 1.5px solid var(--color-ink-soft);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: inherit;
   }
 }

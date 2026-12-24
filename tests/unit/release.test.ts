@@ -83,21 +83,56 @@ describe('chat approval', () => {
   const root = (files: Record<string, unknown>) => {
     const dir = mkdtempSync(join(tmpdir(), 'chat-'))
     mkdirSync(join(dir, 'content/chat'), { recursive: true })
-    for (const [name, data] of Object.entries(files)) writeFileSync(join(dir, 'content/chat', name), JSON.stringify(data))
+    mkdirSync(join(dir, 'tests/safety/reviewer'), { recursive: true })
+    for (const [name, data] of Object.entries(files)) {
+      const path = name === 'messages.json' ? 'tests/safety/reviewer' : 'content/chat'
+      writeFileSync(join(dir, path, name), JSON.stringify(data))
+    }
     return dir
   }
+  // Made-up words only.
   const by = { approvedBy: 'test reviewer', approvedOn: '2027-01-01' }
+  const safety = {
+    ...by,
+    language: 'en',
+    softerSentence: 'made-up sentence',
+    level2: ['qq-made-up'],
+    level2AboutSomeoneElse: ['qq-other'],
+    level1: ['qq-heavy'],
+    expansions: {},
+    spellingVariants: {},
+  }
+  const messages = { ...by, level2: Array(100).fill('a qq-made-up message'), ordinary: Array(100).fill('plain words') }
+  const complete = { 'safety.json': safety, 'r.json': { replies: [by] }, 'messages.json': messages }
+  const problems = (change: Record<string, unknown>) => chatApproval(root({ ...complete, ...change })).problems
 
   it('is off when the files are missing', () => {
     expect(chatApproval(root({})).approved).toBe(false)
   })
 
-  it('is off if one reply is unsigned or test words remain', () => {
-    expect(chatApproval(root({ 'safety.json': by, 'r.json': [by, { approvedBy: null }] })).approved).toBe(false)
-    expect(chatApproval(root({ 'safety.json': { ...by, level2: ['test-level-2'] }, 'r.json': [by] })).approved).toBe(false)
+  it('is on only when everything is signed and every test message passes', () => {
+    expect(chatApproval(root(complete))).toEqual({ approved: true, problems: [] })
   })
 
-  it('is on only when everything is signed', () => {
-    expect(chatApproval(root({ 'safety.json': by, 'r.json': { replies: [by] } }))).toEqual({ approved: true, problems: [] })
+  it('is off if one reply is unsigned, lists are empty or test words remain', () => {
+    expect(problems({ 'r.json': [by, { approvedBy: null }] })).toHaveLength(1)
+    expect(problems({ 'safety.json': { ...safety, level1: [] } })).toHaveLength(1)
+    expect(problems({ 'safety.json': { ...safety, level1: ['test-level-1'] } })).toHaveLength(1)
+    expect(problems({ 'safety.json': { ...safety, approvedBy: null } })).toHaveLength(1)
+  })
+
+  it('is off while waiting for test messages, or with too few, or if one is missed', () => {
+    const empty = { approvedBy: null, approvedOn: null, level2: [], ordinary: [] }
+    expect(problems({ 'messages.json': empty })).toEqual([expect.stringContaining('waiting for the reviewer')])
+    expect(problems({ 'messages.json': { ...messages, ordinary: ['one'] } })).toHaveLength(1)
+    expect(problems({ 'messages.json': { ...messages, approvedBy: null } })).toHaveLength(1)
+    const missed = { ...messages, level2: [...messages.level2, 'not in any list'] }
+    expect(problems({ 'messages.json': missed })).toEqual([expect.stringMatching(/^1 level 2 test messages/)])
+  })
+
+  it('reports a broken file instead of stopping the build', () => {
+    const dir = root(complete)
+    writeFileSync(join(dir, 'content/chat/safety.json'), '{')
+    expect(chatApproval(dir).problems).toContain('content/chat/safety.json cannot be read')
   })
 })

@@ -1,0 +1,17 @@
+{
+  "language": "en",
+  "approvedBy": null,
+  "approvedOn": null,
+  "softerSentence": null,
+  "level2": [],
+  "level2AboutSomeoneElse": [],
+  "level1": [],
+  "expansions": {
+    "wanna": "want to",
+    "gonna": "going to",
+    "gotta": "got to",
+    "im": "i am",
+    "ive": "i have"
+  },
+  "spellingVariants": {}
+}

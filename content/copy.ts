@@ -89,6 +89,11 @@ export const shared = {
     danger: 'In immediate danger? Call',
     or: 'or',
     moreWays: 'More ways to get help',
+    /** The one-line card, PAGE-LAYOUTS.md 4. */
+    needPerson: 'Need a person?',
+    more: 'More',
+    /** What the helper says after the card, DESIGN.md 4.6. */
+    reply: "I'm an automated helper, so I can't keep you safe by myself. A person can. You can keep writing here too, if it helps while you reach out.",
   },
   /** DESIGN.md 4.3, CONTENT.md 2 and PAGE-LAYOUTS.md 3. */
   help: {

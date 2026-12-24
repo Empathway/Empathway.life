@@ -16,7 +16,7 @@ Branch: `build/site`. Started 24 December 2026.
 | 8 | Home, plain version | Not started | | | |
 | 9 | Home, 3D story and intro | Not started | | | |
 | 10 | Home, hand and polish | Not started | | | |
-| 11 | Chat safety check | Not started | | | |
+| 11 | Chat safety check | Done. The reviewer's lists and test messages do **not** exist yet (LAUNCH.md) | typecheck passes; 152 unit tests, 1 skipped (waiting for the reviewer); 160 browser tests (Chromium, desktop, Pixel 7, preview), 2 skipped (screenshots); both builds; check:text passes; launch-check fails with 40 problems, 6 of them the chat safety check | See step 11 notes | Chromium only. No screen reader. `web-design-guidelines` not run (the only page is a demo) |
 | 12 | Chat | Not started | | | |
 | 13 | Workshops | Not started | | | |
 | 14 | Sessions waitlist | Not started | | | |
@@ -97,6 +97,15 @@ Import `test` and `expect` from `tests/e2e/fixtures.ts`, never from Playwright d
 
 The text scan cannot see bracketed wording that only JavaScript adds from a client bundle (except `[DECIDE]`, `[CHECK]` and lorem ipsum). Keep wording in `content/`, where it is scanned.
 
+### Chat safety (step 11)
+
+- `lib/chat/safety.ts` (with `normalise.ts`): `createSafetyCheck(safetyData)` gives `check(message)`; `initialSafetyState({ alwaysShow: !safetyListsReady })`, `nextSafetyState(state, result)` after every message sent, `crisisCard(state)`. Keep the state in memory only. A new state only when the conversation is cleared.
+- Lists and `safetyListsReady`: `content/chat/safety.ts`. Only the reviewer adds phrases.
+- `components/safety/CrisisCard.tsx`: render always, directly above the message box, with `card={crisisCard(state)}` and `softerSentence={safetyData.softerSentence}`. Run the check before anything else; the card never waits. Make `Send` secondary while it shows. No `<form>` that can submit by itself.
+- The helper's line after the card: `shared.crisis.reply`.
+- Publishing gate: `lib/release/approvals.ts` (`safetyApproval`, `replyApproval`) and `chat-messages.ts`. Chat needs signed lists, 100 + 100 signed test messages with no level 2 missed, and signed replies. Every `content/chat/*.json` except `safety.json` is read as replies.
+- Step 12 may delete `app/crisis-card-demo/`, and then moves its browser tests to `/chat`.
+
 ## Step 0: what was unclear, and the reading chosen
 
 - The build guide says "one step, one branch" and "a new session for each step". AUTOBUILD.md replaces both for `BUILD`: one branch, `build/site`. Each step is still built in a fresh session that reads the documents again.
@@ -128,3 +137,16 @@ The text scan cannot see bracketed wording that only JavaScript adds from a clie
 - **Client components:** `NavLink` and `HeaderFrame` only (under 0.5 KB), so that `aria-current` and the fixed header are in the static HTML. The menu uses `<dialog>` with `command`/`commandfor`; an inline script covers older browsers. With no JavaScript in an older browser `Menu` does nothing, and the footer has the same links.
 - **Still in brackets:** preview footer `[contact email]`. Not in public.
 - **For step 3:** `.help-button` styles and the footer's ruled page are local; they can move to the shared Button and `<RuledPage>` later, without adding any movement or texture to crisis information.
+
+
+## Step 11: chat safety check
+
+- **Spacing:** a phrase matches a run of whole words with the same letters, so joined or spaced-out words are found. Repeated letters are collapsed on both sides. Both lean towards showing the card.
+- **Not fuzzy:** wrong or swapped letters are found only if listed in `spellingVariants`.
+- **"not"/"never":** softer wording when one is within three words before the match, in the same sentence, and every match in the message is like that. The documents give no number.
+- **Gap left for the reviewer:** the softer sentence (`softerSentence: null`). Until then the card keeps its usual sentence; the demo page marks the gap in brackets.
+- **Wording:** "worried about someone" is CONTENT.md 2, shown with its own heading; the one-line card is PAGE-LAYOUTS.md 4. It takes two rows on a phone, because the words do not fit in one.
+- **No "make smaller" button:** DESIGN.md gives no label. The card shrinks after the next message (PAGE-LAYOUTS.md 4).
+- **Launch check:** the chat safety problems are listed, and fail it, even while chat is off in public (step 11's instruction). So the site cannot pass `launch-check` without the reviewer's chat work; AUTOBUILD.md only requires that when chat is on. Change `scripts/launch-check.ts` if the team wants to release without chat.
+- **Not done here:** feelings and topics matching (`match.ts`) is step 12.
+- **Found, not changed:** axe reports the preview line as outside a landmark (moderate, preview only, `app/layout.tsx`).

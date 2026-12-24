@@ -5,6 +5,10 @@
 ## Supply facts and approvals
 - Team facts: fill every `null` in `content/site.json`.
 - Reviewer: approve the wording and fill `approvedBy` and `approvedOn` in `content/approvals.json`.
+- Reviewer, chat: fill `level2`, `level2AboutSomeoneElse`, `level1`, `softerSentence`, `spellingVariants`, `expansions`, `approvedBy` and `approvedOn` in `content/chat/safety.json` (read `docs/REVIEWER-CHAT-SAFETY.md` first).
+- Reviewer, chat: write or approve at least 100 level 2 and 100 ordinary messages in `tests/safety/reviewer/messages.json`, fill its `approvedBy` and `approvedOn`, run `npm test`, and review every false alarm it lists.
+- Reviewer, chat: approve the crisis card wording listed in `docs/REVIEWER-CHAT-SAFETY.md`.
+- A person with NVDA, VoiceOver and TalkBack: on `/crisis-card-demo` in preview, check that the card is read out at once and focus stays in the box.
 - After the first real values go into `content/site.json`, delete the test "no team fact has been filled in" in `tests/unit/base.test.ts`.
 
 ## Check the helplines (before launch, then every month)
