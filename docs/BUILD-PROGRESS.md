@@ -22,7 +22,7 @@ Branch: `build/site`. Started 24 December 2026.
 | 14 | Sessions waitlist | Built against a fake and a local database. **No real database: "Done when" is not met for a live one** | typecheck passes; 290 unit tests, 1 skipped; `db/test-local.sh` passes (Postgres 16: public roles refused, row-level security, delete on request, expiry); 505 browser tests, 2 skipped, 2 failed: Home "a mood is never sent" on a CSS preload warning, which fails the same way on 4a65be3; one end-to-end run, browser to built server to a stand-in database on localhost; both builds; axe clean; no sideways scroll at 320, 375, 1440, also at 200% text; `web-design-guidelines` run | See step 14 notes | Supabase adapter and pg_cron schedule never run; Chromium only; no real phone or screen reader |
 | 15 | About, policies, error pages | Done  (33351e5). The team has **not** filled the brackets and nobody with legal knowledge has read Privacy or Terms (LAUNCH.md) | typecheck passes; 186 unit tests, 1 skipped (reviewer); 213 browser tests (Chromium desktop, Pixel 7, preview), 2 skipped (screenshots); both builds; `npm audit` 0; axe WCAG 2.2 AA clean (preview line excluded, known since step 11); `web-design-guidelines` applied; check:text now fails with 24 policy brackets, as it should; launch-check fails with 67 problems, none from tests | See step 15 notes | Chromium only. No real phone or screen reader. `global-error` checked by hand with a temporary break, plus a unit test |
 | 16 | Speed, search, offline | Done. Reset works offline in Chromium with the network cut; **no real phone in airplane mode was used**. Three limits are still missed (step 16 notes) | typecheck passes; 627 unit tests, 1 skipped; 665 browser tests (Chromium desktop, Pixel 7, preview), 2 skipped; both builds; `npm audit` 0; check:text fails with the 24 policy brackets, as before; launch-check fails with 77 problems, none from tests (5 are the new pictures made from the logo, licence unknown) | See step 16 notes | Chromium only; no real phone, Safari, Firefox, screen reader or Vercel deployment |
-| 17 | Full check | Not started | | | |
+| 17 | Full check | The three review prompts are done. **"Done when" does not hold**: it needs five people to find help in under 10 seconds, real phones and a screen reader | typecheck passes; 645 unit tests, 1 skipped; 1095 browser tests, 71 skipped by design (Chromium); `launch-check` fails with 77 problems, none from tests; `npm audit` 0 | Hover and pressed looks for controls that DESIGN.md 13.2 does not name | Crisis links have no hover or pressed look (a person decides); Home largest paint about 3.0 s in simulated mode; Hallmark `audit` skill not in the repository, not run |
 
 ## Conventions
 
@@ -755,3 +755,33 @@ Tests: `tests/unit/waitlist.test.ts`; `tests/e2e/security.spec.ts`; `tests/e2e/p
 - Without a proxy that sets the address headers (bare `next start`), a sender chooses its own address and the limit does not hold.
 - No limit across all addresses: many addresses can fill the table with made-up entries, since there is no confirmation email.
 - Text is stored as typed: a name such as `=HYPERLINK(...)` would run if the list were exported and opened in a spreadsheet.
+
+## Step 17: Full check, part 2 (looks and interface)
+
+Done: every public and preview page and state looked at, at 320, 375, 768, 1024 and 1440 px, with 200% text on the main pages, twice. web-design-guidelines rules applied (Title Case rule skipped).
+
+Changes:
+- Phone numbers no longer split over two lines; 999 and 112 buttons on /help no longer overflow at 200%.
+- Home: tablet rooms set side to side; small pieces on the still page from 961 to 1100 px; Sessions ticket text darker; soft hyphen in "everything" and "Workshops" for very large text; first sheet sits where the story puts it before the script runs.
+- Workshops empty board, error page links, offline header, footer links, Breathe lengths, Body scan controls, Chat links: phone and tablet layout fixes.
+- Hover and pressed looks for header and footer mark, footer links, text links, `.after-link`, `.next-step`, `.workshops-tab`, `.workshops-link`.
+- Sharing picture redrawn from the site's own papers, pen drawings and mark.
+
+Left open:
+- Crisis numbers and "More ways to get help" (panel, note and one-line card) have no hover or pressed look: DESIGN.md 13.2 does not say what they should look like. Keep those lines in KNOWN_WITHOUT_STATES.
+- Story at 375 to 1024 px: decoration shows only as narrow slivers at the screen edges.
+- Straight and curly apostrophes are mixed; both come from the documents and tests compare them.
+- Reset, "Worse" after Ground: the approved reply suggests looking around the room, which is what Ground just did. Wording not changed.
+- Ground and Body scan controls take three rows at 320 px.
+- Chat preview at 320 px: Save and Clear stack at the right.
+
+## After the three step 17 reviews
+
+All three parts are merged (`5edd1a5` page checks, `build/step-17-security`, `build/step-17-looks`). On the merged branch: typecheck passes; 645 unit tests pass, 1 skipped; 1095 browser tests pass, 71 skipped (checks that run on one screen size only); `launch-check` fails with 77 problems, none from tests.
+
+- `KNOWN_WITHOUT_STATES` in `tests/e2e/checks.ts` now lists only the crisis links (999, 112, "More ways to get help", the helpline link in the one-line card). Everything else has hover and pressed looks and the check passes for them. DESIGN.md 13.2 does not say what a crisis link looks like when pressed, so a person decides.
+- Home's first sheet now starts where the story puts it (motion allowed, window at least 740 px tall), so nothing moves when the story switches on. Measured on the merged public build (`next start`, Lighthouse 13.9.1 mobile preset, 3 runs, machine busy, no real phone): largest paint 1.71, 1.74, 1.73 s with applied throttling (was 3.66 to 3.69) and 3.08, 2.99, 3.02 s simulated (unchanged); layout shift 0.008 (was 0.022). A probe with the processor slowed four times now sees one "largest paint" entry, at 852 ms, where there were two. The simulated figure is Lighthouse's estimate from the page's scripts, not something it watched happen; measure on the real host.
+- `docs/LAUNCH.md` is now the one-page ordered list AUTOBUILD asks for. The full list that each step added to is `docs/LAUNCH-DETAILS.md`.
+- On Vercel, preview deployments are the Preview version only if `SITE_MODE=preview` is set for the Preview environment (`resolveSiteMode` in `lib/site-mode.ts`). Without it they are Public builds on a preview address. This is in `docs/LAUNCH.md` step 7.
+
+Quality bar (`docs/AUTOBUILD.md`): items 1 and 2 are in "Step 17: Full check, part 2"; items 3, 4 and 5 are in "part 1"; the security prompt is "part 3". Not met, and not possible without people: anything needing a real phone, Safari, Firefox, a screen reader or test users.

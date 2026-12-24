@@ -413,13 +413,13 @@ async function keyboard(page: Page): Promise<string[]> {
 }
 
 /**
- * FAILS DESIGN.md 13.2 today: these have no hover or no pressed look. Listed so
- * that the test catches any new one. Remove a line when its styles are added.
+ * FAILS DESIGN.md 13.2 today: these have no hover or no pressed look. They are
+ * the crisis links (999, 112, "More ways to get help", the helpline in the
+ * one-line card). 13.2 does not say what a crisis link looks like when pressed,
+ * and crisis information is never decorated, so a person decides (docs/LAUNCH-DETAILS.md).
+ * Listed so that the test catches any new one.
  */
-const KNOWN_WITHOUT_STATES = [
-  /^a\.brand \(header\)/, /^a\.crisis-number/, /^a\.( \(footer\))?$/, /^a\.footer-mark/,
-  /^a\.after-link/, /^a\.next-step/, /^a\.workshops-link/, /^button\.workshops-tab/,
-]
+const KNOWN_WITHOUT_STATES = [/^a\.crisis-number/, /^a\.( \(footer\))?$/]
 
 /** DESIGN.md 22 "Every control": hover and pressed look different from rest (13.2). */
 async function controlStates(page: Page): Promise<string[]> {

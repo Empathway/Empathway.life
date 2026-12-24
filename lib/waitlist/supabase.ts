@@ -3,7 +3,7 @@
  * client library to add.
  *
  * NEVER RUN AGAINST A REAL PROJECT. It is written from the Supabase and PostgREST
- * documents and tested with a stand-in fetch. docs/LAUNCH.md has the steps to
+ * documents and tested with a stand-in fetch. docs/LAUNCH-DETAILS.md has the steps to
  * prove it before the form is shown to anyone.
  */
 import type { WaitlistStore } from './store.ts'
