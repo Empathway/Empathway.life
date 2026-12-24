@@ -2,6 +2,9 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { WorkshopMain } from '@/components/workshops/WorkshopMain'
 import { workshops } from '@/content/workshops'
+import { sharedMetadata } from '@/lib/page-metadata'
+import { siteUrl } from '@/lib/site-url'
+import { eventData, jsonLd } from '@/lib/structured-data'
 import { toCards } from '@/lib/workshops/card'
 import type { Listing } from '@/lib/workshops/types'
 
@@ -19,11 +22,17 @@ const find = async (params: Promise<{ slug: string }>) => {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const card = await find(params)
-  return card ? { title: `${card.title} · Empathway`, description: card.summary } : {}
+  return card ? sharedMetadata(`/workshops/${card.slug}`, `${card.title} · Empathway`, card.summary) : {}
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const card = await find(params)
   if (!card) notFound()
-  return <WorkshopMain card={card} />
+  const url = siteUrl()
+  return (
+    <>
+      {url && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(eventData(card, url)) }} />}
+      <WorkshopMain card={card} />
+    </>
+  )
 }

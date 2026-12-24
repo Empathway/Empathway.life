@@ -21,7 +21,8 @@ async function closed(page: Page) {
 test('without a database there is no form, only that the waitlist is not open', async ({ page }) => {
   await page.goto('/sessions')
   await closed(page)
-  await expect(page.locator('meta[name="description"]')).toHaveCount(0)
+  // Nothing invites anyone to leave an email while the waitlist is closed.
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', words.closed)
 })
 
 test('is axe clean', async ({ page }) => {
