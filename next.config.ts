@@ -28,6 +28,9 @@ export default function config(phase: string): NextConfig {
       NEXT_PUBLIC_FEATURE_WAITLIST: features.waitlist ? 'on' : 'off',
     },
     poweredByHeader: false,
+    // Pictures are plain <img> files. This closes /_next/image, which would
+    // resize them on request for anyone, under a policy of its own.
+    images: { unoptimized: true },
     // Stops `next dev` writing AGENTS.md into the repository; CLAUDE.md holds our rules.
     agentRules: false,
     turbopack: {

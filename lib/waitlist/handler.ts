@@ -39,8 +39,16 @@ function ownOrigin(request: Request): boolean {
   }
 }
 
-/** The hosting company sets these. Without a proxy in front, a sender could choose its own. */
-const addressOf = (request: Request) => request.headers.get('x-real-ip') ?? first(request.headers.get('x-forwarded-for')) ?? 'unknown'
+/**
+ * The hosting company sets these. Without a proxy in front, a sender could
+ * choose its own. A proxy adds the address it saw to the end of
+ * `x-forwarded-for`; anything before that is what the sender claimed.
+ */
+const addressOf = (request: Request) =>
+  request.headers.get('x-real-ip') ?? (request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'unknown')
+
+/** Exactly JSON, with or without a charset: not `application/jsonx`. */
+const JSON_TYPE = /^application\/json\s*(;|$)/i
 
 /** Reads at most 4 KB, whatever the request claims about its length. */
 async function readBody(request: Request): Promise<string | null> {
@@ -68,7 +76,7 @@ export function createWaitlistHandler({ store, limiter, now = () => new Date(), 
 
     let input: Record<string, unknown>
     try {
-      if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) return badRequest()
+      if (!JSON_TYPE.test(request.headers.get('content-type') ?? '')) return badRequest()
       const text = await readBody(request)
       if (text === null) return badRequest()
       const parsed: unknown = JSON.parse(text)

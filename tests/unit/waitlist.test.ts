@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { joinWaitlist } from '../../lib/waitlist/client'
 import { createWaitlistHandler } from '../../lib/waitlist/handler'
-import { createLimiter } from '../../lib/waitlist/limit'
+import { addressKey, createLimiter } from '../../lib/waitlist/limit'
 import { deleteAfter } from '../../lib/waitlist/retention'
 import { memoryStore, type WaitlistStore } from '../../lib/waitlist/store'
 import { supabaseStore } from '../../lib/waitlist/supabase'
@@ -162,6 +162,52 @@ test('another site cannot use up a visitor’s tries', async () => {
   expect((await handle(post(good))).status).toBe(202)
 })
 
+// Found by the step 17 security review.
+test('only the exact JSON media type is taken', async () => {
+  const { handle, store } = setup()
+  for (const type of ['application/jsonx', 'application/json-patch+json', 'text/plain;application/json']) {
+    expect((await handle(post(good, { 'content-type': type }))).status).toBe(400)
+  }
+  expect(store.all()).toEqual([])
+  expect((await setup().handle(post(good, { 'content-type': 'Application/JSON ; charset=utf-8' }))).status).toBe(202)
+})
+
+test('control characters and half characters are refused, and hidden ones in an address', async () => {
+  for (const [field, value] of [
+    ['email', 'a\u0085b@example.invalid'],
+    ['email', 'a\u009bb@example.invalid'],
+    ['email', 'a\ud800@example.invalid'],
+    ['email', 'a\u200bb@example.invalid'],
+    ['email', 'a\u202eb@example.invalid'],
+    ['name', 'Test\u0085Person'],
+    ['name', 'Test \udc00'],
+    ['heardFrom', 'a\u009bb'],
+  ] as const) {
+    const { handle, store } = setup()
+    expect(await answer(await handle(post({ ...good, [field]: value })))).toEqual({ status: 422, body: { error: 'invalid', fields: { [field]: 'format' } } })
+    expect(store.all()).toEqual([])
+  }
+  // A joiner inside a name is ordinary writing in some languages.
+  expect((await setup().handle(post({ ...good, name: 'क्\u200dष 🙂' }))).status).toBe(202)
+})
+
+test('what a sender claims in x-forwarded-for does not give new tries', async () => {
+  const { handle } = setup()
+  for (let i = 0; i < 5; i++) await handle(post(good, { 'x-forwarded-for': `203.0.113.${i}, 192.0.2.9` }))
+  expect((await handle(post(good, { 'x-forwarded-for': '203.0.113.99, 192.0.2.9' }))).status).toBe(429)
+})
+
+test('one IPv6 network is one visitor', async () => {
+  const { handle } = setup()
+  for (let i = 1; i <= 5; i++) await handle(post(good, { 'x-real-ip': `2001:db8:1:2::${i}` }))
+  expect((await handle(post(good, { 'x-real-ip': '2001:0DB8:0001:0002:ffff:ffff:ffff:ffff' }))).status).toBe(429)
+  expect((await handle(post(good, { 'x-real-ip': '2001:db8:1:3::1' }))).status).toBe(202)
+  expect(addressKey('::1')).toBe('0:0:0:0::/64')
+  expect(addressKey('2001:db8::5')).toBe('2001:db8:0:0::/64')
+  expect(addressKey('::ffff:192.0.2.1')).toBe('192.0.2.1')
+  expect(addressKey('unknown')).toBe('unknown')
+})
+
 test('database down, or not set up: 503, and the log holds nothing personal', async () => {
   const log = vi.spyOn(console, 'error').mockImplementation(() => {})
   const down: WaitlistStore = {
@@ -255,6 +301,8 @@ describe('the Supabase adapter (never run against a real project)', () => {
     const fake = (async (url: string, init: RequestInit) => (calls.push([url, init]), new Response(null, { status: 201 }))) as typeof fetch
     await supabaseStore('https://db.example.invalid', 'not-a-jwt-key', fake).add(entry, new AbortController().signal)
     const [url, init] = calls[0]!
+    // The key and the row are never sent on to another address.
+    expect(init.redirect).toBe('error')
     expect(url).toBe('https://db.example.invalid/rest/v1/waitlist?on_conflict=email')
     expect(init.headers).toEqual({ apikey: 'not-a-jwt-key', 'content-type': 'application/json', prefer: 'resolution=ignore-duplicates,return=minimal' })
     expect(JSON.parse(init.body as string)).toEqual({

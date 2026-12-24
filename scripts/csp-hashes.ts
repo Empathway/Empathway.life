@@ -46,9 +46,13 @@ export function addCspHashes(distDir: string): void {
   // Unknown addresses get the not-found page, so the catch-all carries its hashes.
   added.push(rule('/:path*', '^(?:/.*)?$', inlineScriptHashes(readFileSync(htmlFile('/_not-found'), 'utf8'))))
 
+  // The server's one function answers with data, never with a script.
+  added.push(rule('/api/:path*', '^/api(?:/.*)?$', []))
+
   for (const route of Object.keys(prerender.routes).sort()) {
-    if (!existsSync(htmlFile(route))) continue
-    const hashes = inlineScriptHashes(readFileSync(htmlFile(route), 'utf8'))
+    // No HTML file: /offline, /sw.js and the like. They have no inline script,
+    // so they must not keep the not-found page's hashes.
+    const hashes = existsSync(htmlFile(route)) ? inlineScriptHashes(readFileSync(htmlFile(route), 'utf8')) : []
     added.push(rule(route, route === '/' ? '^/$' : `^${escape(route)}(?:/)?$`, hashes))
   }
 
@@ -57,5 +61,5 @@ export function addCspHashes(distDir: string): void {
     ...added.map((entry) => ({ ...entry, cspHashes: true as const })),
   ]
   writeFileSync(join(distDir, 'routes-manifest.json'), JSON.stringify(manifest))
-  console.log(`CSP script hashes added for ${added.length - 1} pages in ${distDir}`)
+  console.log(`CSP script hashes added for ${added.length - 2} addresses in ${distDir}`)
 }
