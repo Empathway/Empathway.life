@@ -1,6 +1,7 @@
 /**
  * The one switch for the two versions of the site (docs/AUTOBUILD.md).
- * Input: SITE_MODE=preview at build time. Anything else is the public version.
+ * Input: SITE_MODE=preview at build time, or a Vercel preview deployment with no
+ * SITE_MODE. Anything else is the public version.
  * next.config.ts turns it into the NEXT_PUBLIC_ values read here, so server and
  * client code agree. Pages and components read `siteMode` and `features` only.
  */
@@ -19,9 +20,16 @@ export type Features = {
   waitlist: boolean
 }
 
-/** Only the exact word "preview" counts. A production deployment is always public. */
+/**
+ * A production deployment is always public. Otherwise the exact word "preview"
+ * gives the preview version. With no SITE_MODE at all, a Vercel preview
+ * deployment (any branch but the production one) is the preview version too, so
+ * a branch address never shows the public site by a forgotten setting.
+ */
 export function resolveSiteMode(raw: string | undefined, vercelEnv?: string): SiteMode {
-  return raw === 'preview' && vercelEnv !== 'production' ? 'preview' : 'public'
+  if (vercelEnv === 'production') return 'public'
+  if (raw === 'preview') return 'preview'
+  return !raw && vercelEnv === 'preview' ? 'preview' : 'public'
 }
 
 export function resolveFeatures(input: {

@@ -14,6 +14,19 @@ describe('site mode falls back to public', () => {
     expect(resolveSiteMode('preview', 'production')).toBe('public')
   })
 
+  it('is the preview version on a Vercel preview deployment with no SITE_MODE', () => {
+    expect(resolveSiteMode(undefined, 'preview')).toBe('preview')
+    expect(resolveSiteMode('', 'preview')).toBe('preview')
+  })
+
+  it('stays public when SITE_MODE says anything else, and always in production', () => {
+    expect(resolveSiteMode('public', 'preview')).toBe('public')
+    expect(resolveSiteMode('Preview', 'preview')).toBe('public')
+    expect(resolveSiteMode(undefined, 'production')).toBe('public')
+    expect(resolveSiteMode(undefined, 'development')).toBe('public')
+    expect(resolveSiteMode(undefined, undefined)).toBe('public')
+  })
+
   afterEach(() => {
     vi.unstubAllEnvs()
     vi.resetModules()

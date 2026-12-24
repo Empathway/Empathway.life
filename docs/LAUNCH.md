@@ -4,6 +4,18 @@ The site is built but must not be published yet. `npm run launch-check` fails wi
 
 Two versions exist. **Public** is what visitors get: chat is off, the waitlist form is hidden, three policy pages say "This page isn't ready yet." **Preview** shows everything, with a banner, and is hidden from search engines.
 
+## A preview link for the team (do this first)
+
+The address `empathway.life` is registered at GoDaddy and shows a parking page. Nothing is hosted yet. To look at the site without publishing it:
+
+1. Someone with admin rights on the GitHub repository signs in to Vercel with GitHub, chooses **Add New, Project**, and imports `Empathway/Empathway.life`. No setting needs changing: `vercel.json` on the build branch sets the framework and build command.
+2. The first deployment is made from `main`, which has no site yet. Ignore it, whatever it says.
+3. In the project, open **Deployments**, choose **Create Deployment**, and enter the branch `build/site`. Any branch other than `main` is built as the **Preview** version: banner, chat and demo pages on, hidden from search engines. No environment variable is needed.
+4. Vercel protects preview addresses by default, so only people in the Vercel team can open them. To show someone else, use **Share** on the deployment for a shareable link.
+5. Do not add `empathway.life` to the project yet. When the release check passes and the pull request is merged (sections 7 and 8), add the domain under **Settings, Domains** and set at GoDaddy the exact DNS records Vercel shows there.
+
+Not tried on Vercel: the build was only run on a computer with Vercel's settings imitated. If the deployment fails, the build log's first error is the thing to send back.
+
 ## 1. Decide (owner)
 - **Logo:** who drew it and may Empathway use it? Fill `licence` for the pictures made from the mark in `content/image-credits.json`.
 - **Address:** is `empathway.life` bought, and by whom? Put it in `content/site.json`, `domain`.
@@ -35,10 +47,11 @@ Two versions exist. **Public** is what visitors get: chat is off, the waitlist f
 
 ## 7. Publish
 1. Run `npm run launch-check` until it passes.
-2. In Vercel, import this repository. Under Settings, Build and Deployment, override the Build Command with `npm run build` (never plain `next build`: the pages would have no working scripts). Under Settings, Environment Variables, add `SITE_MODE` = `preview` for the Preview environment only. Vercel then publishes `main` as the Public version (a production deployment is always Public, whatever is set) and every other branch and pull request as the Preview version.
+2. Vercel is already connected (see "A preview link for the team" above). `vercel.json` sets the build command; never change it to plain `next build`, or the pages would have no working scripts. `main` is published as the Public version, whatever is set.
 3. Add the waitlist's settings, if used, as Production environment variables only. Never put them in a file here.
 4. Merge the pull request into `main`. That push is the launch.
-5. On the live site: open `/help`; check there is no "Preview" banner and no console error; check the `Content-Security-Policy` header has `sha256-` values; join the waitlist six times from one connection (the sixth must be refused); run Lighthouse (mobile) on Home.
+5. In Vercel, under Settings, Domains, add `empathway.life` and set at GoDaddy the DNS records shown there.
+6. On the live site: open `/help`; check there is no "Preview" banner and no console error; check the `Content-Security-Policy` header has `sha256-` values; join the waitlist six times from one connection (the sixth must be refused); run Lighthouse (mobile) on Home.
 
 ## 8. Go back
 - In Vercel, on the project page, press **Instant Rollback** on the Production Deployment, pick the earlier version, and confirm. On the free plan only the version immediately before can be chosen.
