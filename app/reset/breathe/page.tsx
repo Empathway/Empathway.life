@@ -1,8 +1,9 @@
-import { PageStub } from '@/components/ui/PageStub'
+import { EmptyTool } from '@/components/reset/EmptyTool'
 import { pageMetadata } from '@/lib/page-metadata'
+import { features } from '@/lib/site-mode'
 
 export const metadata = pageMetadata('/reset/breathe')
 
 export default function Page() {
-  return <PageStub path="/reset/breathe" />
+  return <EmptyTool tool="breathe" trial={features.devPages} />
 }

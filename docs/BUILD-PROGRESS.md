@@ -9,7 +9,7 @@ Branch: `build/site`. Started 24 December 2026.
 | 1 | Project base | Done. The pull request check has not run yet (no pull request) | typecheck passes; 37 unit tests; 91 browser tests (Chromium, desktop, Pixel 7, preview); both builds; `npm audit` 0; fonts 76,904 bytes; `actionlint` 1.7.12 passes; launch-check fails with 34 problems, as intended | Newsreader instead of Gambetta; see step 1 notes | Phone tests are Chromium emulation only. Not tried on Vercel |
 | 2 | Header, footer, Help | Done. A person has **not** checked the numbers yet (LAUNCH.md) | typecheck passes; 49 unit tests; 146 browser tests (Chromium, desktop, Pixel 7, preview); both builds; launch-check fails with 34 problems, none from tests or helplines; `web-design-guidelines` run on `/help` and the shell | See step 2 notes | Chromium only. No real phone or screen reader. gov.ie refused automated reading |
 | 3 | Paper materials and controls | Done. "As handmade as the prototype" was judged by the builder from screenshots, not by a person | typecheck passes; 50 unit tests; 104 browser tests (Chromium desktop, Pixel 7, preview); both builds; check:text passes; `npm audit` 0; `/dev/materials` is 404 in public; axe WCAG 2.2 AA clean on it; lowest contrast on screenshot 4.55 (pink sticky) | No real photo used (step 10); logo rights unconfirmed; see step 3 notes | Touch is Chromium emulation only; no real phone, Safari, Firefox or screen reader |
-| 4 | Reset chooser | Not started | | | |
+| 4 | Reset chooser | Done. No tool is built yet, so in the **public** build the "How was that?" question cannot be reached; `Worse` is tested in preview only | typecheck passes; 166 unit tests, 1 skipped; 216 browser tests (Chromium desktop, Pixel 7, preview), 2 skipped; both builds; check:text passes; launch-check fails with 41 problems, none from tests; axe WCAG 2.2 AA clean on every state at 320, 375, 1440 | See step 4 notes | Chromium only. No real phone or screen reader |
 | 5 | Breathe | Not started | | | |
 | 6 | Ground, Body scan | Not started | | | |
 | 7 | Timer, Write, sound | Not started | | | |
@@ -117,6 +117,36 @@ The text scan cannot see bracketed wording that only JavaScript adds from a clie
 - Publishing gate: `lib/release/approvals.ts` (`safetyApproval`, `replyApproval`) and `chat-messages.ts`. Chat needs signed lists, 100 + 100 signed test messages with no level 2 missed, and signed replies. Every `content/chat/*.json` except `safety.json` is read as replies.
 - Step 12 may delete `app/crisis-card-demo/`, and then moves its browser tests to `/chat`.
 
+### How to add a Reset tool (step 4)
+
+The five tools are already in the list, with their URLs and headings. Building one edits **only its own folders**:
+
+| What | Where |
+|---|---|
+| Component | `app/reset/<id>/` (for example `BreatheTool.tsx`, `'use client'`). In `page.tsx` keep `metadata` and render it in place of `EmptyTool` |
+| Words | `content/reset/<id>.json`, imported by the component. The release text scan reads it. Never `content/copy.ts` |
+| Styles | A plain CSS file in the tool's folder, imported by the component, rules in `@layer components`, class names starting with the tool's id |
+| Logic | Pure functions in the tool's folder or `lib/<id>.ts`; unit tests in `tests/unit/<id>.test.ts` |
+| Browser tests | `tests/e2e/<id>.spec.ts` (public build); `<id>.preview.spec.ts` only for preview-only things |
+| URL | `/reset/<id>`, already in `content/copy.ts`. Options such as `?minutes=` are read in the client inside `<Suspense>`; ignore bad values |
+
+The component wraps everything in the frame:
+
+```tsx
+<ToolFrame tool="timer" end={words.end}>
+  {({ finish, stop }) => <Running onEnd={finish} stop={stop} />}
+</ToolFrame>
+```
+
+- The frame gives the `<main>`, the `<h1>`, the question, its answers, `Again` and `Something else`. Add none of these yourself.
+- **Stop:** put `stop` in the row with your buttons (`<div className="tool-controls">`), on every screen of the tool, including before `Start`. It is a plain link to `/reset#<id>`, with no confirm step. It leaves the page, so sound, timers and wake lock end with it. Anything else to do on leaving goes in an effect's cleanup or on `pagehide`. Never block it.
+- **Finishing:** call `finish()`. Your part is removed (clean up in effects) and the question takes its place. `Again` mounts it afresh. Keep choices that should survive `Again` (pattern, length) in the component that renders `ToolFrame`.
+- **Focus:** nothing on arrival, so `Get help now` stays the second Tab stop. The frame focuses the question after `finish()`, the title after `Again`, and the tool's row after `Stop`. Inside a tool, focus a new heading when its screen changes (`tabIndex={-1}`), and never move focus from a button the visitor will press again.
+- **Movement:** changes of screen fade with `className="tool-screen"` and `data-fade` (not on first load). Scripted movement reads `useReducedMotion()`.
+- Store and send nothing (`Write` is the exception, through `lib/storage.ts`, step 7).
+- A new sixth tool also needs: an entry in `content/reset/tools.json` (id, sentence, time), its heading in `content/copy.ts`, and an id in `content/approvals.json`.
+- `/reset/frame-demo/<id>` (preview only) is the frame around an empty tool, for trying and testing it. Do not replace it.
+
 ## Step 0: what was unclear, and the reading chosen
 
 - The build guide says "one step, one branch" and "a new session for each step". AUTOBUILD.md replaces both for `BUILD`: one branch, `build/site`. Each step is still built in a fresh session that reads the documents again.
@@ -181,3 +211,14 @@ The text scan cannot see bracketed wording that only JavaScript adds from a clie
 - **Launch check:** the chat safety problems are listed, and fail it, even while chat is off in public (step 11's instruction). So the site cannot pass `launch-check` without the reviewer's chat work; AUTOBUILD.md only requires that when chat is on. Change `scripts/launch-check.ts` if the team wants to release without chat.
 - **Not done here:** feelings and topics matching (`match.ts`) is step 12.
 - **Found, not changed:** axe reports the preview line as outside a landmark (moderate, preview only, `app/layout.tsx`).
+
+## Step 4: Reset chooser
+
+- **Tools not built yet** keep step 1's heading, plus `Stop`. No document gives words for "not built yet", so none were written. In preview they also have `Next` (CONTENT.md 1), which ends the empty exercise so the question can be tried. The public rows still link to them.
+- **Stop** goes to the chooser and does not ask "How was that?" (as `prototype/pages.html`). The question follows an exercise that ends.
+- **After "Worse":** the CONTENT.md 4.2 reply, `Get help now`, `Ground`, and the one-line `CrisisNote` ("Need a person?" is its wording from PAGE-LAYOUTS 4; numbers from `helplines.json`). `Again` is removed ("Let's stop that one"). On Ground itself, `Something else` replaces `Ground`, since 4.7 asks for a different exercise. **For the reviewer:** the reply's "naming what you see" reads oddly straight after Ground.
+- The reply is a polite `role="status"` (DESIGN.md 15.1: only the crisis card interrupts). On a small screen it is scrolled into view at once; focus stays on `Worse`.
+- The fade is used when a screen changes inside a tool. Moving between the chooser and a tool is an ordinary page load.
+- **Without JavaScript:** the chooser and `Stop` work. An exercise needs JavaScript, so the question does too.
+- **Footer left as it is:** swapping in `RuledPage` would change its margin line (8 px to 52 px), line strength, torn edge and texture.
+- **Found, not changed (step 2's footer):** at 901 px and wider the footer links stack in a column; PAGE-LAYOUTS 1 shows rows. `flex: 1 0 calc(50% …)` in `styles/shell.css` still applies there; `flex: none` on those `li` inside the 901 px query should fix it.

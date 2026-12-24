@@ -1,8 +1,9 @@
-import { PageStub } from '@/components/ui/PageStub'
+import { EmptyTool } from '@/components/reset/EmptyTool'
 import { pageMetadata } from '@/lib/page-metadata'
+import { features } from '@/lib/site-mode'
 
 export const metadata = pageMetadata('/reset/body-scan')
 
 export default function Page() {
-  return <PageStub path="/reset/body-scan" />
+  return <EmptyTool tool="body-scan" trial={features.devPages} />
 }

@@ -5,6 +5,7 @@
 ## Supply facts and approvals
 - Team facts: fill every `null` in `content/site.json`.
 - Reviewer: approve the wording and fill `approvedBy` and `approvedOn` in `content/approvals.json`.
+- Reviewer: check the "Worse" screen (preview, `/reset/frame-demo/breathe`, press `Next`, then `Worse`) and the same on `/reset/frame-demo/ground`, before approving `after-exercise` in `content/approvals.json`.
 - Reviewer, chat: fill `level2`, `level2AboutSomeoneElse`, `level1`, `softerSentence`, `spellingVariants`, `expansions`, `approvedBy` and `approvedOn` in `content/chat/safety.json` (read `docs/REVIEWER-CHAT-SAFETY.md` first).
 - Reviewer, chat: write or approve at least 100 level 2 and 100 ordinary messages in `tests/safety/reviewer/messages.json`, fill its `approvedBy` and `approvedOn`, run `npm test`, and review every false alarm it lists.
 - Reviewer, chat: approve the crisis card wording listed in `docs/REVIEWER-CHAT-SAFETY.md`.
@@ -24,6 +25,8 @@
 - A person compares `/dev/materials` (preview) with `prototype/home.html` and says whether it looks as handmade.
 - On a real iPhone and Android phone, open `/dev/materials` (preview): tap the slips, press and hold `Hold to clear` (no text menu should appear), and check that scrolling stays smooth.
 - With a screen reader, try the `Clear…` path, the form errors and the status messages on `/dev/materials`.
+
+- With NVDA, VoiceOver or TalkBack: on `/reset/frame-demo/breathe` (preview), press `Next` and `Worse`; check the question is read, then the reply and the numbers.
 
 ## Accounts and hosting
 - GitHub: turn on secret scanning and Dependabot alerts (Settings, Code security).
