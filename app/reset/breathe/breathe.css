@@ -1,0 +1,212 @@
+/*
+ * Breathe (DESIGN.md 12.3, PAGE-LAYOUTS.md 5). A calm page: no paper, tape or
+ * tilt. The circle's size is set from the clock, so nothing here animates it.
+ */
+@layer components {
+  .breathe-intro {
+    margin: 0 0 var(--space-4);
+  }
+
+  .breathe-before fieldset {
+    min-width: 0;
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    border: 0;
+  }
+
+  .breathe-before legend {
+    margin-bottom: 4px;
+    padding: 0;
+    font-weight: 600;
+  }
+
+  .breathe-choice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .breathe-choice input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    accent-color: var(--color-sage);
+  }
+
+  .breathe-choice span {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  @media (hover: hover) {
+    .breathe-choice:hover span {
+      text-decoration: underline;
+      text-underline-offset: 5px;
+    }
+  }
+
+  .breathe-lengths {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-3);
+  }
+
+  .breathe-caution {
+    margin: 0 0 var(--space-3);
+    color: var(--color-ink-soft);
+  }
+
+  /* ---------- during ---------- */
+  .breathe-run {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .breathe-now {
+    margin: 0;
+    color: var(--color-ink-soft);
+    font-family: var(--font-body);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  /* Room for two lines is always kept, so the circle and buttons never move. */
+  .breathe-line {
+    min-height: 3.2em;
+    margin: 4px 0 8px;
+    font-size: var(--text-small);
+    line-height: 1.6;
+  }
+
+  .breathe-circle {
+    position: relative;
+    flex: none;
+    width: min(320px, 72vw, max(200px, 100vh - 430px));
+    aspect-ratio: 1;
+  }
+
+  .breathe-ring,
+  .breathe-fill {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+
+  .breathe-ring {
+    border: 2px solid var(--color-sage);
+  }
+
+  .breathe-fill {
+    background: var(--color-sage-paper);
+    scale: 0.55;
+  }
+
+  /* The word and count stay exactly in the middle and never move. */
+  .breathe-word,
+  .breathe-count {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1.2em;
+    line-height: 1.2;
+  }
+
+  .breathe-word {
+    top: calc(50% - 1em);
+    font-family: var(--font-heading);
+    font-size: 2.25rem;
+    font-weight: 500;
+  }
+
+  .breathe-count {
+    top: calc(50% + 1.4rem);
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .breathe-run .breathe-caution {
+    margin: 16px 0;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+  }
+
+  .breathe-run .tool-controls {
+    justify-content: center;
+  }
+
+  .breathe-options {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: var(--space-3);
+    margin-top: var(--space-1);
+  }
+
+  .breathe-options .btn-text {
+    font-size: var(--text-small);
+    font-weight: 400;
+  }
+
+  .breathe-options .btn-text[aria-pressed='true'] {
+    text-decoration-thickness: 3px;
+  }
+
+  /* While breathing, the line under it says which exercise this is, so the title
+     is left for screen readers and focus only (PAGE-LAYOUTS.md 5). */
+  .tool-page:has(.breathe-run) {
+    padding-top: var(--space-2);
+  }
+
+  .tool-page:has(.breathe-run) h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* A small phone: tighter, so that Start is reachable without much scrolling. */
+  @media (max-width: 520px) {
+    .tool-page:has(.breathe-before) {
+      padding-top: var(--space-2);
+    }
+
+    .tool-page:has(.breathe-before) h1 {
+      margin-bottom: 8px;
+    }
+
+    .breathe-before {
+      font-size: var(--text-small);
+      line-height: var(--text-small--line-height);
+    }
+
+    .breathe-before :is(.breathe-intro, .breathe-caution, fieldset) {
+      margin-bottom: 12px;
+    }
+
+    .breathe-lengths {
+      column-gap: 10px;
+    }
+
+    .breathe-lengths .breathe-choice {
+      gap: 6px;
+    }
+  }
+
+  /* The narrowest phones: two and two, never three and one. */
+  @media (max-width: 359px) {
+    .breathe-lengths .breathe-choice {
+      flex-basis: 40%;
+    }
+  }
+}

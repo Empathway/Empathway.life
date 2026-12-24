@@ -1,0 +1,107 @@
+/*
+ * Body scan (DESIGN.md 12.3, PAGE-LAYOUTS.md 5). A calm page. One passage at a
+ * time, set like a heading, with the buttons in one place under the longest.
+ */
+@layer components {
+  /* The line at the top says where you are, so the title is for screen readers and focus. */
+  .tool-page:has(.body-scan) h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .body-scan-step {
+    display: grid;
+    margin: 0 0 12px;
+    color: var(--color-ink-soft);
+    font-size: var(--text-small);
+  }
+
+  .body-scan-step p {
+    grid-area: 1 / 1;
+    margin: 0;
+  }
+
+  .body-scan-line {
+    height: 2px;
+    background: var(--color-paper-2);
+  }
+
+  .body-scan-line span {
+    display: block;
+    height: 2px;
+    background: var(--color-ink-soft);
+    transform-origin: left;
+  }
+
+  .body-scan-passages {
+    display: grid;
+    margin: var(--space-6) 0;
+  }
+
+  .body-scan-passages > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  .body-scan-passages h2 {
+    /* 32 to 44 px. */
+    font-size: clamp(2rem, 1.4rem + 2vw, 2.75rem);
+    line-height: 1.3;
+    text-wrap: pretty;
+  }
+
+  .body-scan-before {
+    font-size: var(--text-h3);
+    line-height: 1.5;
+  }
+
+  .body-scan [data-shown='false'] {
+    visibility: hidden;
+  }
+
+  .body-scan-passages > [data-shown='true'] {
+    animation: tool-fade var(--d-quick) var(--ease);
+  }
+
+  .body-scan-go {
+    display: grid;
+  }
+
+  .body-scan-go > span {
+    grid-area: 1 / 1;
+  }
+
+  .body-scan .tool-controls {
+    column-gap: var(--space-3);
+  }
+
+  .body-scan-skip[data-before='true'] {
+    visibility: hidden;
+  }
+
+  .body-scan .btn-text[aria-pressed='true'] {
+    text-decoration-thickness: 3px;
+  }
+
+  @media (max-width: 520px) {
+    .tool-page:has(.body-scan) {
+      padding-top: var(--space-3);
+    }
+
+    .body-scan-passages {
+      margin: var(--space-4) 0;
+    }
+
+    /* The tick goes after the words, so the empty room for it is not an indent. */
+    .body-scan .btn-text[aria-pressed] .doodle {
+      order: 1;
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "of": "of",
+  "start": "Start",
+  "next": "Next",
+  "skip": "Skip this part",
+  "slow": "Read at a slow pace",
+  "before": "Sit or lie however you like. You can keep your eyes open. Skip any part of the body you'd rather not think about.",
+  "end": "That was the whole scan. Look around before you get up.",
+  "parts": [
+    { "name": "Feet", "text": "Start with your feet. Notice what they're touching. Warm or cold, still or restless." },
+    { "name": "Legs", "text": "Move up to your legs. Notice their weight. Let whatever is under you hold them." },
+    { "name": "Hips", "text": "Notice where you meet the chair, the bed or the floor. You can shift if you want to." },
+    { "name": "Belly", "text": "Notice your belly. It may move as you breathe. You don't have to change it." },
+    { "name": "Chest", "text": "Notice your chest. Tight, loose, or nothing much. Any answer is fine." },
+    { "name": "Hands", "text": "Notice your hands. Open them, close them, or leave them be." },
+    { "name": "Arms", "text": "Notice your arms, from wrist to elbow to shoulder. Let them be as heavy as they are." },
+    { "name": "Shoulders", "text": "Notice your shoulders. You don't have to relax them. Just notice where they are." },
+    { "name": "Face", "text": "Notice your jaw, your eyes, your forehead. If something softens, let it. If not, that's okay too." },
+    { "name": "Whole body", "text": "Now all of you at once, right here. Stay as long as you like." }
+  ]
+}

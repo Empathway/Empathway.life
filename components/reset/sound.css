@@ -1,0 +1,31 @@
+/* The sound control (DESIGN.md 12.3). Plain, like the rest of a running tool. */
+@layer components {
+  .sound {
+    display: contents;
+  }
+
+  .sound-choices {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .sound-choices .btn[aria-pressed='true'] {
+    background-color: var(--color-paper-2);
+    box-shadow: inset 0 0 0 2px var(--color-ink);
+  }
+
+  .sound-volume {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 44px;
+  }
+
+  .sound-volume input {
+    accent-color: var(--color-sage);
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "lead": "Pick one. You can stop at any time.",
+  "stop": "Stop",
+  "next": "Next",
+  "again": "Again",
+  "somethingElse": "Something else",
+  "question": "How was that?",
+  "answers": {
+    "better": { "label": "A bit better", "reply": "Good. You can come back to it any time." },
+    "same": { "label": "The same", "reply": "That's okay. Not everything helps every time." },
+    "worse": {
+      "label": "Worse",
+      "reply": "Thanks for noticing. Let's stop that one. Looking around the room and naming what you see can help. If you'd like a person, they're one tap away."
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "of": "of",
+  "next": "Next",
+  "back": "Back",
+  "swap": "Can't use this one? Swap it",
+  "found": "found",
+  "end": "You're here. That was the whole exercise.",
+  "cards": [
+    { "count": 5, "thing": "things you can see", "line": "Big or small, near or far.", "swap": "Name 5 things you know are in this room." },
+    { "count": 4, "thing": "things you can feel", "line": "Your feet on the floor counts.", "swap": "Press your hands together, then let go. Do it 4 times." },
+    { "count": 3, "thing": "things you can hear", "line": "Listen past the loudest one.", "swap": "Think of 3 sounds you like." },
+    { "count": 2, "thing": "things you can smell", "line": "Or two smells you like.", "swap": "Name 2 things nearby that are soft, or blue, or old." },
+    { "count": 1, "thing": "thing you can taste", "line": "Or one slow sip of water.", "swap": "Think of 1 food you'd happily have right now." }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "intro": "Follow the circle. In through your nose if that's comfortable, out through your mouth.",
+  "caution": "Go at your own pace. If you feel dizzy or uncomfortable, stop and breathe normally.",
+  "patternLegend": "Pattern",
+  "lengthLegend": "Length",
+  "lengthUnit": "min",
+  "start": "Start",
+  "pause": "Pause",
+  "carryOn": "Carry on",
+  "ready": "Get comfortable. Let your shoulders do whatever they like.",
+  "halfway": "Halfway. No need to do it perfectly.",
+  "end": "That's it. You did that.",
+  "screenReaderWords": "Screen reader words",
+  "vibration": "Vibration",
+  "on": "on",
+  "off": "off",
+  "words": { "in": "In", "hold": "Hold", "out": "Out" },
+  "patterns": {
+    "gentle": { "name": "Gentle", "label": "Gentle: in 4, hold 4, out 6" },
+    "noHolding": { "name": "No holding", "label": "No holding: in 4, out 6" },
+    "box": { "name": "Box", "label": "Box: 4 each way" },
+    "fourSevenEight": { "name": "4-7-8", "label": "4-7-8: longer holds. Skip this if holding your breath feels uncomfortable." }
+  }
+}

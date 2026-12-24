@@ -1,0 +1,110 @@
+@import 'tailwindcss';
+@import './tokens.css';
+@import './fonts.css';
+@import './materials.css';
+@import './controls.css';
+@import './shell.css';
+@import './safety.css';
+/* The error pages' few rules live here, not in their own file: the error boundary wraps
+   every page, so a separate file was preloaded everywhere and never used. */
+@import './errors.css';
+
+@layer base {
+  html {
+    background: var(--color-desk);
+    color: var(--color-ink);
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
+  }
+
+  h2 {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+  }
+
+  h3 {
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+  }
+
+  p {
+    max-width: var(--container-reading);
+    text-wrap: pretty;
+  }
+
+  strong,
+  b {
+    font-weight: 600;
+  }
+
+  a {
+    color: var(--color-dusk);
+  }
+
+  /*
+   * Text links (DESIGN.md 13.2): a thicker underline on hover. Pressed, ink:
+   * the table's dusk is the colour these links already have. Links in crisis
+   * notes stay as they are.
+   */
+  a:not(.btn, .crisis-note a):active {
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 4px;
+  }
+}
+
+@layer components {
+  .page {
+    max-width: var(--container-form);
+    margin-inline: auto;
+    padding: var(--space-5) var(--page-margin);
+  }
+
+  .preview-banner {
+    max-width: none;
+    margin: 0;
+    padding: var(--space-1) var(--page-margin);
+    border-bottom: 1px solid var(--color-pencil);
+    background: var(--color-paper-2);
+    color: var(--color-ink);
+    font-size: var(--text-small);
+    text-align: center;
+  }
+}
+
+/*
+ * Outside the layers on purpose: many link rules use the text-decoration
+ * shorthand, which would otherwise put the thickness back.
+ */
+@media (hover: hover) {
+  a:not(.btn, .crisis-note a):hover {
+    text-decoration-thickness: 3px;
+  }
+}
+
+a:not(.btn, .crisis-note a):active {
+  text-decoration-thickness: 3px;
+}

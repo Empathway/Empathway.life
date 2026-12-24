@@ -1,0 +1,79 @@
+{
+  "sheets": {
+    "one": {
+      "hand": "you don’t have to have the words yet.",
+      "lead": "Talk it through, take a breath, or just sit here for a minute. No sign-up, no rush.",
+      "leadWithoutChat": "Take a breath, or just sit here for a minute. No sign-up, no rush.",
+      "talk": "Talk it through",
+      "takeBreath": "Take a breath",
+      "justBreathe": "Just breathe for a minute",
+      "date": "20 dec · 2:14am"
+    },
+    "two": {
+      "handStart": "some days are",
+      "handStruck": "fine",
+      "handEnd": "heavy.",
+      "heading": "Some are just loud. Both are allowed here.",
+      "text": "Nothing to prove and nothing to fix right now. You can stay as long as you like, and leave whenever you want."
+    },
+    "three": {
+      "hand": "so, where to?",
+      "heading": "Pick one small thing. That’s enough for today.",
+      "checkIn": "Check in with yourself",
+      "inside": "See what’s inside"
+    }
+  },
+  "story": { "skip": "Skip the story", "hint": "scroll to turn the page" },
+  "intro": { "skip": "Tap or press any key to skip" },
+  "pieces": {
+    "notAlone": "you are not alone",
+    "breathe": ["breathe in…", "breathe out"],
+    "stamp": "empathway",
+    "postmark": ["gentle", "post", "2026"],
+    "ticketOne": { "kicker": "admit one", "title": "to a calmer day", "number": "No. 0001" },
+    "smallSteps": "small steps still count",
+    "okay": "it’s okay to not be okay",
+    "care": "with care",
+    "water": "drink some water :)",
+    "ticketTwo": { "kicker": "next stop", "title": "whatever you need", "number": "No. 0002" },
+    "keepGoing": "keep going",
+    "polaroids": {
+      "sky": "the sky held on",
+      "waves": "slow waves",
+      "tea": "tea first",
+      "window": "the window i open first",
+      "still": "still here",
+      "memory": "a good memory"
+    },
+    "helped": ["things that helped today:", "opening a window", "one deep breath", "this"],
+    "gel": { "trying": "me, trying.", "keep": "keep this one", "both": "both. always both.", "here": "you got here ♡" }
+  },
+  "mood": {
+    "hand": "pick one",
+    "heading": "How are you feeling right now?",
+    "text": "There’s no right answer. We’ll suggest one small thing that might help.",
+    "polaroid": "notice one thing",
+    "unsafe": "Feeling unsafe?",
+    "moods": [
+      { "id": "anxious", "word": "anxious", "answer": "In for 4, hold for 4, out for 6. Once is enough.", "link": { "label": "Breathe with me", "href": "/reset/breathe" } },
+      { "id": "tired", "word": "tired", "answer": "Tired is information, not failure. One small thing today.", "link": { "label": "Try a 2-minute reset", "href": "/reset/breathe?minutes=2" } },
+      { "id": "overwhelmed", "word": "overwhelmed", "answer": "Name three things you can see right now.", "link": { "label": "Do a grounding exercise", "href": "/reset/ground" } },
+      { "id": "lonely", "word": "lonely", "answer": "You’re not the only one feeling this tonight.", "link": { "label": "Talk it through", "href": "/chat" }, "linkWithoutChat": { "label": "Write it down", "href": "/reset/write" }, "also": { "label": "Talk to a person", "href": "/help" } },
+      { "id": "numb", "word": "numb", "answer": "Numb can be the mind taking a break. Try something gentle.", "link": { "label": "Try a body scan", "href": "/reset/body-scan" } },
+      { "id": "sad", "word": "sad", "answer": "It’s okay to be sad here. No need to explain.", "link": { "label": "Write it down", "href": "/reset/write" } },
+      { "id": "restless", "word": "restless", "answer": "Give that energy a shape. Ten quiet minutes.", "link": { "label": "Open the timer", "href": "/reset/timer?minutes=10" } },
+      { "id": "okay", "word": "actually okay", "answer": "Glad to hear it. Notice what helped.", "link": { "label": "Write a note to future you", "href": "/reset/write" } },
+      { "id": "hopeful", "word": "hopeful", "answer": "Hold onto that. What sparked it?", "link": { "label": "Write it down", "href": "/reset/write" } }
+    ]
+  },
+  "rooms": {
+    "heading": "What’s in here",
+    "lead": "Four rooms. Go wherever feels right today.",
+    "leadWithoutChat": "Go wherever feels right today.",
+    "label": "one step at a time",
+    "talk": { "title": "Talk it through", "text": "Write whatever’s on your mind. An automated helper replies, at your pace.", "go": "Start writing" },
+    "reset": { "title": "Reset", "text": "Breathing, grounding, and a quiet timer. Nothing else.", "go": "Take a breath" },
+    "workshops": { "title": "Workshops", "text": "Small group workshops from Empathway.", "textNone": "Nothing on the board yet. We’re still planning.", "go": "See what’s on" },
+    "sessions": { "title": "Sessions", "text": "Real people to talk to are coming soon.", "save": "Save your spot.", "closed": "The waitlist isn’t open yet.", "go": "Join the waitlist", "stub": "Admit one" }
+  }
+}

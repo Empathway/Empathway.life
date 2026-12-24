@@ -1,0 +1,107 @@
+/*
+ * Self-hosted, Latin subset, SIL Open Font License (public/fonts/OFL-*.txt).
+ * Newsreader stands in for Gambetta, whose licence does not allow its files in a
+ * public repository (docs/BUILD-PROGRESS.md).
+ */
+@font-face {
+  font-family: 'Newsreader';
+  src: url('/fonts/newsreader-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('/fonts/atkinson-hyperlegible-next-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Reenie Beanie';
+  src: url('/fonts/reenie-beanie-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
+ * Fallbacks sized to match, so text does not jump or grow when the fonts arrive.
+ * local() matches one exact face, so each machine's own fonts need their own
+ * rule: Georgia and Arial (Apple, Windows), Roboto (Android), Times, Liberation
+ * and DejaVu (Linux). size-adjust is the ratio of the two faces' text widths.
+ */
+@font-face {
+  font-family: 'Newsreader Fallback';
+  src: local('Georgia');
+  size-adjust: 96.1%;
+  ascent-override: 76.5%;
+  descent-override: 27.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Newsreader Fallback Times';
+  src: local('Times New Roman'), local('Liberation Serif');
+  size-adjust: 106.3%;
+  ascent-override: 69.6%;
+  descent-override: 25.4%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Newsreader Fallback DejaVu';
+  src: local('DejaVu Serif');
+  size-adjust: 83.8%;
+  ascent-override: 88.3%;
+  descent-override: 32.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Atkinson Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  font-weight: 400;
+  size-adjust: 98.6%;
+  ascent-override: 99.8%;
+  descent-override: 32%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Atkinson Fallback';
+  src: local('Arial Bold'), local('Liberation Sans Bold');
+  font-weight: 600;
+  size-adjust: 97.2%;
+  ascent-override: 100.8%;
+  descent-override: 32.9%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Atkinson Fallback Roboto';
+  src: local('Roboto'), local('Roboto-Regular');
+  size-adjust: 99.3%;
+  ascent-override: 98.7%;
+  descent-override: 32.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Atkinson Fallback DejaVu';
+  src: local('DejaVu Sans');
+  size-adjust: 87.4%;
+  ascent-override: 112.1%;
+  descent-override: 36.6%;
+  line-gap-override: 0%;
+}

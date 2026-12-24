@@ -1,0 +1,603 @@
+/*
+ * The shared frame: skip link, header, phone menu, footer (DESIGN.md 11.2 to 11.4,
+ * PAGE-LAYOUTS.md 1). The footer's ruled page and torn edge follow prototype/home.html
+ * and DESIGN.md 8; a later step can move them to the shared <RuledPage>.
+ */
+@layer base {
+  /* Focus is never hidden behind the header. */
+  html {
+    scroll-padding-top: 96px;
+    -webkit-tap-highlight-color: rgb(236 229 216 / 0.2);
+  }
+}
+
+@layer components {
+  .icon {
+    flex: none;
+    display: inline-block;
+    vertical-align: -0.15em;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: var(--space-1);
+    top: -200px;
+    z-index: var(--z-top);
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: var(--radius-control);
+    background: var(--color-ink);
+    color: var(--color-desk);
+    font-weight: 600;
+  }
+
+  .skip-link:focus {
+    top: var(--space-1);
+  }
+
+  /* ---------- header ---------- */
+  .site-header {
+    z-index: var(--z-header);
+    background: var(--color-desk);
+    top: 0;
+  }
+
+  /* Without JavaScript it simply scrolls with the page, except where it stays. */
+  html[data-motion] .site-header,
+  .site-header[data-stays] {
+    position: sticky;
+  }
+
+  html[data-motion] .site-header {
+    transition: translate 200ms var(--ease, ease);
+  }
+
+  html[data-header='away'] .site-header:not([data-stays]):not(:focus-within):not(:has(dialog[open])) {
+    translate: 0 -100%;
+    transition-duration: 170ms;
+  }
+
+  /* A wrapping row: at 320 px with text at 200%, Menu drops to a second line
+     so the page never scrolls sideways (DESIGN.md 15.1). */
+  .header-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--space-1);
+    max-width: calc(var(--container-content) + 2 * var(--page-margin));
+    margin-inline: auto;
+    padding: 12px var(--space-2);
+  }
+
+  .brand {
+    grid-area: brand;
+    justify-self: start;
+    order: 0;
+    margin-inline-end: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    color: var(--color-ink);
+    text-decoration: none;
+    font-family: var(--font-heading);
+    font-size: 1.375rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .brand .mark {
+    width: 44px;
+    height: auto;
+  }
+
+  .brand span {
+    display: none;
+  }
+
+  .help-now,
+  .menu-button,
+  .menu-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1.5px solid var(--color-ink);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-ink);
+    font: 600 1rem/1.2 var(--font-body);
+    text-decoration: none;
+    white-space: nowrap;
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+
+  .help-now {
+    grid-area: help;
+    order: 1;
+  }
+
+  .help-now:hover,
+  .menu-button:hover,
+  .menu-close:hover {
+    background: var(--color-paper-2);
+  }
+
+  .menu-button,
+  .menu-close {
+    border-color: var(--color-ink-soft);
+  }
+
+  .menu-button {
+    grid-area: menu;
+    order: 2;
+  }
+
+  .tabs {
+    grid-area: tabs;
+    display: none;
+  }
+
+  .tabs ul {
+    display: flex;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tabs a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 6px 6px 0 0;
+    background: var(--color-tab-1);
+    color: var(--color-ink);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: translate 200ms;
+  }
+
+  .tabs li:nth-child(2) a {
+    background: var(--color-tab-2);
+  }
+
+  .tabs li:nth-child(3) a {
+    background: var(--color-tab-3);
+  }
+
+  .tabs li:nth-child(4) a {
+    background: var(--color-tab-4);
+  }
+
+  .tabs a:hover {
+    translate: 0 -3px;
+  }
+
+  /* The current tab: a pencil line, not only a colour. A border survives high contrast modes. */
+  .tabs a[aria-current] {
+    border-bottom: 3px solid var(--color-ink);
+    padding-bottom: 7px;
+  }
+
+  /* Narrower than this, the name would push Menu on to a second row. */
+  @media (min-width: 480px) {
+    .brand span {
+      display: inline;
+    }
+  }
+
+  @media (min-width: 521px) {
+    .header-row {
+      column-gap: var(--space-2);
+      padding-inline: var(--page-margin);
+    }
+
+    .help-now,
+    .menu-button {
+      padding-inline: 16px;
+    }
+  }
+
+  @media (min-width: 901px) {
+    .header-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      grid-template-areas: 'brand tabs help';
+      column-gap: var(--space-3);
+      padding-block: 18px;
+    }
+
+    .brand .mark {
+      width: 54px;
+    }
+
+    .menu-button {
+      display: none;
+    }
+
+    .tabs {
+      display: block;
+    }
+  }
+
+  /* ---------- phone menu: a paper drawer ---------- */
+  .site-menu {
+    position: fixed;
+    inset: 0 0 auto auto;
+    width: min(375px, 100%);
+    max-width: 100%;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow:
+      0 3px 6px rgb(0 0 0 / 0.5),
+      0 18px 34px rgb(0 0 0 / 0.45);
+    opacity: 0;
+    scale: 0.92;
+    transform-origin: top right;
+    transition:
+      opacity 170ms,
+      scale 170ms,
+      overlay 170ms allow-discrete,
+      display 170ms allow-discrete;
+  }
+
+  .site-menu[open] {
+    opacity: 1;
+    scale: 1;
+    transition-duration: 200ms;
+  }
+
+  @starting-style {
+    .site-menu[open] {
+      opacity: 0;
+      scale: 0.92;
+    }
+  }
+
+  .site-menu::backdrop {
+    background: rgb(20 18 22 / 0.7); /* --desk at 70% */
+  }
+
+  html:has(.site-menu[open]) {
+    overflow: hidden;
+  }
+
+  .site-menu-sheet {
+    padding: var(--space-2) var(--space-3) var(--space-3);
+  }
+
+  .site-menu-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .site-menu-top h2 {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+
+  .site-menu ul {
+    margin: var(--space-1) 0 var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-menu li a {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    border-bottom: 1.5px dashed rgb(236 229 216 / 0.25);
+    color: var(--color-ink);
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    text-decoration: none;
+  }
+
+  .site-menu li a[aria-current] {
+    border-bottom: 3px solid var(--color-ink);
+  }
+
+  .site-menu-help {
+    display: flex;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 52px;
+  }
+
+  /* ---------- footer: a dark ruled notebook page ---------- */
+  .site-footer {
+    position: relative;
+    margin-top: var(--space-section);
+    padding: var(--space-6) 0 var(--space-5);
+  }
+
+  .footer-paper {
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-paper);
+    background-image:
+      linear-gradient(90deg, transparent 8px, rgb(215 154 146 / 0.35) 8px 10px, transparent 10px),
+      repeating-linear-gradient(transparent 0 31px, rgb(143 166 189 / 0.13) 31px 32px);
+    /* Torn: many small, uneven steps. */
+    clip-path: polygon(0 9px, 3% 6px, 5% 8px, 9% 3px, 12% 7px, 14% 6px, 19% 11px, 22% 7px, 27% 8px, 30% 3px, 33% 6px, 38% 4px, 41% 10px, 44% 8px, 49% 9px, 52% 4px, 57% 7px, 60% 5px, 63% 11px, 68% 8px, 71% 9px, 74% 3px, 79% 6px, 82% 5px, 86% 10px, 89% 7px, 93% 8px, 96% 4px, 100% 7px, 100% 100%, 0 100%);
+  }
+
+  .footer-inner {
+    position: relative;
+    max-width: calc(var(--container-content) + 2 * var(--page-margin));
+    margin-inline: auto;
+    padding-inline: var(--page-margin);
+  }
+
+  .site-footer ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Two columns, falling to one when a word no longer fits half the width
+     (320 px with text at 200%), so the page never scrolls sideways. */
+  .footer-pages nav ul,
+  .footer-settings nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-2);
+  }
+
+  .footer-pages nav li,
+  .footer-settings nav li {
+    flex: 1 0 calc(50% - var(--space-2) / 2);
+  }
+
+  .footer-pages a,
+  .footer-settings a,
+  .footer-contact a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    color: var(--color-ink);
+    text-underline-offset: 5px;
+  }
+
+  .footer-pages nav a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .footer-pages nav a:hover,
+  .footer-contact a:hover {
+    text-decoration: underline;
+  }
+
+  .footer-settings a {
+    text-decoration: none;
+  }
+
+  .footer-settings a:hover {
+    text-decoration: underline;
+  }
+
+  /* DESIGN.md 13.2: a thicker underline on hover, dusk and 1 px down when pressed. */
+  .footer-pages nav a:hover,
+  .footer-settings a:hover,
+  .footer-contact a:hover {
+    text-decoration-thickness: 3px;
+  }
+
+  .footer-pages nav a:active,
+  .footer-settings a:active,
+  .footer-contact a:active {
+    color: var(--color-dusk);
+    text-decoration: underline 3px;
+    translate: 0 1px;
+  }
+
+  /* The mark is a picture: like a secondary button. */
+  @media (hover: hover) {
+    .brand:hover,
+    .footer-mark:hover {
+      background: var(--color-paper-2);
+    }
+  }
+
+  .brand:active,
+  .footer-mark:active {
+    background: var(--color-paper-2);
+    translate: 0 1px;
+  }
+
+  .site-menu li a:hover {
+    background: var(--color-paper-2);
+  }
+
+  /* From tablet width each set of links is one row, wrapping only if it must. */
+  @media (min-width: 521px) {
+    .footer-pages nav li,
+    .footer-settings nav li {
+      flex: none;
+    }
+
+    .footer-pages nav ul,
+    .footer-settings nav ul {
+      column-gap: var(--space-4);
+    }
+  }
+
+  .footer-pages {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+  }
+
+  .footer-mark .mark {
+    width: 70px;
+    height: auto;
+  }
+
+  .footer-pages nav {
+    align-self: stretch;
+  }
+
+  .footer-settings {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  .footer-settings nav {
+    align-self: stretch;
+  }
+
+  .motion-switch {
+    display: none;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1.5px solid var(--color-ink-soft);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-ink);
+    font: 600 1rem/1.2 var(--font-body);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .motion-switch:hover {
+    background: var(--color-paper-2);
+  }
+
+  html[data-motion] .motion-switch {
+    display: inline-block;
+  }
+
+  html[data-motion='full'] .motion-on,
+  html[data-motion='reduce'] .motion-off {
+    display: none;
+  }
+
+  .footer-disclaimer,
+  .footer-contact {
+    margin: var(--space-3) 0 0;
+    color: var(--color-ink-soft);
+    font-size: var(--text-small);
+  }
+
+  .footer-contact.missing mark {
+    background: var(--color-sticky);
+    color: var(--color-on-sticky);
+  }
+
+  /* One sticky note, on wide screens only, well away from the crisis panel. */
+  .footer-note {
+    display: none;
+  }
+
+  @media (min-width: 901px) {
+    .site-footer {
+      padding: var(--space-7) 0 56px;
+    }
+
+    .footer-pages {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-top: 56px;
+    }
+
+    .footer-pages nav {
+      align-self: flex-end;
+    }
+
+    .footer-pages nav a {
+      justify-content: center;
+    }
+
+    /* One row here: the two-column rule above is for narrow screens only. */
+    .footer-pages nav li,
+    .footer-settings nav li {
+      flex: none;
+    }
+
+    .footer-pages nav ul,
+    .footer-settings nav ul {
+      display: flex;
+      gap: var(--space-3);
+    }
+
+    .footer-settings {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--space-4);
+    }
+
+    .footer-settings nav {
+      align-self: center;
+    }
+
+    .footer-note {
+      display: block;
+      position: absolute;
+      top: 0;
+      right: 4%;
+      width: 190px;
+      margin: 0;
+      padding: 26px 20px 22px;
+      background: var(--color-sticky);
+      color: var(--color-on-sticky);
+      font-family: var(--font-hand);
+      font-size: 1.75rem;
+      line-height: 1.05;
+      rotate: 5deg;
+      box-shadow:
+        0 1px 2px rgb(0 0 0 / 0.5),
+        0 8px 18px rgb(0 0 0 / 0.35);
+    }
+
+    /* Calm pages (decoration level 0) mark their <main> with data-quiet. */
+    body:has(main[data-quiet]) .footer-note {
+      display: none;
+    }
+  }
+}
+
+/* DESIGN.md 10.4. The switch and the device setting, and the setting alone without JavaScript. */
+html[data-motion='reduce'] *,
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after,
+html[data-motion='reduce'] ::backdrop {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion]) *,
+  html:not([data-motion]) *::before,
+  html:not([data-motion]) *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
