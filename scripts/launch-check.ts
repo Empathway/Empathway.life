@@ -2,7 +2,7 @@
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { replyApproval, safetyApproval } from '../lib/release/approvals.ts'
+import { matchingApproval, replyApproval, safetyApproval } from '../lib/release/approvals.ts'
 import { helplineProblems, imageProblems, missingSiteValues, unapproved, waitlistProblems } from '../lib/release/checks.ts'
 import { listFiles, scanText } from '../lib/release/text-scan.ts'
 import { hasDatabaseSettings, resolveFeatures } from '../lib/site-mode.ts'
@@ -20,9 +20,10 @@ for (const script of ['typecheck', 'test', 'test:e2e']) {
 
 const safety = safetyApproval(root)
 const replies = replyApproval(root)
+const matching = matchingApproval(root)
 const features = resolveFeatures({
   mode: 'public',
-  chatApproved: safety.approved && replies.approved,
+  chatApproved: safety.approved && replies.approved && matching.approved,
   waitlistSetting: env.WAITLIST,
   hasDatabase: hasDatabaseSettings(env),
 })
@@ -34,7 +35,7 @@ const sections: [string, string[]][] = [
   ['Visible text', scanText(root)],
   ['Reviewer approval of exercises and help wording', unapproved(json('content/approvals.json'))],
   ['Chat safety check (docs/REVIEWER-CHAT-SAFETY.md)', safety.problems],
-  ['Chat replies', replies.problems],
+  ['Chat replies', [...replies.problems, ...matching.problems]],
   ['Helplines', helplineProblems(json('content/helplines.json'), new Date())],
   ['Image credits', imageProblems(images, json('content/image-credits.json'))],
   ['Waitlist', waitlistProblems(env.WAITLIST, hasDatabaseSettings(env))],

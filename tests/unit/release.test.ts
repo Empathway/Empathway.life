@@ -85,7 +85,7 @@ describe('chat approval', () => {
     mkdirSync(join(dir, 'content/chat'), { recursive: true })
     mkdirSync(join(dir, 'tests/safety/reviewer'), { recursive: true })
     for (const [name, data] of Object.entries(files)) {
-      const path = name === 'messages.json' ? 'tests/safety/reviewer' : 'content/chat'
+      const path = name === 'messages.json' ? 'tests/safety/reviewer' : name === 'chat-matching.json' ? 'content' : 'content/chat'
       writeFileSync(join(dir, path, name), JSON.stringify(data))
     }
     return dir
@@ -103,11 +103,17 @@ describe('chat approval', () => {
     spellingVariants: {},
   }
   const messages = { ...by, level2: Array(100).fill('a qq-made-up message'), ordinary: Array(100).fill('plain words') }
-  const complete = { 'safety.json': safety, 'r.json': { replies: [by] }, 'messages.json': messages }
+  const complete = { 'safety.json': safety, 'r.json': { replies: [by] }, 'messages.json': messages, 'chat-matching.json': { ...by, feelings: {} } }
   const problems = (change: Record<string, unknown>) => chatApproval(root({ ...complete, ...change })).problems
 
   it('is off when the files are missing', () => {
     expect(chatApproval(root({})).approved).toBe(false)
+  })
+
+  it('is off while the word lists that pick a reply are unsigned', () => {
+    expect(problems({ 'chat-matching.json': { approvedBy: null, approvedOn: null, feelings: {} } })).toEqual([
+      'content/chat-matching.json: the word lists that pick a reply are not approved',
+    ])
   })
 
   it('is on only when everything is signed and every test message passes', () => {

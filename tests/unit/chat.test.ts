@@ -9,7 +9,7 @@ import { AFTER_CRISIS, newConversation, take, words, type Helper, type Reply, ty
 import { createHelper, replies } from '../../lib/chat/helper'
 import { createMatcher, FEELINGS, TOPICS } from '../../lib/chat/match'
 import { initialSafetyState } from '../../lib/chat/safety'
-import { chatApproval, replyApproval } from '../../lib/release/approvals'
+import { chatApproval, matchingApproval, replyApproval } from '../../lib/release/approvals'
 import { lists } from '../safety/fixtures'
 
 const root = join(import.meta.dirname, '../..')
@@ -74,7 +74,8 @@ describe('content/chat/', () => {
     const problems = replyApproval(root).problems
     for (const name of files) expect(problems.join('\n')).toContain(`content/chat/${name}`)
     expect(chatApproval(root).approved).toBe(false)
-    expect(read('scripts/launch-check.ts')).toContain("['Chat replies', replies.problems]")
+    expect(matchingApproval(root).problems).toEqual(['content/chat-matching.json: the word lists that pick a reply are not approved'])
+    expect(read('scripts/launch-check.ts')).toContain("['Chat replies', [...replies.problems, ...matching.problems]]")
   })
 })
 
