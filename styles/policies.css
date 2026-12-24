@@ -1,0 +1,46 @@
+/* About and the policies (PAGE-LAYOUTS.md 8): 40 above a heading, 8 below. No decoration. */
+@layer components {
+  .policy {
+    overflow-wrap: break-word;
+  }
+
+  .policy h1 {
+    margin: 0 0 var(--space-3);
+  }
+
+  .policy h2 {
+    margin: 40px 0 var(--space-1);
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+
+  .policy p,
+  .policy ul {
+    margin: 0 0 var(--space-2);
+  }
+
+  .policy ul {
+    padding-left: var(--space-3);
+  }
+
+  .policy li + li {
+    margin-top: var(--space-1);
+  }
+
+  .policy a {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  /* Preview only: a fact the team has not supplied. */
+  .policy mark.missing {
+    background: var(--color-sticky);
+    color: var(--color-on-sticky);
+  }
+
+  .policy mark.missing::after {
+    content: ' missing';
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+}
