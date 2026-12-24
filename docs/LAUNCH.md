@@ -11,6 +11,13 @@
 - Reviewer, chat: approve the crisis card wording listed in `docs/REVIEWER-CHAT-SAFETY.md`.
 - A person with NVDA, VoiceOver and TalkBack: on `/crisis-card-demo` in preview, check that the card is read out at once and focus stays in the box.
 - After the first real values go into `content/site.json`, delete the test "no team fact has been filled in" in `tests/unit/base.test.ts`.
+- The reviewer reads the nine mood answers in `content/home.json` (`mood.moods[].answer`), and says whether they need an entry in `content/approvals.json`.
+- Check the four wording changes in the step 8 notes (`content/home.json`: `leadWithoutChat`, `rooms.leadWithoutChat`, `workshops.textNone`, `sessions.closed`).
+- Fill `content/site.json`: `legalName`, `country`, `contactEmail`, `team.*`, `reviewer.*`, `minimumAge.waitlist`, `hosting.*`, `database.*`, `privacy.lastUpdated`, `terms.lastUpdated`, `terms.law`, `accessibility.*`. These fill the brackets on About, Privacy, Terms and Accessibility.
+- Replace `[Use section 3.4.]` in `docs/CONTENT.md` section 7 and `content/policy-text.ts` with the reviewed words of section 3.4.
+- Someone with legal knowledge reads Privacy and Terms (preview), including the mismatches in the step 15 notes, then fills `approvedBy` and `approvedOn` for `privacy` and `terms` in `content/approvals.json`.
+- Test Accessibility claims for real, then fill `accessibility.testedWith`, `testedOn` and `knownProblems` in `content/site.json`.
+- Check the new line "This page isn't ready yet." (`content/policies.ts`).
 
 ## Check the helplines (before launch, then every month)
 - A person opens each `source` and `otherSources` link in `content/helplines.json` and checks every number, keyword, hour and cost, including 999, 112 and the Text About It fallback 086 1800 280. Then update `lastChecked`. No check has been made by a person yet. Do not ring or text the lines to test them.
@@ -39,6 +46,9 @@
 - Reviewer: approve `content/reset/timer.json` (`timer`) and `content/reset/write.json` (`write`) in `content/approvals.json`. Decide whether Write should end with `Next` and "How was that?"; no document gives it an ending.
 - Whoever writes the privacy page: Write stores the text on the device under `writing`, only when asked.
 - Sound (optional): recordings we own or CC0, under 1 MB each, for `content/reset/sound.json` (`sounds`, `chime`). Until then there is no sound control.
+- A person looks at Home (public and preview) on a real iPhone and Android phone and says whether they are happy to launch it.
+- With a screen reader, go through Home: the sheets, choosing a mood (is the answer read out?), and the three or four room links.
+- On a real phone, after step 16, turn on airplane mode and open a page not visited before: the offline page shows and its numbers open the dialler.
 
 ## Accounts and hosting
 - GitHub: turn on secret scanning and Dependabot alerts (Settings, Code security).

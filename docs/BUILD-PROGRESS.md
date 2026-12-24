@@ -13,14 +13,14 @@ Branch: `build/site`. Started 24 December 2026.
 | 5 | Breathe | Done. **No person has felt whether it is calm** (LAUNCH.md) | typecheck passes; 188 unit tests, 1 skipped; 258 browser tests (Chromium desktop, Pixel 7, preview), 2 skipped; both builds; check:text passes; launch-check fails with 41 problems, none from tests; full 2 minutes run in real time: 126 samples of word, count and circle, 0 differ from the timing function; `web-design-guidelines` run | See step 5 notes | Chromium only. No real phone or screen reader |
 | 6 | Ground, Body scan | Done. **No person has tried it with their eyes half closed** (LAUNCH.md) | typecheck passes; 191 unit tests, 1 skipped; 316 browser tests, 2 skipped; both builds; check:text passes; browser tests compare the button boxes on every card and passage at 320, 375 and 1440 px and at 200% text, and go through both tools by clicking one spot on 375 x 667; `web-design-guidelines` run | See step 6 notes | Chromium only. No real phone or screen reader |
 | 7 | Timer, Write, sound | Done. Sound is built and hidden (no recordings). No person has tried it on a real device | typecheck passes; 218 unit tests, 1 skipped; 376 browser tests, 2 skipped; both builds; check:text passes; browser tests show storage empty before `Keep on this device`, one entry after, empty after delete, damaged, blocked and full storage, and no request with the text; `web-design-guidelines` run | See step 7 notes | Chromium only. No real phone or screen reader |
-| 8 | Home, plain version | Not started | | | |
+| 8 | Home, plain version | Done. "Happy to launch it" was judged by the builder from screenshots, not by a person | typecheck passes; 170 unit tests, 1 skipped; 262 browser tests (Chromium desktop, Pixel 7, preview), 2 skipped; both builds; check:text passes; `npm audit` 0; launch-check fails with 41 problems, none new; axe WCAG 2.2 AA clean at 320, 375, 1440 with and without an answer; no sideways scroll at 320 to 1440, also with 200% text; `web-design-guidelines` run | See step 8 notes | Chromium only; no real phone, Safari, Firefox or screen reader. One unit test failed once under heavy load and passed 34 times after; its name was not captured (probably the 500 ms timing test in `tests/safety/safety.test.ts`) |
 | 9 | Home, 3D story and intro | Not started | | | |
 | 10 | Home, hand and polish | Not started | | | |
 | 11 | Chat safety check | Done. The reviewer's lists and test messages do **not** exist yet (LAUNCH.md) | typecheck passes; 152 unit tests, 1 skipped (waiting for the reviewer); 160 browser tests (Chromium, desktop, Pixel 7, preview), 2 skipped (screenshots); both builds; check:text passes; launch-check fails with 40 problems, 6 of them the chat safety check | See step 11 notes | Chromium only. No screen reader. `web-design-guidelines` not run (the only page is a demo) |
 | 12 | Chat | Not started | | | |
 | 13 | Workshops | Not started | | | |
 | 14 | Sessions waitlist | Not started | | | |
-| 15 | About, policies, error pages | Not started | | | |
+| 15 | About, policies, error pages | Done  (33351e5). The team has **not** filled the brackets and nobody with legal knowledge has read Privacy or Terms (LAUNCH.md) | typecheck passes; 186 unit tests, 1 skipped (reviewer); 213 browser tests (Chromium desktop, Pixel 7, preview), 2 skipped (screenshots); both builds; `npm audit` 0; axe WCAG 2.2 AA clean (preview line excluded, known since step 11); `web-design-guidelines` applied; check:text now fails with 24 policy brackets, as it should; launch-check fails with 67 problems, none from tests | See step 15 notes | Chromium only. No real phone or screen reader. `global-error` checked by hand with a temporary break, plus a unit test |
 | 16 | Speed, search, offline | Not started | | | |
 | 17 | Full check | Not started | | | |
 
@@ -147,6 +147,25 @@ The component wraps everything in the frame:
 - A new sixth tool also needs: an entry in `content/reset/tools.json` (id, sentence, time), its heading in `content/copy.ts`, and an id in `content/approvals.json`.
 - `/reset/frame-demo/<id>` (preview only) is the frame around an empty tool, for trying and testing it. Do not replace it.
 
+### Home (step 8)
+- Parts: `app/page.tsx`, `components/home/` (`Sheets`, `MoodCheck`, `Rooms`, `content.ts`), words in `content/home.json`, styles in `styles/home.css`.
+- Hooks for steps 9 and 10: `[data-home="story"]` holds `section[data-home-sheet="1|2|3"]` (ids `sheet-1` to `sheet-3`), each with its `.paper-wrap` and a `[data-home-pieces]` layer (`aria-hidden`); `#mood[data-home="mood"]` with `[data-home="mood-reply"]`; `#rooms[data-home="rooms"]` with `a[data-room]`.
+- Step 9 may: add the 3D story and intro with JavaScript, only when `<html data-motion="full">`; move, tilt and fade the sheets and pieces from that script or from CSS scoped to a class or attribute the script sets; add pieces, the scroll hint, dots and the `Skip the story` link (to `#mood`); tilt the sheets by the DESIGN.md 12.1 angles while the story runs.
+- Step 9 must not: change the server HTML so that anything is hidden or tilted without the script; reorder the sheets, mood check or rooms; move reading text into pieces; change wording, link targets or the mood check's behaviour; let a piece come within 24 px of words (8 to 16 px on phones is what the still page keeps at the edges). Everything must return to the still page when `data-motion` becomes `reduce` while the page is open.
+- Step 10 may add the underline on "loud", gel notes, card landing and mouse tilt (tilt the `.room` link; its resting angle is `--room-tilt`), and the breathing circle's two breaths (`.room-breath > span`, still now).
+- `tests/e2e/home.spec.ts` checks the still page and that no piece covers words. It assumes no animation runs on load; step 9 must run those checks with reduced motion and add its own.
+- Never use `next/link` for a mood answer: prefetching it would tell the server the mood.
+
+### Policies and error pages (step 15)
+- Policy wording: `content/policy-text.ts`, the quoted blocks of CONTENT.md 7 to 10, character for character (a unit test compares them). Change CONTENT.md first, then copy.
+- `content/policies.ts` says which `site.json` value fills which bracket, and what public shows. A new fact or bracket goes in its `gaps` table. A bracket is only replaced when every value it needs is there.
+- Public: Privacy and Terms show only with no bracket left **and** `privacy` / `terms` signed in `content/approvals.json`; Accessibility only with no bracket left; otherwise heading plus "This page isn't ready yet." About leaves out each unfinished section, the Talk section while chat is off, and "Who checked it" until the exercise approvals are signed.
+- The release check scans the filled policy words (`lib/release/text-scan.ts`, part 4), since public pages do not show their brackets.
+- Error pages: `components/errors/`. `ServerError` (used by `/500`, `error.tsx`, `global-error.tsx`), `LostPage`, `Numbers`, `BareFrame` (header without the layout). Their links are plain `<a>`. They never read the error.
+- `/offline` is a route handler (`app/offline/route.ts`) returning one self-contained HTML string (`components/errors/offlineHtml.ts`, style in `offlineCss.ts`). Keep it free of scripts, files and pictures. Change its numbers list and `Numbers.tsx` together.
+- **Step 16 must cache:** `/offline` (the fallback for any page that is not cached; it needs no other file), plus `/help` and the Reset pages with their scripts, styles and fonts. Refresh `/offline` and `/help` at least daily (DESIGN.md 19.1).
+- `/dev/error` (preview only) breaks on a button press, to see `error.tsx`.
+
 ## Step 0: what was unclear, and the reading chosen
 
 - The build guide says "one step, one branch" and "a new session for each step". AUTOBUILD.md replaces both for `BUILD`: one branch, `build/site`. Each step is still built in a fresh session that reads the documents again.
@@ -199,6 +218,7 @@ The component wraps everything in the frame:
 - Found while testing step 3, in step 2's header: at 320 px wide with 200% text, every page scrolled sideways to 388 px because of the Menu button. DESIGN.md 15.1 forbids this. See the fix note under step 2.
 - One browser test is unreliable when the tests run side by side: `materials.preview.spec.ts`, "reacts when the reduced-motion setting changes while open". It failed 1 time in 12 in parallel, 0 in 12 one at a time, and 0 in 48 in a direct reproduction; when it fails, the page still says "Motion: reduced" after the device setting is switched back. The cause is not found. Step 17 must look again before this is called a test problem and not a page problem.
 - After the merge: typecheck passes, 165 unit tests (1 waiting for the reviewer), 179 browser tests of 181 (2 screenshot-only skipped), both builds.
+- Fixed after step 8 found it: ruled paper and index cards set their line height in px, so text enlarged by the visitor overlapped. Both are now in rem and the ruled lines grow with the text. Unchanged at the usual text size.
 
 ## Step 11: chat safety check
 
@@ -260,3 +280,44 @@ The component wraps everything in the frame:
 - **Clear** uses the two-step choice only (DESIGN.md says hold or two-step), so `HoldToConfirm` and its extra hold button are not used.
 - **Timer:** starts at 5 minutes; `Add 5 minutes` may pass 60. With reduced motion the ring stays whole. The screen is not kept awake (only Breathe asks for that). The choice of length is not stored.
 - **Sound:** `components/reset/SoundControl.tsx`, `lib/sound.ts` (Web Audio, loops, 1 s fades, loads only when chosen), `content/reset/sound.json`. To add a recording: put the file under `public/`, fill `file`, `licence`, `source` there and an entry in `content/image-credits.json`; the control then appears in Breathe and Timer. `chime` is the timer's end sound, played only while sound is on. Never tried with a real file.
+
+## Step 8: Home without 3D
+
+- Without JavaScript the nine slips are links to the tools in DESIGN.md 12.1, with `Feeling unsafe? Get help now` under them. With the script they become buttons; the choice is React state only. No address holds a mood: `?minutes=` is a tool length (DESIGN.md 15.3). It does follow that a server log could show which tool was opened.
+- Public (chat off): main button `Take a breath`; `Just breathe` left out; `lonely` leads to `Write it down` (and still `Talk to a person`); three rooms, Reset first.
+- Wording changed because the documents give none, for a person to check:
+  - Public sheet 1: "Take a breath, or just sit here for a minute. …" ("Talk it through, " removed).
+  - Public rooms line: "Go wherever feels right today." ("Four rooms. " removed).
+  - Workshops room while the list is empty: "Nothing on the board yet. We're still planning." (DESIGN.md 12.4).
+  - Sessions room while the waitlist is off: "Real people to talk to are coming soon. The waitlist isn't open yet." (the second sentence is AUTOBUILD.md's), with no `Join the waitlist`. It returns by itself when `features.waitlist` is on.
+  - "20 dec · 2:14am" is the pencilled date from `prototype/home.html`.
+- Apostrophes in `content/home.json` are curly (DESIGN.md 6.3). `content/copy.ts`, the footer and Help still use straight ones; step 17 should pick one.
+- The mood answers are not in `content/approvals.json`: CONTENT.md does not mark them "Needs review". One is a breathing instruction. No id was added.
+- Not included: stories section (left out entirely), `Skip the story` (there is no story yet), underline, gel notes, polaroid photos (no licensed photo; two polaroids hold the leaf drawing), landing, hand.
+- Pieces around the sheets show from 1101 px; below that only three label strips on sheet edges.
+- Room cards are placed with a grid, not absolute positions, so large text cannot make them overlap. HTML order is the phone order, so on wide screens Tab order is not left to right.
+- At 320 px with 200% text some long words break in the middle. Nothing scrolls sideways or is hidden.
+- Without JavaScript the mood links and Reset room lead to tool pages that need JavaScript to run the exercise. Steps 5 to 7 (or 17) should check each says something useful then.
+- Found in step 3, not changed: `.paper-ruled` and `.index-body` use `line-height` in px (32, 30), so text-only enlargement overlaps the lines. Home overrides it in rem; `styles/materials.css` should do the same.
+- `IndexCard` is not used for the Workshops room: its `<article>` label replaced the link's name. The same classes are used.
+
+## Step 15: About, policies and error pages
+
+- Assumptions:
+  - About is not a policy (DESIGN.md 3.8, 12.6), so it keeps the footer's sticky note. The three policies are `data-quiet`.
+  - New wording needing review: "This page isn't ready yet."
+  - Lost page labels follow `prototype/pages.html` ("Go home", "Take a breath", "Get help now"). The heading stays one line of `content/copy.ts`, not split as in the mockup.
+  - "You're offline. Reset still works, and so do these numbers:" (DESIGN.md 14.2) is split: first sentence as the heading.
+  - The server error and offline pages reuse the `/help` wording for the list heading and the emergency sentence, and list every helpline.
+  - No "Try again" button on the server error page: DESIGN.md lists only Home, Reset and Get help now.
+- `[Use section 3.4.]` is left as written. No `site.json` value fills it: a person puts the reviewed section 3.4 words into CONTENT.md 7 and `policy-text.ts`.
+- Privacy copied as written, but it does not match the build in these places (for the legal reader):
+  1. Waitlist (what is kept, deletion after 3 or 12 months), Talk it through, mood and exercise answers, and "Keep on this device" are not built yet. Steps 7, 12 and 14 must match the words. Nothing deletes waitlist rows automatically yet.
+  2. "The only details we keep are the ones you give us on the waitlist": anyone who emails the team (About says "Talk to us") leaves their address and message with the team and its email provider. No email provider is named under "Who helps us run the site".
+  3. A rate limit on the waitlist (DESIGN.md 17.1) keeps IP addresses, which the page says only hosting and database companies see.
+  4. Step 16's offline cache stores pages on the device. The page does not mention it.
+  5. It mentions "Talk it through", which is off in public while chat is unapproved.
+- Accessibility: "We aim for WCAG 2.2 level AA" and "make text bigger without losing anything" were tested only in Chromium (200% text, axe). "Reduce movement in the footer" needs JavaScript.
+- About: "take a breath" and "write things down" describe tools not built yet (steps 5, 7). PAGE-LAYOUTS 9 wants a team photo; there is none.
+- Offline: "Reset still works" is false until step 16.
+- `error.tsx` is a client component, so its code loads with every page: on `/help` the chunks holding the error page words are about 7.8 KB compressed (part was there before, in the step 1 stub). Step 16 should check this against "Help 0 KB beyond the framework".
