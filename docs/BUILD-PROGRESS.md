@@ -14,7 +14,7 @@ Branch: `build/site`. Started 24 December 2026.
 | 6 | Ground, Body scan | Done. **No person has tried it with their eyes half closed** (LAUNCH.md) | typecheck passes; 191 unit tests, 1 skipped; 316 browser tests, 2 skipped; both builds; check:text passes; browser tests compare the button boxes on every card and passage at 320, 375 and 1440 px and at 200% text, and go through both tools by clicking one spot on 375 x 667; `web-design-guidelines` run | See step 6 notes | Chromium only. No real phone or screen reader |
 | 7 | Timer, Write, sound | Done. Sound is built and hidden (no recordings). No person has tried it on a real device | typecheck passes; 218 unit tests, 1 skipped; 376 browser tests, 2 skipped; both builds; check:text passes; browser tests show storage empty before `Keep on this device`, one entry after, empty after delete, damaged, blocked and full storage, and no request with the text; `web-design-guidelines` run | See step 7 notes | Chromium only. No real phone or screen reader |
 | 8 | Home, plain version | Done. "Happy to launch it" was judged by the builder from screenshots, not by a person | typecheck passes; 170 unit tests, 1 skipped; 262 browser tests (Chromium desktop, Pixel 7, preview), 2 skipped; both builds; check:text passes; `npm audit` 0; launch-check fails with 41 problems, none new; axe WCAG 2.2 AA clean at 320, 375, 1440 with and without an answer; no sideways scroll at 320 to 1440, also with 200% text; `web-design-guidelines` run | See step 8 notes | Chromium only; no real phone, Safari, Firefox or screen reader. One unit test failed once under heavy load and passed 34 times after; its name was not captured (probably the 500 ms timing test in `tests/safety/safety.test.ts`) |
-| 9 | Home, 3D story and intro | Not started | | | |
+| 9 | Home, 3D story and intro | Built. "Smooth on a mid-range phone" is **not** confirmed: no real phone was used | typecheck passes; 247 unit tests, 1 skipped; 536 browser tests (Chromium desktop, Pixel 7, preview), 2 skipped; both builds; no overlap at every 5% of the story and of the page at 320 x 568, 320 x 700, 375 x 667, 375 x 812, 768 x 1024, 1440 x 900; 4x CPU throttle on a phone viewport: 0 long tasks, 0 frames over 25 ms; `web-design-guidelines` applied | See step 9 notes | Chromium only. One step 8 test is flaky under load (see step 9 notes). check:text still fails with the 24 policy brackets |
 | 10 | Home, hand and polish | Not started | | | |
 | 11 | Chat safety check | Done. The reviewer's lists and test messages do **not** exist yet (LAUNCH.md) | typecheck passes; 152 unit tests, 1 skipped (waiting for the reviewer); 160 browser tests (Chromium, desktop, Pixel 7, preview), 2 skipped (screenshots); both builds; check:text passes; launch-check fails with 40 problems, 6 of them the chat safety check | See step 11 notes | Chromium only. No screen reader. `web-design-guidelines` not run (the only page is a demo) |
 | 12 | Chat | Not started | | | |
@@ -155,6 +155,13 @@ The component wraps everything in the frame:
 - Step 10 may add the underline on "loud", gel notes, card landing and mouse tilt (tilt the `.room` link; its resting angle is `--room-tilt`), and the breathing circle's two breaths (`.room-breath > span`, still now).
 - `tests/e2e/home.spec.ts` checks the still page and that no piece covers words. It assumes no animation runs on load; step 9 must run those checks with reduced motion and add its own.
 - Never use `next/link` for a mood answer: prefetching it would tell the server the mood.
+
+### Home story and intro (step 9)
+- The server HTML is still the still page. `StoryMotion` sets `data-story="on|compact"` on `[data-home="story"]` and `data-home-story` on `<html>`, only while movement is allowed and every sheet fits on screen; without them none of the story CSS (end of `styles/home.css`) applies. Arithmetic: `lib/home/story.ts`.
+- `.home-stage` wraps the three sheets (`display: contents` in the still page). The script writes `transform` on `section[data-home-sheet]` and on `.home-piece`, and `opacity` on the sheets. **Step 10:** move and tilt things inside those (`.home-piece > *`, or a new element), not the two written by the script.
+- The story's height, pieces and fit are measured when sizes change. A new piece inside `[data-home-pieces]` is picked up; give it a place up to 1100 px and above it, and run `tests/e2e/story.spec.ts` (add its class to `DECORATION` there if it is not a `.home-piece`).
+- The intro: `components/home/Intro.tsx` and `introScript.ts`. `<html data-intro>` while it covers, `data-arrived` while pieces settle. Any step-10 underline on "loud" should start when `data-arrived` appears, or at once when there is no intro.
+- Browser tests that visit `/` with movement allowed meet the intro. Set `reducedMotion: 'reduce'`, or add `sessionStorage` `intro-seen` first.
 
 ### Policies and error pages (step 15)
 - Policy wording: `content/policy-text.ts`, the quoted blocks of CONTENT.md 7 to 10, character for character (a unit test compares them). Change CONTENT.md first, then copy.
@@ -321,3 +328,31 @@ The component wraps everything in the frame:
 - About: "take a breath" and "write things down" describe tools not built yet (steps 5, 7). PAGE-LAYOUTS 9 wants a team photo; there is none.
 - Offline: "Reset still works" is false until step 16.
 - `error.tsx` is a client component, so its code loads with every page: on `/help` the chunks holding the error page words are about 7.8 KB compressed (part was there before, in the step 1 stub). Step 16 should check this against "Help 0 KB beyond the framework".
+
+## Step 9: Home story and intro
+
+- **Camera path** (`lib/home/story.ts`): DESIGN 12.1's travel, depths, perspective, fades and origin are used. The scroll-to-camera mapping is not linear as in the prototype: it drifts slowly around 0%, 50% and 100%, so each sheet can be read at its own size, and travels between, so that sheets change at 30% and 75%. The page itself scrolls natively.
+- **One sheet at a time.** A sheet appears only when the one in front has gone, and only that sheet's pieces show. The prototype shows the far ones behind, which puts words over words and pieces over words.
+- **The story turns itself off** where a sheet cannot fit: very large text, a phone held sideways, and 320 x 568 in preview (the banner). The visitor gets the still page. On short screens it first tries tighter spacing and smaller headings (`compact`).
+- **"Get help now"** stays on screen for the whole of Home while the story runs. In the still page the header scrolls away and back, as before (DESIGN 11.2).
+- **Sheet changes of mine, for review:** corner tapes and the rooms strip's tape sit higher (they lay across words); this also changes the still page. Pieces up to 1100 px show as slivers at the sides. No new polaroids, gel notes, heart or second star: photos, gel notes, hand, landing, tilt and underline are step 10.
+- **New words:** "Skip the story", "scroll to turn the page", "Tap or press any key to skip" (DESIGN 12.1), in `content/home.json`.
+- **Storage:** `sessionStorage["intro-seen"]`. If it cannot be written there is no intro. Step 8's "nothing is stored" test runs with reduced motion, where nothing is written.
+- **Step 8 tests:** unchanged but for one line, `test.use({ contextOptions: { reducedMotion: 'reduce' } })`, as the step 8 notes asked.
+- **Shared file:** `components/ui/FocusGlide.tsx`. The gliding ring could start beyond the right edge and zoom a phone's page out for 200 ms; its start is now kept inside the page.
+- **Flaky under load, not from this step:** "a mood is never sent, stored, logged…" can fail when many tests run at once, on Chromium's warning that Next's preloaded error-page CSS was not used within a few seconds (the preload is on every page). It failed 4 times in 20 with 8 workers and passed 12 of 12 with the default.
+- **Speed:** Pixel 7 emulation, CPU slowed 4 times, scrolling the story down and back at 900 px a second, 3 runs: median and worst frame 16.7 and 16.8 ms, no frame over 25 ms, no long task. This is headless Chromium on a fast desktop machine, **not a mid-range phone**; its graphics cost is not slowed at all.
+
+### Problems 1 to 6, 8, 9, 14 and 15 (DESIGN.md 20), for step 10
+| # | Evidence |
+|---|---|
+| 1 | `shell.spec` "Get help now on every page at …"; `story.spec` "no piece covers words" (checks it is on top at every 5%) and "Get help now works during the intro by mouse, touch, keyboard" |
+| 2 | `home.preview.spec` "with chat on: the Talk button…"; the button reads "Talk it through" |
+| 3 | `shell.spec` "opens by keyboard, closes by Escape, Close and tapping outside…" |
+| 4 | `story.spec` "no piece covers words" at 375 x 667 and 375 x 812; `step09-story-build-000-375.png` |
+| 5 | `story.spec` "there is no intro, no story…" (no JavaScript) and "ends on its own even if the site’s scripts never arrive" |
+| 6 | `story.spec` "shows once per visit and keeps only that it was seen" |
+| 8 | `content/home.json` `mood.hand` is "pick one"; `home.spec` "picking pins one slip…"; `step08` screenshots |
+| 9 | `home.spec` "picking pins one slip…" (the `role="status"` region is there before any answer) |
+| 14 | `story.spec` "turning reduced motion on part way…" and "the Reduce movement switch turns it off…" |
+| 15 | `story.spec` "a link on a sheet that is out of sight brings the page to it" and "Tab never lands…" |

@@ -50,6 +50,11 @@
 - With a screen reader, go through Home: the sheets, choosing a mood (is the answer read out?), and the three or four room links.
 - On a real phone, after step 16, turn on airplane mode and open a page not visited before: the offline page shows and its numbers open the dialler.
 
+- Home story, on a real mid-range iPhone and Android phone (`/`, step 9): scroll the whole story down and back with a thumb, fast and slow, and say whether it is smooth (step 9's "Done when"; only a slowed-down desktop browser has been measured). Check that nothing jumps when the address bar hides, that `Skip the story` works, and that the intro can be tapped away and `Get help now` tapped during it. Do the same in Firefox and Safari.
+- With a screen reader, on `/` with movement on: all three sheets are read, and Tab brings each link into view.
+- Someone who gets motion sickness, or is tired, tries the story and says whether it is too much (`/`).
+- Whoever checks the privacy page: Home keeps one entry, `intro-seen`, in `sessionStorage` until the tab closes, so the intro shows once (DESIGN.md 12.1). DESIGN.md 16's table and `content/policy-text.ts` do not list it.
+
 ## Accounts and hosting
 - GitHub: turn on secret scanning and Dependabot alerts (Settings, Code security).
 - After the first deployment: open `/help`, and check in the network panel that the `Content-Security-Policy` header has `sha256-` values and the page has no console errors.

@@ -1,6 +1,7 @@
 /*
- * Home, the still page (DESIGN.md 12.1, PAGE-LAYOUTS.md 2). Sheets and reading
- * text are straight. Nothing here moves by itself; step 9 adds the story on top.
+ * Home (DESIGN.md 12.1, PAGE-LAYOUTS.md 2). First the still page: sheets and
+ * reading text straight, nothing moving by itself. The story and intro follow at
+ * the end of the file.
  * Text sizes and line heights are in rem, so that they grow with the text.
  */
 @layer components {
@@ -41,6 +42,12 @@
 
   .home-sheet > .paper-wrap > .paper {
     padding: 48px 26px;
+  }
+
+  /* The corner tapes hold the sheet from above its first line, not across it. */
+  .home-sheet .tape-at-corner-left,
+  .home-sheet .tape-at-corner-right {
+    top: -24px;
   }
 
   .home-sheet h1,
@@ -515,6 +522,11 @@
     rotate: -1.5deg;
   }
 
+  /* Its tape holds the strip by the top edge, clear of the words. */
+  .home-rooms .rooms-heading .tape {
+    top: -34px;
+  }
+
   .rooms-heading > .paper {
     padding: 14px 28px 12px;
   }
@@ -815,6 +827,406 @@
 
     .home :is(h1, h2, h3) {
       hyphens: auto;
+    }
+  }
+
+  /* ---------- the story (DESIGN.md 12.1) ----------
+   * Everything below needs an attribute that only the script sets, so the page
+   * the server sends stays a still page. StoryMotion moves the sheets.
+   */
+  .home-stage {
+    display: contents;
+  }
+
+  .home-skip,
+  .story-hint,
+  .story-dots {
+    display: none;
+  }
+}
+
+@layer components {
+  @media screen {
+    /* "Get help now" stays on screen the whole way (DESIGN.md 4.1). */
+    html[data-home-story] .site-header {
+      position: sticky;
+      translate: none !important;
+    }
+
+    .home:has(.home-story[data-story]) {
+      padding-top: 0;
+    }
+
+    .home-story[data-story] {
+      display: block;
+      height: 340vh;
+      padding-top: 0;
+    }
+
+    .home-story[data-story] .home-stage {
+      display: block;
+      position: sticky;
+      top: var(--story-top);
+      height: calc(100vh - var(--story-top));
+      height: calc(100svh - var(--story-top));
+      overflow: clip;
+      isolation: isolate;
+    }
+
+    .home-story[data-story] .home-sheet {
+      position: absolute;
+      inset: 0;
+      height: fit-content;
+      margin-block: auto;
+    }
+
+    .home-story[data-story][data-moving] .home-sheet {
+      will-change: transform, opacity;
+    }
+
+    /* The sheets lean while the story runs. */
+    .home-story[data-story] [data-home-sheet='1'] > .paper-wrap {
+      rotate: -1deg;
+    }
+
+    .home-story[data-story] [data-home-sheet='2'] > .paper-wrap {
+      rotate: 1.5deg;
+    }
+
+    .home-story[data-story] [data-home-sheet='3'] > .paper-wrap {
+      rotate: -1.5deg;
+    }
+
+    .home-story[data-story] .home-skip {
+      display: block;
+      margin-top: var(--space-1);
+    }
+
+    .home-skip a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding-inline: 2px;
+      color: var(--color-ink-soft);
+      font-size: var(--text-small);
+      text-decoration: underline;
+      text-underline-offset: 5px;
+      touch-action: manipulation;
+    }
+
+    .home-skip a:hover {
+      color: var(--color-ink);
+      text-decoration-thickness: 2px;
+    }
+
+    .home-story[data-story] :is(.story-hint, .story-dots) {
+      position: absolute;
+      z-index: 4;
+      pointer-events: none;
+      color: var(--color-ink-soft);
+      opacity: 0;
+    }
+
+    .home-story[data-story][data-hint] .story-hint {
+      display: block;
+      bottom: 16px;
+      left: 0;
+      right: 0;
+      max-width: none;
+      text-align: center;
+      line-height: 1;
+    }
+
+    .story-hint .handwritten {
+      display: block;
+      font-size: 1.6rem;
+    }
+
+    .story-hint .doodle {
+      rotate: 90deg;
+    }
+
+    .home-story[data-story] .story-dots {
+      display: grid;
+      gap: 10px;
+      top: 45%;
+      right: 4px;
+    }
+
+    /* On phones the sides are where the pieces peek in: the dots go to the corner. */
+    @media (max-width: 520px) {
+      .home-story[data-story] .story-dots {
+        top: 12px;
+      }
+    }
+
+    .story-dots i {
+      width: 8px;
+      height: 8px;
+      box-sizing: border-box;
+      border: 1.5px solid var(--color-ink-soft);
+      border-radius: 50%;
+    }
+
+    .story-dots i[data-on] {
+      background: var(--color-ink);
+      border-color: var(--color-ink);
+    }
+
+    .home-story[data-story][data-reading] .story-dots,
+    .home-story[data-story][data-reading]:not([data-started]) .story-hint {
+      opacity: 1;
+      /* They fade in only: they leave at once, before a sheet can fly under them. */
+      transition: opacity var(--d-quick) var(--ease);
+    }
+
+    /* Short screens: less air, so that a whole sheet is on screen. */
+    .home-story[data-story='compact'] .home-sheet > .paper-wrap > .paper {
+      padding: 36px 22px 34px;
+    }
+
+    .home-story[data-story='compact'] .home-sheet :is(.tape-at-corner-left, .tape-at-corner-right) {
+      top: -32px;
+    }
+
+    /* The labels overlap their edges less, to stay clear of the closer words. */
+    .home-story[data-story] .piece-not-alone {
+      bottom: calc(100% - 6px);
+    }
+
+    .home-story[data-story] :is(.piece-small-steps, .piece-keep-going) {
+      top: calc(100% - 8px);
+    }
+
+    .home-story[data-story='compact'] .home-sheet :is(h1, h2) {
+      margin: 8px 0 12px;
+      font-size: 2rem;
+      line-height: 1.12;
+    }
+
+    .home-story[data-story='compact'] .home-lead {
+      font-size: 1.0625rem;
+      line-height: 1.5;
+    }
+
+    .home-story[data-story='compact'] .home-hand .handwritten {
+      font-size: 1.4rem;
+    }
+
+    .home-story[data-story='compact'] .home p.home-actions,
+    .home-story[data-story='compact'] p.home-actions {
+      margin-top: 16px;
+      gap: var(--space-1) 24px;
+    }
+
+    .home-story[data-story='compact'] .home-date {
+      display: none;
+    }
+
+    .home-story[data-story='compact'] .home-sheet > .paper-wrap > .paper.paper-ruled {
+      padding: 36px 18px 34px 66px;
+    }
+
+    .home-story[data-story='compact'] .paper.paper-ruled :is(p, h2) {
+      margin-bottom: 1rem;
+      line-height: 2rem;
+    }
+
+    .home-story[data-story='compact'] .paper.paper-ruled h2 {
+      line-height: 1.2;
+    }
+
+    .home-story[data-story='compact'] .paper.paper-ruled > :last-child {
+      margin-bottom: 0;
+    }
+
+    @media (min-width: 521px) {
+      .home-story[data-story='compact'] .home-sheet > .paper-wrap > .paper {
+        padding: 40px 44px 42px;
+      }
+
+      .home-story[data-story='compact'] .home-sheet > .paper-wrap > .paper.paper-ruled {
+        padding: 34px 44px 42px 80px;
+      }
+    }
+
+    @media (min-width: 901px) {
+      .home-story[data-story='compact'] .home-bigmark {
+        width: 84px;
+        top: 20px;
+      }
+    }
+
+    /*
+     * Up to 1100 px there is no room beside a sheet, so its pieces show as slivers
+     * from the edges of the screen: never more than the margin, and at most four
+     * to a sheet with the strip on its edge.
+     */
+    @media (min-width: 1101px) {
+      .home-story[data-story] .piece-not-alone {
+        bottom: auto;
+      }
+
+      .home-story[data-story] :is(.piece-small-steps, .piece-keep-going) {
+        top: auto;
+      }
+    }
+
+    @media (max-width: 1100px) {
+      .home-story[data-story] .home-piece:is(.piece-breathe, .piece-stamp, .piece-ticket-one, .piece-ring, .piece-okay, .piece-care, .piece-water, .piece-clip-note, .piece-ticket-two) {
+        display: block;
+        --peek: 11px;
+      }
+
+      .home-story[data-story] .home-piece:is(.piece-breathe, .piece-ring, .piece-care, .piece-water) {
+        left: 0;
+        translate: calc(var(--peek) - 100%) 0;
+      }
+
+      .home-story[data-story] .home-piece:is(.piece-stamp, .piece-ticket-one, .piece-okay, .piece-clip-note, .piece-ticket-two) {
+        right: 0;
+        translate: calc(100% - var(--peek)) 0;
+      }
+
+      .home-story[data-story] .piece-ring { top: 4%; }
+      .home-story[data-story] .piece-water { top: 14%; }
+      .home-story[data-story] .piece-stamp { top: 6%; }
+      .home-story[data-story] .piece-okay { top: 16%; }
+      .home-story[data-story] .piece-clip-note { top: 4%; }
+      .home-story[data-story] .piece-breathe { top: 64%; }
+      .home-story[data-story] .piece-care { top: 70%; }
+      .home-story[data-story] .piece-ticket-one { top: 56%; }
+      .home-story[data-story] .piece-ticket-two { top: 58%; }
+    }
+
+    @media (min-width: 521px) and (max-width: 1100px) {
+      .home-story[data-story] .home-piece.home-piece {
+        --peek: clamp(16px, (100vw - 600px) / 2 - 8px, 110px);
+      }
+    }
+
+    /* ---------- the intro: a paper page that lifts away ---------- */
+    html[data-intro] .intro {
+      display: block;
+    }
+
+    /* Above the intro, and alone there: "Get help now". */
+    html[data-intro] .site-header {
+      position: sticky;
+      z-index: calc(var(--z-intro) + 5);
+      background: transparent;
+    }
+
+    html[data-intro='on'] .site-header :is(.brand, .tabs, .menu-button) {
+      visibility: hidden;
+    }
+
+    .intro {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-intro);
+      cursor: pointer;
+      animation: intro-gone 0s 3.2s forwards;
+    }
+
+    .intro-page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      background-color: var(--color-paper);
+      background-image: var(--tooth);
+      transform-origin: 50% 0;
+      animation: intro-lift .9s var(--ease-lift) 2.3s forwards;
+    }
+
+    html[data-intro='skip'] .intro {
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity var(--d-exit) var(--ease), visibility 0s .4s;
+      animation: none;
+    }
+
+    /* The mark is uncovered from the left: the window slides in, the drawing stays put. */
+    .intro-mark {
+      display: block;
+      width: min(300px, 60vw);
+      overflow: hidden;
+      transform: translateX(-101%);
+      animation: intro-ink 1.3s var(--ease) .15s forwards;
+    }
+
+    .intro-mark > span {
+      display: block;
+      transform: translateX(101%);
+      animation: intro-ink 1.3s var(--ease) .15s forwards;
+    }
+
+    .intro-mark img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .home .intro-word {
+      margin-top: var(--space-3);
+      padding-left: .32em;
+      font-family: var(--font-heading);
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      letter-spacing: .32em;
+      white-space: nowrap;
+    }
+
+    .intro-word span {
+      display: inline-block;
+      opacity: 0;
+      animation: intro-rise .4s var(--ease) both;
+    }
+
+    .home .intro-skip {
+      position: absolute;
+      bottom: var(--space-4);
+      left: var(--space-2);
+      right: var(--space-2);
+      max-width: none;
+      text-align: center;
+      font-size: var(--text-small);
+      color: var(--color-ink-soft);
+      animation: intro-rise .4s var(--ease) .8s both;
+    }
+
+    /* Afterwards the pieces come in from far away, each where it will stay. */
+    html[data-arrived] .home-piece > * {
+      animation: intro-settle 1.6s var(--ease) both;
+    }
+
+    @keyframes intro-ink {
+      to { transform: none; }
+    }
+
+    @keyframes intro-rise {
+      from { opacity: 0; translate: 0 10px; }
+      to { opacity: 1; translate: 0 0; }
+    }
+
+    @keyframes intro-lift {
+      to { transform: perspective(1400px) rotateX(78deg) translateY(-40px); opacity: 0; }
+    }
+
+    @keyframes intro-gone {
+      to { visibility: hidden; }
+    }
+
+    /* 1100 / (1100 + 1400): the size of something 1,400 px further off. */
+    @keyframes intro-settle {
+      from { scale: .44; opacity: 0; }
+      to { scale: 1; opacity: 1; }
+    }
+
+    html[data-motion='reduce'] .intro {
+      display: none;
     }
   }
 }

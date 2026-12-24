@@ -13,6 +13,10 @@ const moodSection = (page: Page) => page.locator('[data-home="mood"]')
 const helpNow = (page: Page) => page.getByRole('banner').getByRole('link', { name: shared.header.helpNow })
 const slip = (page: Page, word: string) => moodSection(page).getByRole('button', { name: word, exact: true })
 
+// These are the checks of the still page. With movement allowed the intro and
+// story of step 9 lie over it: tests/e2e/story.spec.ts checks those.
+test.use({ contextOptions: { reducedMotion: 'reduce' } })
+
 /** Pieces of decoration that come within `clear` px of a word, link or heading. */
 const covered = (page: Page, clear: number) =>
   page.evaluate((gap) => {

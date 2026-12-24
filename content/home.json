@@ -23,6 +23,8 @@
       "inside": "See what’s inside"
     }
   },
+  "story": { "skip": "Skip the story", "hint": "scroll to turn the page" },
+  "intro": { "skip": "Tap or press any key to skip" },
   "pieces": {
     "notAlone": "you are not alone",
     "breathe": ["breathe in…", "breathe out"],

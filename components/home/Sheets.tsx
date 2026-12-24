@@ -45,13 +45,16 @@ function Stub({ ticket }: { ticket: { kicker: string; title: string; number: str
 
 /**
  * The story's three sheets, straight, one under another: what a visitor with no
- * JavaScript or with reduced motion gets (DESIGN.md 12.1).
+ * JavaScript or with reduced motion gets (DESIGN.md 12.1). StoryMotion lays the
+ * scroll story over this same HTML.
  */
 export function Sheets({ chat }: { chat: boolean }) {
   const { one, two, three } = words.sheets
   const { pieces } = words
   return (
     <div className="home-story" data-home="story">
+      {/* No box of its own in the still page. It is the story's stage when the story runs. */}
+      <div className="home-stage">
       <section className="home-sheet" data-home-sheet="1" id="sheet-1" aria-labelledby="home-title">
         <Paper
           id="home-sheet-1"
@@ -85,6 +88,10 @@ export function Sheets({ chat }: { chat: boolean }) {
                 {one.takeBreath}
               </a>
             )}
+          </p>
+          {/* Shown only while the story runs: the still page has nothing to skip. */}
+          <p className="home-skip">
+            <a href="#mood">{words.story.skip}</a>
           </p>
           <p className="home-date" aria-hidden="true">
             <Handwritten>{one.date}</Handwritten>
@@ -192,6 +199,17 @@ export function Sheets({ chat }: { chat: boolean }) {
           </Piece>
         </Pieces>
       </section>
+
+      <p className="story-hint" aria-hidden="true">
+        <Handwritten>{words.story.hint}</Handwritten>
+        <Doodle name="arrow" size={28} />
+      </p>
+      <span className="story-dots" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </span>
+      </div>
     </div>
   )
 }

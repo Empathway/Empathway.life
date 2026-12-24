@@ -1,6 +1,8 @@
+import { Intro } from '@/components/home/Intro'
 import { MoodCheck } from '@/components/home/MoodCheck'
 import { Rooms } from '@/components/home/Rooms'
 import { Sheets } from '@/components/home/Sheets'
+import { StoryMotion } from '@/components/home/StoryMotion'
 import { moodsFor, words } from '@/components/home/content'
 import { Doodle } from '@/components/paper/Doodle'
 import { Paper } from '@/components/paper/Paper'
@@ -15,13 +17,16 @@ import '@/styles/home.css'
 export const metadata = pageMetadata('/')
 
 /**
- * Home as a still page (DESIGN.md 12.1, PAGE-LAYOUTS.md 2): three straight
- * sheets, the mood check and the rooms. It is complete without JavaScript or
- * movement. The stories section is left out until real stories exist.
+ * Home (DESIGN.md 12.1, PAGE-LAYOUTS.md 2): three sheets, the mood check and
+ * the rooms. As the server sends it, it is a still page, complete without
+ * JavaScript or movement. With both, an intro and a scroll story are added on
+ * top. The stories section is left out until real stories exist.
  */
 export default function Page() {
   return (
     <main id="main" className="home">
+      <Intro />
+      <StoryMotion />
       <Sheets chat={features.chat} />
 
       <section className="home-mood" id="mood" data-home="mood" aria-labelledby="mood-title">
