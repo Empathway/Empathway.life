@@ -1,0 +1,261 @@
+/*
+ * Crisis information and /help (DESIGN.md 4, PAGE-LAYOUTS.md 3). Straight, plain
+ * and high contrast: no tilt, tape, texture, shadow movement or animation here.
+ */
+@layer components {
+  .help-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-height: 52px;
+    min-width: 200px;
+    box-sizing: border-box;
+    padding: 12px 24px;
+    border: 1.5px solid var(--color-sage);
+    border-radius: var(--radius-control);
+    background: var(--color-sage);
+    box-shadow: 0 2px 0 var(--color-sage-shadow);
+    color: var(--color-on-sage);
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    touch-action: manipulation;
+  }
+
+  .help-button:hover {
+    box-shadow: 0 4px 0 var(--color-sage-shadow);
+    text-decoration: underline;
+  }
+
+  .help-button:active {
+    box-shadow: 0 1px 0 var(--color-sage-shadow);
+  }
+
+  .help-button-2 {
+    border-color: var(--color-ink);
+    background: transparent;
+    box-shadow: none;
+    color: var(--color-ink);
+  }
+
+  .help-button-2:hover,
+  .help-button-2:active {
+    background: var(--color-paper-2);
+    box-shadow: none;
+  }
+
+  /* ---------- CrisisNote ---------- */
+  .crisis-note {
+    box-sizing: border-box;
+    max-width: var(--container-form);
+    padding: var(--space-3);
+    border: 2px solid var(--color-ink);
+    background: var(--color-crisis-bg);
+    color: var(--color-ink);
+  }
+
+  .crisis-note h2 {
+    margin: 0 0 var(--space-1);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+
+  .crisis-note p {
+    margin: 0;
+  }
+
+  .crisis-note ul.crisis-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-2) 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .crisis-note a:not(.help-button) {
+    display: inline-block;
+    min-width: 24px;
+    padding-block: 6px;
+    color: var(--color-ink);
+    font-weight: 600;
+    text-underline-offset: 4px;
+  }
+
+  .crisis-note .crisis-number {
+    padding-inline: 4px;
+  }
+
+  .crisis-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    padding-block: var(--space-1);
+  }
+
+  @media (max-width: 520px) {
+    .crisis-actions li,
+    .crisis-actions .help-button {
+      width: 100%;
+    }
+  }
+
+  /* ---------- /help ---------- */
+  .help-page {
+    padding-top: var(--space-1);
+  }
+
+  .help-page h1 {
+    margin: 0 0 var(--space-1);
+  }
+
+  /* Links in text are underlined, so colour is not the only sign. */
+  .help-page a:not(.help-button) {
+    text-underline-offset: 5px;
+    text-decoration: underline;
+  }
+
+  .help-page h2 {
+    margin: var(--space-5) 0 var(--space-1);
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+
+  .help-page h2 + p {
+    margin-top: 0;
+  }
+
+  .help-page .emergency {
+    padding: var(--space-2);
+    border: 2px solid var(--color-ink);
+    background: var(--color-crisis-bg);
+  }
+
+  .emergency p {
+    margin: 0 0 var(--space-2);
+    line-height: 1.45;
+  }
+
+  .emergency-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .emergency-actions .help-button {
+    flex: 1 1 130px;
+    min-width: 0;
+    padding-inline: var(--space-1);
+    white-space: nowrap;
+  }
+
+  .help-page > p.on-computer {
+    margin: var(--space-2) 0 0;
+  }
+
+  .help-page .emergency ~ h2:first-of-type {
+    margin: var(--space-2) 0;
+  }
+
+  .helpline {
+    padding: 12px var(--space-2);
+    border: 1.5px solid var(--color-ink-soft);
+    background: var(--color-paper);
+  }
+
+  .helpline + .helpline {
+    margin-top: var(--space-2);
+  }
+
+  .helpline h3 {
+    margin: 0;
+  }
+
+  .helpline p {
+    margin: 4px 0 0;
+  }
+
+  .helpline .helpline-about {
+    line-height: 1.45;
+  }
+
+  .helpline-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: var(--space-1) 0;
+  }
+
+  .helpline-small,
+  .helpline .helpline-meta {
+    font-size: var(--text-small);
+    line-height: 1.45;
+  }
+
+  .helpline-small a {
+    display: inline-block;
+    padding-block: 4px;
+  }
+
+  .helpline .helpline-meta {
+    color: var(--color-ink-soft);
+  }
+
+  .copyable {
+    user-select: all;
+    font-weight: 600;
+  }
+
+  .on-computer {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .on-computer {
+      display: block;
+    }
+  }
+
+  .help-page .icon {
+    margin-left: 2px;
+  }
+
+  .help-button .icon {
+    margin-left: 0;
+  }
+
+  .next-step {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: var(--space-3);
+    color: var(--color-ink);
+    font-weight: 600;
+    text-underline-offset: 5px;
+  }
+
+  @media (min-width: 521px) {
+    .help-page {
+      padding-top: var(--space-4);
+    }
+
+    .help-page .emergency,
+    .helpline {
+      padding: var(--space-3);
+    }
+
+    .emergency-actions .help-button {
+      flex: 0 0 200px;
+    }
+
+    .helpline-actions {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+  }
+}

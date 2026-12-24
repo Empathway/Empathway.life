@@ -7,11 +7,24 @@
 - Reviewer: approve the wording and fill `approvedBy` and `approvedOn` in `content/approvals.json`.
 - After the first real values go into `content/site.json`, delete the test "no team fact has been filled in" in `tests/unit/base.test.ts`.
 
+## Check the helplines (before launch, then every month)
+- A person opens each `source` and `otherSources` link in `content/helplines.json` and checks every number, keyword, hour and cost, including 999, 112 and the Text About It fallback 086 1800 280. Then update `lastChecked`. No check has been made by a person yet. Do not ring or text the lines to test them.
+- Who checks each month: undecided. Put the name in `content/site.json`, `helplineChecker`.
+- Text About It: its home page says "Text TALK to 50808", while its own buttons and the HSE say HELLO. The site uses HELLO; confirm with them.
+- 999 and 112: gov.ie refused automated reading, so the sources are the HSE and 112.ie. Check the gov.ie page by hand.
+- Childline: the operator (ISPCC) says "up to and including the age of 18"; DESIGN.md 4.4 says "under 18". The site uses the operator's words.
+
+## Try on real devices
+- A phone with JavaScript off: from several pages press `Get help now`, and check that a `Call` and a `Text` button open the dialler and the message app with the right number and word (iPhone and Android). Do not send or call.
+- iPhone Safari, Firefox, and a screen reader (VoiceOver, TalkBack, NVDA): header, phone menu, footer and `/help`.
+
 ## Accounts and hosting
 - GitHub: turn on secret scanning and Dependabot alerts (Settings, Code security).
 - After the first deployment: open `/help`, and check in the network panel that the `Content-Security-Policy` header has `sha256-` values and the page has no console errors.
 - After the first deployment: check that the production site shows no "Preview, not open to the public" line.
 
 ## Decide
+- Logo: who drew `prototype/assets/logo-mark.png`, and may Empathway use it? Then fill `licence` for `logo/mark-cream.webp` in `content/image-credits.json`.
+- Countries: Ireland only, then findahelpline.com (DESIGN.md 4.4 [DECIDE]).
 - Heading font: Newsreader is used, because Gambetta's licence does not allow its files in a public repository (`docs/BUILD-PROGRESS.md`). Keep it, or ask Indian Type Foundry for permission.
 - Hallmark `audit` skill (DESIGN.md 22): install after reading its licence, or drop that check.

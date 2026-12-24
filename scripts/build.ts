@@ -1,6 +1,8 @@
 // next build, then the CSP hashes. Optional argument: public | preview.
 import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { warnStaleHelplines } from '../lib/release/checks.ts'
 import { resolveSiteMode } from '../lib/site-mode.ts'
 import { addCspHashes } from './csp-hashes.ts'
 
@@ -8,6 +10,8 @@ const argument = process.argv[2]
 if (argument) process.env.SITE_MODE = argument
 const mode = resolveSiteMode(process.env.SITE_MODE, process.env.VERCEL_ENV)
 const distDir = mode === 'preview' && !process.env.VERCEL ? '.next-preview' : '.next'
+
+warnStaleHelplines(JSON.parse(readFileSync('content/helplines.json', 'utf8')), new Date())
 
 const next = createRequire(import.meta.url).resolve('next/dist/bin/next')
 console.log(`Building the ${mode} version into ${distDir}`)

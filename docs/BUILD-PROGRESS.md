@@ -7,7 +7,7 @@ Branch: `build/site`. Started 24 December 2026.
 | Step | Makes | Status | Evidence | Assumptions | Problems |
 |---|---|---|---|---|---|
 | 1 | Project base | Done. The pull request check has not run yet (no pull request) | typecheck passes; 37 unit tests; 91 browser tests (Chromium, desktop, Pixel 7, preview); both builds; `npm audit` 0; fonts 76,904 bytes; `actionlint` 1.7.12 passes; launch-check fails with 34 problems, as intended | Newsreader instead of Gambetta; see step 1 notes | Phone tests are Chromium emulation only. Not tried on Vercel |
-| 2 | Header, footer, Help | Not started | | | |
+| 2 | Header, footer, Help | Done. A person has **not** checked the numbers yet (LAUNCH.md) | typecheck passes; 49 unit tests; 146 browser tests (Chromium, desktop, Pixel 7, preview); both builds; launch-check fails with 34 problems, none from tests or helplines; `web-design-guidelines` run on `/help` and the shell | See step 2 notes | Chromium only. No real phone or screen reader. gov.ie refused automated reading |
 | 3 | Paper materials and controls | Not started | | | |
 | 4 | Reset chooser | Not started | | | |
 | 5 | Breathe | Not started | | | |
@@ -58,12 +58,20 @@ Internal pages are named `page.dev.tsx` (for example `app/dev/materials/page.dev
 - Tokens: `styles/tokens.css`. Tailwind colours are only the DESIGN.md 5.1 ones (`bg-paper`, `text-ink-soft`), fonts `font-heading`, `font-body`, `font-hand`, sizes `text-hero` to `text-tiny`, radii `rounded-paper`, `rounded-control`, breakpoints `md` 521, `lg` 901, `xl` 1241. No default palette or shadows. CSS variables `--space-1` to `--space-8`, `--space-section`, `--page-margin`, `--z-decoration` to `--z-top`. Paper materials go in `styles/materials.css`.
 - Fonts: `styles/fonts.css`, files in `public/fonts/`. Only Newsreader 500 and Atkinson 400 are preloaded.
 
+### Shared frame (step 2)
+- `components/shell/` (`Header`, `MobileMenu`, `Footer`, `SkipLink`, `Icon`, `Mark`, `nav.ts`), `components/safety/` (`CrisisNote size="panel|card|line"`, `HelplineCard`). Styles: `styles/shell.css`, `styles/safety.css`.
+- The menu items are in `components/shell/nav.ts`; Talk follows `features.chat`. Shell links are plain `<a>`.
+- A calm page (decoration level 0: tools, help, policies) puts `data-quiet` on its `<main>`, which hides the footer's sticky note.
+- The header stays at the top on `/chat` and `/reset…` and scrolls away elsewhere. Anything sticky at the top must allow for it.
+- Reduce movement: `<html data-motion="reduce|full">`, set before first paint by `lib/shell-script.ts` (absent without JavaScript). CSS transitions and animations are already cut to 1 ms. **Scripted movement must read the attribute** and watch it (`MutationObserver`), not the media query. CSS for a still version: `html[data-motion='reduce'] …` and, inside `@media (prefers-reduced-motion: reduce)`, `html:not([data-motion]) …`.
+- Helpline data and helpers (`telHref`, `smsHref`, `mainLines`, `emergencyNumbers`): `content/helplines.ts`. Never type a number anywhere else (a unit test checks).
+
 ### Content: `content/`
 | File | Loader | Notes |
 |---|---|---|
 | `site.json` | `content/site.ts` (`site`) | All `null`. Handle `null` in every use; never make a value up |
 | `approvals.json` | `content/approvals.ts` | One entry per wording that needs review. Add an id if a step adds such wording. Never fill it |
-| `helplines.json` | `content/helplines.ts` | Empty. Step 2 fills it from official sites |
+| `helplines.json` | `content/helplines.ts` | Filled from official sites on 2026-12-24. An old `lastChecked` warns in dev and builds, fails the release check |
 | `workshops.json` | `content/workshops.ts` | Stays empty |
 | `image-credits.json` | `content/image-credits.ts` | Every image under `public/` needs `{file, credit, licence, source}`; `file` is relative to `public/` |
 
@@ -84,7 +92,7 @@ Import `test` and `expect` from `tests/e2e/fixtures.ts`, never from Playwright d
 | Missing `site.json` value; brackets, `[DECIDE]`, `[CHECK]`, lorem; tests fail; image without credit | Working |
 | Exercises approved | Reads `approvals.json`. Steps 5 to 7 keep its ids matching what they build |
 | Chat on without approval | Reads `content/chat/`. **Stub until steps 11 and 12**: they keep the shapes in `approvals.ts` or change it |
-| Helpline older than 45 days | Working on the file, which is empty until step 2 (step 2 also adds the warning in dev and preview) |
+| Helpline older than 45 days | Working. `npm run dev` and every build warn |
 | Waitlist on without database | Checks settings only. **Stub until step 14**, which may add a real connection check |
 
 The text scan cannot see bracketed wording that only JavaScript adds from a client bundle (except `[DECIDE]`, `[CHECK]` and lorem ipsum). Keep wording in `content/`, where it is scanned.
@@ -109,3 +117,14 @@ The text scan cannot see bracketed wording that only JavaScript adds from a clie
 - Tailwind runs through `@tailwindcss/turbopack`, as the current Next.js CSS guide says. Next.js added `allowJs` to `tsconfig.json`. `agentRules: false` stops `next dev` writing `AGENTS.md`.
 - **Left for later steps:** no header, footer or `Get help now` yet (step 2); `app/error.tsx` has no links yet and there is no `global-error.tsx` (step 15).
 
+
+## Step 2: header, footer, Help
+
+- **Helplines read on 2026-12-24** (links in `content/helplines.json`): HSE supports and urgent-help pages, samaritans.org/ireland, textaboutit.ie and its SMS FAQ, pieta.ie, childline.ie, ispcc.ie, 112.ie. All six entries were confirmed, so none was left out. gov.ie returned 403.
+- **"One tap":** every page's footer has `tel:` and `sms:` links, so a helpline is one tap once reached; the header's `Get help now` is one tap to `/help`.
+- **Wording taken from where:** DESIGN.md 4.3 and 4.6, CONTENT.md 2, the footer heading from `prototype/home.html`, card sentences from `prototype/pages.html`. New plain sentences needing review: Childline's card line, the Text About It fallback note, "Childline records calls.", "Number:", "Email".
+- **Choices where documents differ:** headings "Another country?" and "While you wait" follow DESIGN.md, not PAGE-LAYOUTS. The 999 and 112 buttons sit side by side at 375 px so that the box and first helpline fit on 375 x 667 (they stack at 320). In preview the extra banner line pushes the first card a little below that fold.
+- **Reduce movement:** the visitor's choice wins over the device setting; choosing what the device already says removes the stored value.
+- **Client components:** `NavLink` and `HeaderFrame` only (under 0.5 KB), so that `aria-current` and the fixed header are in the static HTML. The menu uses `<dialog>` with `command`/`commandfor`; an inline script covers older browsers. With no JavaScript in an older browser `Menu` does nothing, and the footer has the same links.
+- **Still in brackets:** preview footer `[contact email]`. Not in public.
+- **For step 3:** `.help-button` styles and the footer's ruled page are local; they can move to the shared Button and `<RuledPage>` later, without adding any movement or texture to crisis information.

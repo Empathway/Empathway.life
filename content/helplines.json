@@ -1,1 +1,126 @@
-[]
+[
+  {
+    "id": "emergency-999",
+    "country": "IE",
+    "kind": "emergency",
+    "name": "Emergency services",
+    "about": "Ambulance, Garda, fire service and coast guard.",
+    "call": {
+      "display": "999",
+      "tel": "999"
+    },
+    "text": null,
+    "hours": "Any time",
+    "cost": "Free to call",
+    "source": "https://www2.hse.ie/mental-health/services-support/get-urgent-help/",
+    "otherSources": [
+      "https://112.ie/common-questions/"
+    ],
+    "lastChecked": "2026-12-24"
+  },
+  {
+    "id": "emergency-112",
+    "country": "IE",
+    "kind": "emergency",
+    "name": "Emergency services",
+    "about": "Ambulance, Garda, fire service and coast guard.",
+    "call": {
+      "display": "112",
+      "tel": "112"
+    },
+    "text": null,
+    "hours": "Any time",
+    "cost": "Free to call",
+    "source": "https://www2.hse.ie/mental-health/services-support/get-urgent-help/",
+    "otherSources": [
+      "https://112.ie/common-questions/"
+    ],
+    "lastChecked": "2026-12-24"
+  },
+  {
+    "id": "samaritans-ie",
+    "country": "IE",
+    "kind": "helpline",
+    "name": "Samaritans",
+    "about": "Someone to listen, whatever you're going through.",
+    "call": {
+      "display": "116 123",
+      "tel": "116123"
+    },
+    "text": null,
+    "email": "jo@samaritans.ie",
+    "hours": "24 hours a day",
+    "cost": "Free to call",
+    "source": "https://www2.hse.ie/mental-health/services-support/supports-services/",
+    "otherSources": [
+      "https://www.samaritans.org/ireland/how-we-can-help/contact-samaritan/"
+    ],
+    "lastChecked": "2026-12-24"
+  },
+  {
+    "id": "text-about-it-ie",
+    "country": "IE",
+    "kind": "helpline",
+    "name": "Text About It",
+    "about": "Prefer typing? Text with someone instead.",
+    "call": null,
+    "text": {
+      "display": "50808",
+      "sms": "50808",
+      "body": "HELLO"
+    },
+    "hours": "Any time",
+    "cost": "Free to text",
+    "note": "An Post Mobile and 48 may charge standard rates. If 50808 does not work on them, text HELLO to 086\u00a01800\u00a0280.",
+    "source": "https://www2.hse.ie/mental-health/services-support/supports-services/",
+    "otherSources": [
+      "https://www.textaboutit.ie/",
+      "https://www.textaboutit.ie/sms-faq"
+    ],
+    "lastChecked": "2026-12-24"
+  },
+  {
+    "id": "pieta-ie",
+    "country": "IE",
+    "kind": "helpline",
+    "name": "Pieta",
+    "about": "For thoughts of suicide, self-harm, or losing someone to suicide.",
+    "call": {
+      "display": "1800 247 247",
+      "tel": "1800247247"
+    },
+    "text": {
+      "display": "51444",
+      "sms": "51444",
+      "body": "HELP"
+    },
+    "hours": "Any time",
+    "cost": "Calls are free. Texts cost the standard rate.",
+    "source": "https://www2.hse.ie/mental-health/services-support/supports-services/",
+    "otherSources": [
+      "https://www.pieta.ie/how-we-can-help/helpline/"
+    ],
+    "lastChecked": "2026-12-24"
+  },
+  {
+    "id": "childline-ie",
+    "country": "IE",
+    "kind": "helpline",
+    "name": "Childline",
+    "about": "For children and young people, up to and including age 18.",
+    "call": {
+      "display": "1800 66 66 66",
+      "tel": "1800666666"
+    },
+    "text": null,
+    "hours": "24 hours a day",
+    "cost": "Free to call",
+    "note": "Childline records calls.",
+    "source": "https://www.childline.ie/",
+    "otherSources": [
+      "https://childline.ie/recording-calls",
+      "https://www.ispcc.ie/childline/"
+    ],
+    "lastChecked": "2026-12-24"
+  }
+]

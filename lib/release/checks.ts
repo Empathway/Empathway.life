@@ -89,6 +89,17 @@ export function helplineProblems(entries: { id: string; lastChecked: string }[],
   })
 }
 
+/** Development and every build only warn about an old check (docs/AUTOBUILD.md). The release check fails. */
+export function warnStaleHelplines(
+  entries: { id: string; lastChecked: string }[],
+  today: Date,
+  warn: (message: string) => void = console.warn,
+): void {
+  const problems = helplineProblems(entries, today)
+  if (problems.length === 0) return
+  warn(`WARNING: check the helplines on their official sites, then update lastChecked in content/helplines.json:\n- ${problems.join('\n- ')}`)
+}
+
 export function imageProblems(
   files: string[],
   credits: { file: string; credit: string; licence: string; source: string }[],

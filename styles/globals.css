@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 @import './tokens.css';
 @import './fonts.css';
+@import './shell.css';
+@import './safety.css';
 
 @layer base {
   html {

@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from 'next'
 import { preload } from 'react-dom'
+import { Footer } from '@/components/shell/Footer'
+import { Header } from '@/components/shell/Header'
+import { SkipLink } from '@/components/shell/SkipLink'
 import { shared } from '@/content/copy'
+import { shellScript } from '@/lib/shell-script'
 import { features } from '@/lib/site-mode'
 import '@/styles/globals.css'
 
@@ -22,10 +26,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   }
 
   return (
-    <html lang="en-IE" data-theme="dark">
+    // The shell script sets data-motion on <html> before React starts.
+    <html lang="en-IE" data-theme="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: shellScript }} />
+      </head>
       <body>
+        <SkipLink />
         {features.previewBanner && <p className="preview-banner">{shared.previewBanner}</p>}
+        <Header />
         {children}
+        <Footer />
       </body>
     </html>
   )

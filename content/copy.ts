@@ -50,6 +50,65 @@ export const pages = {
 
 export type PagePath = keyof typeof pages
 
+/** Menu names, DESIGN.md 11.1. */
+const names = {
+  home: 'Home',
+  chat: 'Talk',
+  reset: 'Reset',
+  workshops: 'Workshops',
+  sessions: 'Sessions',
+  about: 'About',
+  privacy: 'Privacy',
+  terms: 'Terms',
+  accessibility: 'Accessibility',
+} as const
+
 export const shared = {
   previewBanner: 'Preview, not open to the public',
+  names,
+  header: {
+    skip: 'Skip to content',
+    helpNow: 'Get help now',
+    menu: 'Menu',
+    close: 'Close',
+    wordmark: 'Empathway',
+    homeLabel: 'Empathway home',
+  },
+  footer: {
+    reduceMovement: 'Reduce movement:',
+    on: 'on',
+    off: 'off',
+    disclaimer: 'Empathway is a support space, not a replacement for professional care.',
+    note: 'you made it to the bottom. that counts.',
+  },
+  /** DESIGN.md 4.6 and prototype/home.html. Numbers are added from content/helplines.json. */
+  crisis: {
+    panelHeading: "If you're in danger or thinking about ending your life",
+    panelLead: 'Please reach out now.',
+    card: "It sounds like you're carrying something really heavy. You deserve a real person right now.",
+    danger: 'In immediate danger? Call',
+    or: 'or',
+    moreWays: 'More ways to get help',
+  },
+  /** DESIGN.md 4.3, CONTENT.md 2 and PAGE-LAYOUTS.md 3. */
+  help: {
+    emergency: 'If you or someone else is in immediate danger, call',
+    or: 'or',
+    call: 'Call',
+    computer: 'Calling may not work from this device. The numbers are written out so you can use your phone.',
+    lines: 'Talk to a person, day or night',
+    number: 'Number:',
+    email: 'Email',
+    checked: 'Checked',
+    otherCountry: 'Another country?',
+    otherLink: 'Find a helpline in your country',
+    otherUrl: 'https://findahelpline.com',
+    otherAfter: 'on findahelpline.com. It lists helplines in over 175 countries and is run by ThroughLine.',
+    waitHeading: 'While you wait',
+    wait: "You don't need to know what to say. 'I'm not okay' is enough.",
+    worriedHeading: 'Worried about someone else?',
+    worried: 'Ask them directly how they are. Stay with them if you can. Offer to call for help together.',
+    worriedDanger: 'If they are in immediate danger, call',
+    breathe: 'Breathe with me while I decide',
+  },
 } as const

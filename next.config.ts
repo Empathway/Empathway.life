@@ -1,11 +1,14 @@
 import type { NextConfig } from 'next'
 import { PHASE_DEVELOPMENT_SERVER } from 'next/constants'
+import { readFileSync } from 'node:fs'
 import { chatApproval } from './lib/release/approvals.ts'
+import { warnStaleHelplines } from './lib/release/checks.ts'
 import { contentSecurityPolicy, securityHeaders } from './lib/security-headers.ts'
 import { hasDatabaseSettings, resolveFeatures, resolveSiteMode } from './lib/site-mode.ts'
 
 export default function config(phase: string): NextConfig {
   const dev = phase === PHASE_DEVELOPMENT_SERVER
+  if (dev) warnStaleHelplines(JSON.parse(readFileSync('content/helplines.json', 'utf8')), new Date())
   const mode = resolveSiteMode(process.env.SITE_MODE, process.env.VERCEL_ENV)
   const features = resolveFeatures({
     mode,
