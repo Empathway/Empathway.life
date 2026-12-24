@@ -1,0 +1,113 @@
+/* DESIGN.md 5.1 colour, 6 type, 7 spacing and layers. Dark theme only for now. */
+
+@theme static {
+  /* Only these colours exist: the default Tailwind palette is removed. */
+  --color-*: initial;
+  --color-desk: #141216;
+  --color-paper: #1f1c22;
+  --color-paper-2: #2a262d;
+  --color-crisis-bg: #26232a;
+  --color-kraft: #5a4634;
+  --color-kraft-dark: #47372a;
+  --color-ink: #ece5d8;
+  --color-ink-soft: #b5ada2;
+  --color-pencil: #7d766e; /* lines, doodles and icons only. Never text */
+  --color-gel: #f1ebdf;
+  --color-sage: #93b08d;
+  --color-on-sage: #141216;
+  --color-sage-shadow: #5f7a5a;
+  --color-sage-paper: #34432f;
+  --color-dusk: #8fa6bd;
+  --color-rose: #d79a92;
+  --color-mustard: #c9a35a;
+  --color-error: #f0a79c;
+  --color-sticky: #a08d57;
+  --color-sticky-pink: #a07873;
+  --color-on-sticky: #1b1812;
+  --color-label: #2c3a2a;
+  --color-label-rose: #6e423e;
+  --color-on-label: #f2eee4;
+  --color-polaroid: #cbc2b2;
+  --color-on-polaroid: #2a2730;
+  --color-tab-1: #2a262d;
+  --color-tab-2: #2f3a2d;
+  --color-tab-3: #463d2b;
+  --color-tab-4: #44302e;
+
+  --font-*: initial;
+  --font-heading: 'Newsreader', 'Newsreader Fallback', Georgia, serif;
+  --font-body: 'Atkinson Hyperlegible Next', 'Atkinson Fallback', system-ui, sans-serif;
+  --font-hand: 'Reenie Beanie', cursive;
+
+  --text-*: initial;
+  --text-hero: clamp(2.3rem, 4.8vw, 3.6rem);
+  --text-hero--line-height: 1.12;
+  --text-h1: clamp(2rem, 4vw, 2.75rem);
+  --text-h1--line-height: 1.15;
+  --text-h2: clamp(1.75rem, 3.4vw, 2.25rem);
+  --text-h2--line-height: 1.15;
+  --text-h3: 1.5rem;
+  --text-h3--line-height: 1.2;
+  --text-body: 1.125rem;
+  --text-body--line-height: 1.6;
+  --text-small: 1rem;
+  --text-small--line-height: 1.5;
+  --text-tiny: 0.8125rem; /* decorative stamps and tickets only */
+  --text-tiny--line-height: 1.4;
+  --text-hand: clamp(1.5rem, 2.5vw, 2rem);
+  --text-hand--line-height: 1.05;
+
+  /* 4 px base, so p-2 = 8, p-4 = 16, p-6 = 24, p-8 = 32, p-12 = 48, p-16 = 64, p-24 = 96, p-30 = 120. */
+  --spacing: 4px;
+  --container-content: 1180px;
+  --container-reading: 65ch;
+  --container-form: 640px;
+
+  --breakpoint-*: initial;
+  --breakpoint-md: 521px;
+  --breakpoint-lg: 901px;
+  --breakpoint-xl: 1241px;
+
+  /* Paper is square. Only buttons and inputs are rounded. */
+  --radius-*: initial;
+  --radius-paper: 2px;
+  --radius-control: 6px;
+
+  --shadow-*: initial;
+}
+
+:root {
+  /* Spacing steps, DESIGN.md 7.1 */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 48px;
+  --space-6: 64px;
+  --space-7: 96px;
+  --space-8: 120px;
+  --space-section: 80px;
+  --page-margin: var(--space-3);
+
+  /* Layers, DESIGN.md 7.4 */
+  --z-decoration: 0;
+  --z-content: 5;
+  --z-header: 20;
+  --z-crisis: 30;
+  --z-dialog: 50;
+  --z-grain: 60;
+  --z-intro: 90;
+  --z-top: 100;
+}
+
+@media (min-width: 901px) {
+  :root {
+    --space-section: var(--space-8);
+  }
+}
+
+@media (max-width: 359px) {
+  :root {
+    --page-margin: var(--space-2);
+  }
+}

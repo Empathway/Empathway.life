@@ -6,7 +6,7 @@ Branch: `build/site`. Started 24 December 2026.
 
 | Step | Makes | Status | Evidence | Assumptions | Problems |
 |---|---|---|---|---|---|
-| 1 | Project base | Not started | | | |
+| 1 | Project base | Done. The pull request check has not run yet (no pull request) | typecheck passes; 37 unit tests; 91 browser tests (Chromium, desktop, Pixel 7, preview); both builds; `npm audit` 0; fonts 76,904 bytes; `actionlint` 1.7.12 passes; launch-check fails with 34 problems, as intended | Newsreader instead of Gambetta; see step 1 notes | Phone tests are Chromium emulation only. Not tried on Vercel |
 | 2 | Header, footer, Help | Not started | | | |
 | 3 | Paper materials and controls | Not started | | | |
 | 4 | Reset chooser | Not started | | | |
@@ -28,6 +28,67 @@ Branch: `build/site`. Started 24 December 2026.
 
 Later steps follow what earlier steps set up. Each step adds its own here.
 
+Start every shell with Node 22.18 or newer on the PATH.
+
+### Commands
+| Command | Does |
+|---|---|
+| `npm run dev` | Development server (public; `SITE_MODE=preview npm run dev` for preview). Its CSP is looser |
+| `npm run typecheck` | `next typegen && tsc --noEmit` |
+| `npm test` | Unit tests (Vitest), `tests/unit/` and `tests/safety/` |
+| `npm run build` | Build the version named by `SITE_MODE` (public unless exactly `preview`), then add CSP hashes |
+| `npm run build:public` / `build:preview` | Public into `.next`, preview into `.next-preview` |
+| `npm run start:public` / `start:preview` | Production server with all security headers; add `-- -p 4400` for a port |
+| `npm run test:browser` | Playwright only; needs both builds. Ports 4310 and 4311, or `PUBLIC_PORT`, `PREVIEW_PORT` |
+| `npm run test:e2e` | Both builds, then Playwright with axe |
+| `npm run check:text` | Text that must not be released, in the last public build |
+| `npm run launch-check` | The release check. Runs typecheck, tests and browser tests too. Meant to fail for now |
+
+Always build with `npm run build*`, never `next build` alone: without the hashes the CSP blocks every script.
+
+### Site mode and feature flags: `lib/site-mode.ts`
+`import { siteMode, features } from '@/lib/site-mode'`. Flags: `previewBanner`, `noindex`, `devPages`, `chat`, `waitlist`. Read these, never `process.env`. `chat` is on in preview, and in public only when `lib/release/approvals.ts` finds everything signed. `waitlist` needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` at build time (step 14 may rename them in `DATABASE_SETTINGS`); `WAITLIST=off` forces it off. A Vercel production deployment (`VERCEL_ENV=production`) is always public.
+
+Internal pages are named `page.dev.tsx` (for example `app/dev/materials/page.dev.tsx`): they are routes in preview builds only. Browser tests for them go in `tests/e2e/preview.spec.ts` or a spec added to the `preview` project.
+
+### Pages, words and layout
+- Every URL has an entry (`h1`, `title`, `description`) in `content/copy.ts`; a unit test fails if a `page.tsx` has none. The browser tests walk this list, including axe, headers and outside requests.
+- `components/ui/PageStub.tsx` is the step 1 placeholder. Replace its use when you build a page. Export `metadata = pageMetadata('/path')` (`lib/page-metadata.ts`).
+- Each page renders one `<main id="main">`. Header, footer and skip link go in `app/layout.tsx` (step 2). `.page` in `styles/globals.css` is the 640 px column.
+- Tokens: `styles/tokens.css`. Tailwind colours are only the DESIGN.md 5.1 ones (`bg-paper`, `text-ink-soft`), fonts `font-heading`, `font-body`, `font-hand`, sizes `text-hero` to `text-tiny`, radii `rounded-paper`, `rounded-control`, breakpoints `md` 521, `lg` 901, `xl` 1241. No default palette or shadows. CSS variables `--space-1` to `--space-8`, `--space-section`, `--page-margin`, `--z-decoration` to `--z-top`. Paper materials go in `styles/materials.css`.
+- Fonts: `styles/fonts.css`, files in `public/fonts/`. Only Newsreader 500 and Atkinson 400 are preloaded.
+
+### Content: `content/`
+| File | Loader | Notes |
+|---|---|---|
+| `site.json` | `content/site.ts` (`site`) | All `null`. Handle `null` in every use; never make a value up |
+| `approvals.json` | `content/approvals.ts` | One entry per wording that needs review. Add an id if a step adds such wording. Never fill it |
+| `helplines.json` | `content/helplines.ts` | Empty. Step 2 fills it from official sites |
+| `workshops.json` | `content/workshops.ts` | Stays empty |
+| `image-credits.json` | `content/image-credits.ts` | Every image under `public/` needs `{file, credit, licence, source}`; `file` is relative to `public/` |
+
+### Browser tests
+Import `test` and `expect` from `tests/e2e/fixtures.ts`, never from Playwright directly: it fails on any request to another origin, any console error (which includes CSP violations) and any script error.
+
+### Security headers and CSP
+`lib/security-headers.ts`, applied in `next.config.ts`; `scripts/csp-hashes.ts` adds the hashes after the build. Rules for later steps:
+- Every page must be static. No `cookies()`, `headers()`, `searchParams` or `connection()` in a page; read the URL in a client component (inside `<Suspense>` if using `useSearchParams`). The build fails on a dynamic page. Route handlers such as `/api/waitlist` are fine.
+- For pages under `[slug]`, use `generateStaticParams` and set `export const dynamicParams = false`.
+- Inline `<script>` in the HTML is hashed automatically. Event handler attributes and outside origins are blocked.
+
+### Release check: `lib/release/`
+`checks.ts` (conditions), `text-scan.ts` (built HTML, scripts, content files), `approvals.ts` (chat), run by `scripts/launch-check.ts`.
+
+| Condition | State |
+|---|---|
+| Missing `site.json` value; brackets, `[DECIDE]`, `[CHECK]`, lorem; tests fail; image without credit | Working |
+| Exercises approved | Reads `approvals.json`. Steps 5 to 7 keep its ids matching what they build |
+| Chat on without approval | Reads `content/chat/`. **Stub until steps 11 and 12**: they keep the shapes in `approvals.ts` or change it |
+| Helpline older than 45 days | Working on the file, which is empty until step 2 (step 2 also adds the warning in dev and preview) |
+| Waitlist on without database | Checks settings only. **Stub until step 14**, which may add a real connection check |
+
+The text scan cannot see bracketed wording that only JavaScript adds from a client bundle (except `[DECIDE]`, `[CHECK]` and lorem ipsum). Keep wording in `content/`, where it is scanned.
+
 ## Step 0: what was unclear, and the reading chosen
 
 - The build guide says "one step, one branch" and "a new session for each step". AUTOBUILD.md replaces both for `BUILD`: one branch, `build/site`. Each step is still built in a fresh session that reads the documents again.
@@ -38,3 +99,13 @@ Later steps follow what earlier steps set up. Each step adds its own here.
 - Open decisions (DESIGN.md 24) use their defaults: no reviewer (chat off in public), Ireland helplines plus findahelpline.com, nothing published about who is responsible, waitlist 18+, one server function instead of FastAPI, Reenie Beanie for handwriting, no sound, no stories, English only.
 
 ## Detailed notes by step
+
+## Step 1: project base
+
+- **Gambetta licence** (ITF Free Font License 2.0, 17 August 2026, `License/FFL.txt` inside the download from `api.fontshare.com/v2/fonts/download/gambetta`). Allowed: "You may self-host the Font Software on your own servers or infrastructure for use on your own websites and applications, including through standard webfont technologies such as CSS @font-face." Not allowed without written consent: "You may not modify … including modifying or replacing glyphs, subsetting, format conversion", and distributing it "through another … repository, download service … publicly accessible servers". So it may be self-hosted as supplied, but not subset, and its files may not be committed to this public repository.
+- **Used instead:** Newsreader 500 (SIL Open Font License), a warm editorial serif. Atkinson Hyperlegible Next 400 and 600, and Reenie Beanie. Latin subsets from the Fontsource 5.3.1 packages, copied into `public/fonts/` with their licences; the packages are not dependencies.
+- **CSP without nonces.** Nonces make every page render on request, and Next.js's hash option (experimental SRI) does not cover its inline scripts. So pages stay static and the build writes each page's inline script hashes into its header. Result: `default-src 'self'; script-src 'self' 'sha256-…' (per page); style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests`. `connect-src` drops `api.empathway.life`, since the waitlist is on the same origin. This edits `routes-manifest.json`, a Next.js internal file: the browser tests fail if an upgrade changes it.
+- **Assumptions:** titles for pages DESIGN.md 14.3 does not list are "name · Empathway"; `/500` headline is "Something went wrong on our side." (DESIGN.md 14.1) and `/404` is the DESIGN.md 12.6 sentence; `/404` and `/500` answer with those status codes; tool headings are the tool names; the fields in `content/site.json` are read from CONTENT.md 7 to 10.
+- Tailwind runs through `@tailwindcss/turbopack`, as the current Next.js CSS guide says. Next.js added `allowJs` to `tsconfig.json`. `agentRules: false` stops `next dev` writing `AGENTS.md`.
+- **Left for later steps:** no header, footer or `Get help now` yet (step 2); `app/error.tsx` has no links yet and there is no `global-error.tsx` (step 15).
+

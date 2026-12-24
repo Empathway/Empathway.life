@@ -1,0 +1,40 @@
+{
+  "name": "empathway",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "node scripts/build.ts",
+    "build:public": "node scripts/build.ts public",
+    "build:preview": "node scripts/build.ts preview",
+    "start": "node scripts/start.ts",
+    "start:public": "node scripts/start.ts public",
+    "start:preview": "node scripts/start.ts preview",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "test:e2e": "npm run build:public && npm run build:preview && playwright test",
+    "check:text": "node scripts/check-text.ts",
+    "launch-check": "node scripts/launch-check.ts"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/turbopack": "4.3.5",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

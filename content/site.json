@@ -1,0 +1,44 @@
+{
+  "legalName": null,
+  "country": null,
+  "contactEmail": null,
+  "domain": null,
+  "team": {
+    "namesOrDescription": null,
+    "whatBroughtUsTogether": null,
+    "howItIsPaidFor": null
+  },
+  "reviewer": {
+    "name": null,
+    "qualification": null,
+    "reviewedOn": null
+  },
+  "helplineChecker": null,
+  "minimumAge": {
+    "waitlist": null,
+    "chat": null
+  },
+  "hosting": {
+    "company": null,
+    "retention": null
+  },
+  "database": {
+    "company": null,
+    "region": null,
+    "retention": null,
+    "transferOutsideEea": null
+  },
+  "privacy": {
+    "lastUpdated": null
+  },
+  "terms": {
+    "lastUpdated": null,
+    "law": null
+  },
+  "accessibility": {
+    "lastUpdated": null,
+    "testedWith": null,
+    "testedOn": null,
+    "knownProblems": null
+  }
+}

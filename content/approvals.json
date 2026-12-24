@@ -1,0 +1,44 @@
+[
+  {
+    "id": "breathe",
+    "words": "CONTENT.md 4.1",
+    "approvedBy": null,
+    "approvedOn": null
+  },
+  {
+    "id": "after-exercise",
+    "words": "CONTENT.md 4.2",
+    "approvedBy": null,
+    "approvedOn": null
+  },
+  {
+    "id": "ground",
+    "words": "CONTENT.md 4.3",
+    "approvedBy": null,
+    "approvedOn": null
+  },
+  {
+    "id": "timer",
+    "words": "CONTENT.md 4.4",
+    "approvedBy": null,
+    "approvedOn": null
+  },
+  {
+    "id": "body-scan",
+    "words": "CONTENT.md 4.5",
+    "approvedBy": null,
+    "approvedOn": null
+  },
+  {
+    "id": "write",
+    "words": "CONTENT.md 4.6",
+    "approvedBy": null,
+    "approvedOn": null
+  },
+  {
+    "id": "help-extras",
+    "words": "CONTENT.md 2",
+    "approvedBy": null,
+    "approvedOn": null
+  }
+]
