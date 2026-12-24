@@ -188,7 +188,8 @@
     padding-bottom: 7px;
   }
 
-  @media (min-width: 400px) {
+  /* Narrower than this, the name would push Menu on to a second row. */
+  @media (min-width: 480px) {
     .brand span {
       display: inline;
     }
@@ -393,8 +394,50 @@
     text-decoration: underline;
   }
 
+  /* DESIGN.md 13.2: a thicker underline on hover, dusk and 1 px down when pressed. */
+  .footer-pages nav a:hover,
+  .footer-settings a:hover,
+  .footer-contact a:hover {
+    text-decoration-thickness: 3px;
+  }
+
+  .footer-pages nav a:active,
+  .footer-settings a:active,
+  .footer-contact a:active {
+    color: var(--color-dusk);
+    text-decoration: underline 3px;
+    translate: 0 1px;
+  }
+
+  /* The mark is a picture: like a secondary button. */
+  @media (hover: hover) {
+    .brand:hover,
+    .footer-mark:hover {
+      background: var(--color-paper-2);
+    }
+  }
+
+  .brand:active,
+  .footer-mark:active {
+    background: var(--color-paper-2);
+    translate: 0 1px;
+  }
+
   .site-menu li a:hover {
     background: var(--color-paper-2);
+  }
+
+  /* From tablet width each set of links is one row, wrapping only if it must. */
+  @media (min-width: 521px) {
+    .footer-pages nav li,
+    .footer-settings nav li {
+      flex: none;
+    }
+
+    .footer-pages nav ul,
+    .footer-settings nav ul {
+      column-gap: var(--space-4);
+    }
   }
 
   .footer-pages {

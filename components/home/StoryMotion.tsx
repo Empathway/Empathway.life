@@ -127,6 +127,7 @@ export function StoryMotion() {
     /** Turns the story on if it may run and fits. Reads layout; never in a scroll frame. */
     function layout() {
       clearStyles()
+      root.removeAttribute('data-story-none')
       if (reducedMotionNow()) return false
       root.setAttribute('data-home-story', '')
       const top = header?.offsetHeight ?? 0
@@ -140,6 +141,8 @@ export function StoryMotion() {
         return sheets.every((sheet) => sheet.paper.offsetHeight * 1.06 <= stage!.clientHeight - 8)
       })
       if (!fits) {
+        // The still page as sent: no room kept for a story (styles/home.css).
+        root.setAttribute('data-story-none', '')
         clearStyles()
         return false
       }
@@ -269,6 +272,7 @@ export function StoryMotion() {
       window.clearTimeout(idle)
       on = false
       clearStyles()
+      root.removeAttribute('data-story-none')
     }
   }, [])
   return null

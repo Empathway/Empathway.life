@@ -98,5 +98,10 @@
     .body-scan-passages {
       margin: var(--space-4) 0;
     }
+
+    /* The tick goes after the words, so the empty room for it is not an indent. */
+    .body-scan .btn-text[aria-pressed] .doodle {
+      order: 1;
+    }
   }
 }

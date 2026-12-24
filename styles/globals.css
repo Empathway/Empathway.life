@@ -61,6 +61,15 @@
     color: var(--color-dusk);
   }
 
+  /*
+   * Text links (DESIGN.md 13.2): a thicker underline on hover. Pressed, ink:
+   * the table's dusk is the colour these links already have. Links in crisis
+   * notes stay as they are.
+   */
+  a:not(.btn, .crisis-note a):active {
+    color: var(--color-ink);
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-ink);
     outline-offset: 4px;
@@ -84,4 +93,18 @@
     font-size: var(--text-small);
     text-align: center;
   }
+}
+
+/*
+ * Outside the layers on purpose: many link rules use the text-decoration
+ * shorthand, which would otherwise put the thickness back.
+ */
+@media (hover: hover) {
+  a:not(.btn, .crisis-note a):hover {
+    text-decoration-thickness: 3px;
+  }
+}
+
+a:not(.btn, .crisis-note a):active {
+  text-decoration-thickness: 3px;
 }

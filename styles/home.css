@@ -57,6 +57,11 @@
     margin: 14px 0 18px;
   }
 
+  /* No break inside a word at usual sizes; very large text turns it on (below). */
+  .home h1 {
+    hyphens: none;
+  }
+
   .home-lead {
     max-width: 42ch;
     color: var(--color-ink-soft);
@@ -327,6 +332,53 @@
     .piece-star-three {
       bottom: 60px;
       left: calc(50% + 326px);
+      color: var(--color-rose);
+    }
+  }
+
+  /*
+   * The still page between a tablet and 1101 px: the sheets leave 180 px a side,
+   * room for a few small things, 26 px clear of the paper.
+   */
+  @media (min-width: 961px) and (max-width: 1100px) {
+    .home-story:not([data-story]) .home-piece:is(.piece-stamp, .piece-leaf, .piece-ring, .piece-okay, .piece-water, .piece-star-three) {
+      display: block;
+    }
+
+    .home-story:not([data-story]) .home-piece .sticky-note {
+      width: 132px;
+    }
+
+    .home-story:not([data-story]) .piece-leaf {
+      top: 44%;
+      right: calc(50% + 350px);
+      color: var(--color-sage);
+      rotate: -8deg;
+    }
+
+    .home-story:not([data-story]) .piece-stamp {
+      top: 36px;
+      left: calc(50% + 330px);
+    }
+
+    .home-story:not([data-story]) .piece-ring {
+      top: 8px;
+      right: calc(50% + 326px);
+    }
+
+    .home-story:not([data-story]) .piece-okay {
+      bottom: 24px;
+      left: calc(50% + 328px);
+    }
+
+    .home-story:not([data-story]) .piece-water {
+      top: 30px;
+      right: calc(50% + 328px);
+    }
+
+    .home-story:not([data-story]) .piece-star-three {
+      bottom: 60px;
+      left: calc(50% + 330px);
       color: var(--color-rose);
     }
   }
@@ -659,6 +711,22 @@
     text-decoration-thickness: 1px;
   }
 
+  /* Tablet: one column, set from side to side, not stacked against one edge. */
+  @media (min-width: 521px) and (max-width: 900px) {
+    .room-place:nth-child(odd) {
+      margin-inline: 6% auto;
+    }
+
+    .room-place:nth-child(even) {
+      margin-inline: auto 6%;
+    }
+  }
+
+  /* The softer ink is too faint on kraft. */
+  .home .room .ticket p {
+    color: var(--color-ink);
+  }
+
   /* envelope */
   .room .envelope {
     width: 100%;
@@ -882,6 +950,51 @@
 
 @layer components {
   @media screen {
+    /*
+     * Before the story's script runs (movement allowed, so there are scripts):
+     * the first sheet already stands where the story will put it, so it does not
+     * move when the story switches on. data-story-none: the script found that the
+     * story does not fit, and the still page is left alone. 68 and 80 px are the
+     * header's height. Not on short screens: there the story uses its tighter
+     * spacing, which this cannot know before the script runs.
+     */
+    @media (min-height: 740px) {
+      html[data-motion='full']:not([data-story-none]) .home:has(.home-story:not([data-story])) {
+        padding-top: 0;
+      }
+
+      html[data-motion='full']:not([data-story-none]) .home-story:not([data-story]) {
+        padding-top: 0;
+      }
+
+      html[data-motion='full']:not([data-story-none]) .home-story:not([data-story]) [data-home-sheet='1'] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: center;
+        min-height: calc(100vh - 68px);
+        min-height: calc(100svh - 68px);
+      }
+
+      /* Leaning as the story will have it, so the heading is painted once. */
+      html[data-motion='full']:not([data-story-none]) .home-story:not([data-story]) [data-home-sheet='1'] > .paper-wrap {
+        rotate: -1deg;
+      }
+
+      /* The story adds its skip link to the sheet: keep its room, unseen. */
+      html[data-motion='full']:not([data-story-none]) .home-story:not([data-story]) .home-skip {
+        display: block;
+        margin-top: var(--space-1);
+        visibility: hidden;
+      }
+
+      @media (min-width: 901px) {
+        html[data-motion='full']:not([data-story-none]) .home-story:not([data-story]) [data-home-sheet='1'] {
+          min-height: calc(100vh - 80px);
+          min-height: calc(100svh - 80px);
+        }
+      }
+    }
+
     /* "Get help now" stays on screen the whole way (DESIGN.md 4.1). */
     html[data-home-story] .site-header {
       position: sticky;

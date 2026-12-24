@@ -37,7 +37,7 @@
   },
   {
     "file": "share.jpg",
-    "credit": "Sharing picture: the mark and a strip of tape, drawn by scripts/make-pictures.ts from the logo mark. The original maker is not recorded",
+    "credit": "Sharing picture: the mark on paper and tape, drawn by scripts/make-pictures.ts from the logo mark. The original maker is not recorded",
     "licence": "",
     "source": "prototype/assets/logo-mark.png"
   }

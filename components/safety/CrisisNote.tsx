@@ -21,7 +21,18 @@ export function CrisisNote({
   const forSomeoneElse = size === 'card' && wording === 'someone-else'
 
   const buttons = mainLines.flatMap((line: Helpline) => [
-    ...(line.call ? [{ href: telHref(line.call), label: `Call ${line.name}, ${line.call.display}` }] : []),
+    ...(line.call
+      ? [
+          {
+            href: telHref(line.call),
+            label: (
+              <span>
+                Call {line.name}, <span className="whole">{line.call.display}</span>
+              </span>
+            ),
+          },
+        ]
+      : []),
     ...(line.text ? [{ href: smsHref(line.text), label: textLabel(line.text) }] : []),
   ])
   const actions = (
@@ -38,15 +49,19 @@ export function CrisisNote({
   const danger = (
     <p className="crisis-danger">
       {forSomeoneElse ? shared.help.worriedDanger : words.danger}{' '}
-      {emergencyNumbers.map((call, index) => (
-        <span key={call.tel}>
-          {index > 0 && ` ${words.or} `}
-          <a className="crisis-number" href={telHref(call)}>
-            {call.display}
-          </a>
-        </span>
-      ))}
-      . <a href="/help">{words.moreWays}</a>
+      {/* The two emergency numbers and the stop after them stay together. */}
+      <span className="whole">
+        {emergencyNumbers.map((call, index) => (
+          <span key={call.tel}>
+            {index > 0 && ` ${words.or} `}
+            <a className="crisis-number" href={telHref(call)}>
+              {call.display}
+            </a>
+          </span>
+        ))}
+        .
+      </span>{' '}
+      <a href="/help">{words.moreWays}</a>
     </p>
   )
 

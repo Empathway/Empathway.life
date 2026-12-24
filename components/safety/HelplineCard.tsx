@@ -15,7 +15,9 @@ export function HelplineCard({ helpline }: { helpline: Helpline }) {
         {call && (
           <a className="help-button" href={telHref(call)}>
             <Icon name="phone" />
-            {words.call} {call.display}
+            <span>
+              {words.call} <span className="whole">{call.display}</span>
+            </span>
           </a>
         )}
         {text && (
@@ -27,7 +29,14 @@ export function HelplineCard({ helpline }: { helpline: Helpline }) {
       </div>
       {/* On a computer tel: may do nothing, so the numbers are also plain text to copy. */}
       <p className="on-computer helpline-small">
-        {words.number} <span className="copyable">{numbers.join(' · ')}</span>
+        {words.number} <span className="copyable">
+          {numbers.map((number, i) => (
+            <span key={number}>
+              {i > 0 && ' · '}
+              <span className="whole">{number}</span>
+            </span>
+          ))}
+        </span>
       </p>
       {email && (
         <p className="helpline-small">
