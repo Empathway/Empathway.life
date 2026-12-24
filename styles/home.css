@@ -1,0 +1,820 @@
+/*
+ * Home, the still page (DESIGN.md 12.1, PAGE-LAYOUTS.md 2). Sheets and reading
+ * text are straight. Nothing here moves by itself; step 9 adds the story on top.
+ * Text sizes and line heights are in rem, so that they grow with the text.
+ */
+@layer components {
+  .home {
+    overflow-x: clip;
+    padding-top: var(--space-1);
+  }
+
+  .home :is(h1, h2, h3) {
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  .home p {
+    margin: 0;
+  }
+
+  /* ---------- the three sheets ---------- */
+  .home-story {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px;
+    padding-top: var(--space-4);
+  }
+
+  .home-sheet {
+    position: relative;
+    width: 100%;
+    max-width: calc(var(--container-content) + 2 * var(--page-margin));
+    margin-inline: auto;
+  }
+
+  /* 88% of a phone's width, 600 px at most. */
+  .home-sheet > .paper-wrap {
+    width: min(600px, 100% - 2 * max(16px, 5%));
+    margin-inline: auto;
+  }
+
+  .home-sheet > .paper-wrap > .paper {
+    padding: 48px 26px;
+  }
+
+  .home-sheet h1,
+  .home-sheet h2 {
+    font-size: var(--text-hero);
+    line-height: var(--text-hero--line-height);
+    margin: 14px 0 18px;
+  }
+
+  .home-lead {
+    max-width: 42ch;
+    color: var(--color-ink-soft);
+  }
+
+  .home-hand {
+    color: var(--color-ink-soft);
+  }
+
+  .home-hand .handwritten {
+    font-size: 1.7rem;
+  }
+
+  .home-hand-rose {
+    color: var(--color-rose);
+  }
+
+  .home-hand s {
+    text-decoration-thickness: 2px;
+  }
+
+  /* Stacked on a phone, main first. */
+  .home p.home-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin-top: 28px;
+  }
+
+  .home-actions .btn {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .home-actions .btn-text {
+    padding-inline: 2px;
+    text-align: left;
+  }
+
+  .home-bigmark {
+    display: none;
+  }
+
+  .home p.home-date {
+    margin-top: var(--space-3);
+    text-align: right;
+    color: var(--color-ink-soft);
+    rotate: -2deg;
+  }
+
+  .home-date .handwritten {
+    font-size: 1.35rem;
+  }
+
+  /* Lined sheet: room for the margin line, and text on the lines. */
+  .home-sheet > .paper-wrap > .paper.paper-ruled {
+    padding: 32px 20px 40px 68px;
+  }
+
+  .home .paper-ruled :is(p, h2) {
+    margin: 0 0 2rem;
+    line-height: 2rem;
+  }
+
+  .home-sheet .paper-ruled h2 {
+    line-height: 1.2;
+  }
+
+  .home .paper-ruled > :last-child {
+    margin-bottom: 0;
+  }
+
+  @media (min-width: 521px) {
+    .home-sheet > .paper-wrap > .paper {
+      padding: 52px 52px 60px;
+    }
+
+    .home-sheet > .paper-wrap > .paper.paper-ruled {
+      padding: 58px 52px 58px 84px;
+    }
+
+    .home p.home-actions {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2) 28px;
+    }
+  }
+
+  @media (min-width: 901px) {
+    .home-story {
+      padding-top: var(--space-5);
+    }
+
+    .home-bigmark {
+      display: block;
+      position: absolute;
+      top: 26px;
+      right: 36px;
+      width: 116px;
+      height: auto;
+      rotate: 4deg;
+    }
+
+    .home-bigmark ~ .home-hand {
+      min-height: 64px;
+      padding-right: 130px;
+    }
+
+    /* Two ruled lines a row, and still enough room when the text is larger. */
+    .home .home-sheet .paper-ruled h2 {
+      line-height: max(1.1em, 64px);
+    }
+  }
+
+  /* ---------- pieces around the sheets ---------- */
+  .home-pieces {
+    pointer-events: none;
+  }
+
+  .home-piece {
+    display: none;
+    position: absolute;
+    z-index: var(--z-decoration);
+  }
+
+  .home-piece .sticky-note {
+    width: 180px;
+  }
+
+  /* On phones, three small things on the edges of sheets, in their padding. */
+  .piece-not-alone,
+  .piece-small-steps,
+  .piece-keep-going {
+    display: block;
+    z-index: 4;
+  }
+
+  /* Between the two strips of tape. */
+  /* They overlap an edge by a fixed amount and grow away from it, so large text
+     never pushes them over the words. */
+  .piece-not-alone {
+    bottom: calc(100% - 14px);
+    left: 0;
+    right: 0;
+    text-align: center;
+  }
+
+  .piece-small-steps {
+    top: calc(100% - 14px);
+    right: 9%;
+  }
+
+  .piece-keep-going {
+    top: calc(100% - 14px);
+    left: 9%;
+  }
+
+  /* The margins are wide enough from here: at least 24 px clear of every sheet. */
+  @media (min-width: 1101px) {
+    .home-piece {
+      display: block;
+    }
+
+    .home-piece .label-tape {
+      white-space: nowrap;
+    }
+
+    .piece-not-alone {
+      top: 24px;
+      bottom: auto;
+      left: auto;
+      right: calc(50% + 332px);
+      text-align: left;
+    }
+
+    .piece-breathe {
+      bottom: 24px;
+      right: calc(50% + 344px);
+    }
+
+    .piece-leaf {
+      top: 44%;
+      right: calc(50% + 372px);
+      color: var(--color-sage);
+      rotate: -8deg;
+    }
+
+    .piece-stamp {
+      top: -8px;
+      left: calc(50% + 328px);
+    }
+
+    .piece-postmark {
+      top: 42%;
+      left: calc(50% + 340px);
+    }
+
+    .piece-ticket-one {
+      bottom: 40px;
+      left: calc(50% + 326px);
+      rotate: -6deg;
+    }
+
+    .piece-star-one {
+      top: -18px;
+      right: calc(50% + 356px);
+      color: var(--color-ink-soft);
+    }
+
+    .piece-ring {
+      top: -10px;
+      right: calc(50% + 330px);
+    }
+
+    .piece-small-steps {
+      top: auto;
+      bottom: 56px;
+      right: calc(50% + 328px);
+    }
+
+    .piece-okay {
+      top: 28px;
+      left: calc(50% + 340px);
+    }
+
+    .piece-care {
+      bottom: -12px;
+      left: calc(50% + 380px);
+    }
+
+    .piece-spiral {
+      top: 58%;
+      left: calc(50% + 332px);
+      color: var(--color-ink-soft);
+    }
+
+    .piece-water {
+      top: 30px;
+      right: calc(50% + 340px);
+    }
+
+    .piece-clip-note {
+      top: -6px;
+      left: calc(50% + 336px);
+    }
+
+    .piece-clip-note > .clip {
+      position: absolute;
+      top: -20px;
+      left: 14px;
+      rotate: -10deg;
+    }
+
+    .piece-ticket-two {
+      bottom: -40px;
+      right: calc(50% + 312px);
+      rotate: 6deg;
+    }
+
+    .piece-keep-going {
+      top: auto;
+      bottom: -16px;
+      left: calc(50% + 352px);
+    }
+
+    .piece-star-three {
+      bottom: 60px;
+      left: calc(50% + 326px);
+      color: var(--color-rose);
+    }
+  }
+
+  /* ---------- mood check: a notebook page ---------- */
+  .home-mood,
+  .home-rooms {
+    max-width: calc(var(--container-content) + 2 * var(--page-margin));
+    margin: var(--space-section) auto 0;
+    padding-inline: var(--page-margin);
+  }
+
+  .home-mood > .paper-wrap {
+    max-width: 860px;
+    margin-inline: auto;
+  }
+
+  .home-mood .paper.paper-ruled {
+    padding: 44px 16px 36px 64px;
+  }
+
+  /* Punched holes: the desk seen through the paper. */
+  .home-mood .paper.paper-ruled::before {
+    content: '';
+    position: absolute;
+    top: 24px;
+    bottom: 24px;
+    left: 8px;
+    width: 22px;
+    background: radial-gradient(circle 8px at 11px 50%, var(--color-desk) 7px, rgb(0 0 0 / .6) 8px, transparent 9px) 0 0 / 22px 46px repeat-y;
+  }
+
+  .mood-hand {
+    color: var(--color-rose);
+  }
+
+  .home-mood .handwritten {
+    font-size: 1.75rem;
+  }
+
+  .mood-hand .doodle {
+    rotate: 8deg;
+  }
+
+  .home .home-mood h2 {
+    margin: 0 0 var(--space-2);
+    font-size: max(1.875rem, var(--text-h2));
+    line-height: 1.15;
+  }
+
+  .mood-text {
+    color: var(--color-ink-soft);
+  }
+
+  .mood-heart {
+    display: none;
+    position: absolute;
+    top: 40px;
+    right: 40px;
+    color: var(--color-rose);
+    rotate: 8deg;
+  }
+
+  .mood-slips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Lined paper gives every list item a line's margin: not the slips. */
+  .home .paper-ruled .mood-slips li {
+    margin: 0;
+  }
+
+  a.slip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  /* Kept ready once the script runs, so the page does not jump when an answer arrives. */
+  html[data-motion] .mood-reply {
+    min-height: 15rem;
+  }
+
+  .mood-answer {
+    max-width: 520px;
+    padding-top: var(--space-3);
+  }
+
+  .mood-answer .sticky-note {
+    width: 100%;
+    rotate: 0deg !important;
+  }
+
+  .mood-answer .sticky-paper {
+    min-height: 0;
+    padding: 18px 22px 16px;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  .home .mood-answer .sticky-paper p {
+    margin: 0;
+    line-height: var(--text-body--line-height);
+  }
+
+  .home .mood-answer .mood-links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-3);
+  }
+
+  .mood-links a,
+  .mood-unsafe a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    text-underline-offset: 5px;
+  }
+
+  .mood-links a {
+    gap: 6px;
+  }
+
+  .mood-links a:hover,
+  .mood-unsafe a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .home .home-mood .mood-unsafe {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-small);
+    line-height: 1.5;
+  }
+
+  .mood-unsafe a {
+    margin-left: 4px;
+    color: var(--color-ink);
+    text-decoration: underline;
+  }
+
+  .mood-polaroid {
+    display: none;
+  }
+
+  @media (min-width: 521px) {
+    .home-mood .paper.paper-ruled {
+      padding: 56px 56px 40px 104px;
+    }
+
+    html[data-motion] .mood-reply {
+      min-height: 11rem;
+    }
+
+    .home-mood .paper.paper-ruled::before {
+      left: 18px;
+    }
+  }
+
+  @media (min-width: 901px) {
+    .mood-heart {
+      display: inline-block;
+    }
+  }
+
+  @media (min-width: 1101px) {
+    .home-mood .mood-polaroid {
+      display: block;
+      position: absolute;
+      z-index: 2;
+      right: -70px;
+      bottom: 40px;
+      width: 170px;
+    }
+  }
+
+  /* ---------- rooms ---------- */
+  .home-rooms {
+    padding-bottom: var(--space-4);
+  }
+
+  .home-rooms .rooms-heading {
+    display: inline-block;
+    max-width: 100%;
+    rotate: -1.5deg;
+  }
+
+  .rooms-heading > .paper {
+    padding: 14px 28px 12px;
+  }
+
+  .home .rooms-heading h2 {
+    line-height: 1.15;
+  }
+
+  .home .rooms-lead {
+    margin: var(--space-3) 0 var(--space-5);
+    color: var(--color-ink-soft);
+  }
+
+  .rooms-area {
+    position: relative;
+  }
+
+  .rooms {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .room-place {
+    width: 100%;
+    max-width: 470px;
+  }
+
+  .room {
+    display: block;
+    touch-action: manipulation;
+    color: var(--color-ink);
+    text-decoration: none;
+    rotate: var(--room-tilt, 0deg);
+    transition: rotate var(--d-quick) var(--ease), translate var(--d-quick) var(--ease);
+  }
+
+  .room-talk {
+    --room-tilt: -2deg;
+  }
+
+  .room-workshops {
+    --room-tilt: 2.5deg;
+  }
+
+  .room-sessions {
+    --room-tilt: 3deg;
+  }
+
+  .room-reset {
+    --room-tilt: -1.5deg;
+  }
+
+  .room:focus-visible {
+    rotate: 0deg;
+    translate: 0 -2px;
+  }
+
+  @media (hover: hover) {
+    .room:hover {
+      rotate: 0deg;
+      translate: 0 -2px;
+    }
+
+    .room:hover .arrow {
+      translate: 4px 0;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .room {
+      rotate: calc(var(--room-tilt) * .5);
+    }
+  }
+
+  .room .arrow {
+    display: inline-block;
+    transition: translate var(--d-quick) var(--ease);
+  }
+
+  .home .room h3 {
+    margin-bottom: 8px;
+    font-size: 1.75rem;
+    line-height: 1.2;
+  }
+
+  .room p {
+    color: var(--color-ink-soft);
+  }
+
+  .home .room .room-go {
+    margin-top: 14px;
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+  }
+
+  /* envelope */
+  .room .envelope {
+    width: 100%;
+  }
+
+  .room .envelope-letter {
+    margin-inline: 18px;
+  }
+
+  /* index card: the table's tilt is on the link, so the card inside is flat */
+  .room .index-card {
+    rotate: 0deg !important;
+  }
+
+  .room .index-card > .pin {
+    top: -9px;
+  }
+
+  /* The card's title and its rose line run to both edges. */
+  .home .room .index-title {
+    margin: 0 -30px;
+    font-size: 1.75rem;
+  }
+
+  .home .room .index-body p {
+    margin: 0;
+    padding-bottom: 30px;
+  }
+
+  .home .room .index-body .room-go {
+    padding-bottom: 0;
+  }
+
+  /* In rem, so that lines open up as the text grows. */
+  .room .index-body {
+    line-height: 1.875rem;
+  }
+
+  /* ticket */
+  .room .ticket {
+    width: 100%;
+  }
+
+  /* grid paper with a folded corner, a clip and a breathing circle */
+  .room-reset .paper {
+    padding: 34px 32px 36px;
+  }
+
+  .room-reset .clip {
+    position: absolute;
+    top: -22px;
+    left: 28px;
+  }
+
+  .room-fold {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 46px;
+    height: 46px;
+    background: linear-gradient(225deg, var(--color-desk) 50%, #3a353e 50%);
+    box-shadow: -2px 2px 3px rgb(0 0 0 / .35);
+  }
+
+  .room-breath {
+    display: grid;
+    place-items: center;
+    width: 74px;
+    height: 74px;
+    margin-bottom: 18px;
+    border: 2px solid var(--color-sage);
+    border-radius: 50%;
+  }
+
+  .room-breath > span {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgb(147 176 141 / .35);
+  }
+
+  .rooms-deco {
+    display: none;
+  }
+
+  /* Wide screens: an uneven arrangement. A grid, so that large text never overlaps. */
+  @media (min-width: 901px) {
+    .rooms {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 8%;
+      row-gap: 72px;
+      align-items: start;
+    }
+
+    .rooms-four {
+      grid-template-areas: 'talk workshops' 'sessions reset';
+    }
+
+    /* As wide as the column allows after the offset below. */
+    .room-place {
+      width: auto;
+    }
+
+    .room-place-talk {
+      grid-area: talk;
+      margin: 30px 0 0 4%;
+      max-width: 460px;
+    }
+
+    .rooms-four .room-place-workshops {
+      grid-area: workshops;
+      max-width: 400px;
+    }
+
+    .rooms-four .room-place-sessions {
+      grid-area: sessions;
+      margin: 40px 0 0 16%;
+    }
+
+    .rooms-four .room-place-reset {
+      grid-area: reset;
+      margin: -10px 0 0 10%;
+      max-width: 380px;
+    }
+
+    .rooms-three {
+      grid-template-areas: 'reset workshops' 'sessions sessions';
+    }
+
+    .rooms-three .room-place-reset {
+      grid-area: reset;
+      margin: 30px 0 0 14%;
+      max-width: 400px;
+    }
+
+    .rooms-three .room-place-workshops {
+      grid-area: workshops;
+      margin-top: 0;
+      margin-left: 8%;
+      max-width: 400px;
+    }
+
+    .rooms-three .room-place-sessions {
+      grid-area: sessions;
+      justify-self: center;
+      width: 100%;
+      margin-top: -16px;
+    }
+
+    /* The star sits between the columns; the label and stamp have a row of their
+       own below, so none of them can ever cover a room's words. */
+    .rooms-deco {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-4) 10% 0;
+      pointer-events: none;
+    }
+
+    .rooms-deco .rooms-star {
+      position: absolute;
+      top: 38%;
+      left: calc(50% - 19px);
+      color: var(--color-ink-soft);
+    }
+  }
+
+  /*
+   * Very large text on a very narrow screen. In em, so it is the size of the
+   * text against the width that decides: give the words the room, and let long
+   * ones break with a hyphen.
+   */
+  .home-sheet,
+  .room-place,
+  .home-mood {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 10em) {
+    .home-sheet > .paper-wrap > .paper:not(.paper-ruled),
+    .room-reset .paper,
+    .room .index-card,
+    .room .ticket-main {
+      padding-inline: 14px;
+    }
+
+    .room .index-title {
+      margin-inline: -14px;
+      padding-inline: 14px;
+    }
+
+    .room .index-body {
+      margin-inline: -14px;
+      padding-inline: 14px;
+    }
+
+    .home :is(h1, h2, h3) {
+      hyphens: auto;
+    }
+  }
+}
