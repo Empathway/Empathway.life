@@ -803,3 +803,11 @@ Asked for after the build: a preview link first, with the Empathway team connect
 - `resolveSiteMode` (`lib/site-mode.ts`): a Vercel preview deployment with no `SITE_MODE` is now the preview version, so a branch address shows the banner and is `noindex` without anyone setting a variable. Production is still always public, and `SITE_MODE=public` still forces public. Unit tests cover each case.
 - Checked on this machine only, by building with `VERCEL=1 VERCEL_ENV=preview` (preview version, banner, `noindex`, 21 `sha256-` values in the Help page's policy, `/chat` and `/dev/materials` open) and with `VERCEL_ENV=production` (public version). **Not tried on Vercel itself.**
 - Steps for the team are at the top of `docs/LAUNCH.md`. Read from Vercel's documents on 2026-12-24: `buildCommand` in `vercel.json` overrides the project setting; the first deployment of a new project is always a production one; a deployment can be made for a branch from Deployments, Create Deployment; new projects protect preview addresses with Vercel Authentication, and a shareable link lets others in.
+
+## The third pull request check: review 13 raced the page
+
+After the preview-link commit the check failed on one browser test, `review.spec.ts` "review 13: the desk has no join…", this time on the desktop project (a line differing by 18.3 against a limit of 11.2). The earlier judgement about dots per pixel was not the whole cause.
+
+The real cause, reproduced here by slowing the processor 8 times: the test emptied the page's body to photograph the bare desk, and on a slow machine the page's script started afterwards, found the body empty (React error 418) and drew the whole page again. The picture was then sometimes of the page. On a fast machine the script had already finished, so it never showed here.
+
+The test now runs in a context with JavaScript off, checks that the body is still empty when the picture is taken, and checks that the texture really is in the picture (a blank one would have passed). The join assertion is unchanged. The desk itself measures the same as before: joins 4.0 to 4.8 against neighbouring lines of 4.3 to 6.6.

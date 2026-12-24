@@ -67,7 +67,9 @@ test('review 12: every link on Home goes somewhere', async ({ page }) => {
 test('review 13: the desk has no join where its texture tile repeats', async ({ browser, baseURL }) => {
   // One picture dot per CSS pixel, whatever the project: the tile is 600 CSS px, and on the
   // phone project (2.6 dots per pixel) lines 600 and 1200 of the picture were not its joins.
-  const context = await browser.newContext({ baseURL, viewport: { width: 1800, height: 1400 }, deviceScaleFactor: 1, serviceWorkers: 'block' })
+  // The page's own script is off. With it on, a slow machine started it after the body was
+  // emptied below, it drew the whole page again, and the picture was of the page, not the desk.
+  const context = await browser.newContext({ baseURL, viewport: { width: 1800, height: 1400 }, deviceScaleFactor: 1, serviceWorkers: 'block', javaScriptEnabled: false })
   const page = await context.newPage()
   await page.goto('/')
   // The desk alone: nothing lying on it.
@@ -75,7 +77,9 @@ test('review 13: the desk has no join where its texture tile repeats', async ({ 
     document.body.replaceChildren()
     document.body.style.height = '1400px'
   })
+  expect(await page.evaluate(() => document.body.childElementCount)).toBe(0)
   const shot = (await page.screenshot()).toString('base64')
+  expect(await page.evaluate(() => document.body.childElementCount), 'still empty when the picture was taken').toBe(0)
   const reader = await context.newPage()
   const { joins, typical } = await reader.evaluate(async (png) => {
     const bytes = Uint8Array.from(atob(png), (c) => c.charCodeAt(0))
@@ -94,6 +98,8 @@ test('review 13: the desk has no join where its texture tile repeats', async ({ 
     }
   }, shot)
   // A visible join would be a line that differs far more than its neighbours do.
+  // The texture is really in the picture: a blank one would pass the next line by saying nothing.
+  expect(typical).toBeGreaterThan(1)
   for (const join of joins) expect(join).toBeLessThan(typical * 2 + 1)
   await context.close()
 })
