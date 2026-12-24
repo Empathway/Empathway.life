@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "file": "logo/mark-cream.webp",
+    "credit": "Empathway logo mark, recoloured cream. The original maker is not recorded",
+    "licence": "",
+    "source": "prototype/assets/logo-mark.png"
+  },
+  {
+    "file": "logo/mark-cream-299.webp",
+    "credit": "Empathway logo mark, recoloured cream at the original size. The original maker is not recorded",
+    "licence": "",
+    "source": "prototype/assets/logo-mark.png"
+  }
+]

@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 @import './tokens.css';
 @import './fonts.css';
+@import './materials.css';
+@import './controls.css';
 
 @layer base {
   html {
