@@ -596,3 +596,107 @@ The cause is not the one in the step 16 notes. Leaning the first sheet only afte
 - The second paint is counted as one unit taller (374 x 180 against 374 x 179), because it lands on a different part-pixel. Chromium reports a new "largest paint" whenever the same thing is painted larger, so the time jumps to when the script started. Switching off only the `position: absolute` rule removed the second entry; switching off the sticky header, the clipping or `will-change` did not.
 
 So the visitor sees the heading early, and the number reports the later small move. The move itself is real: about 35 px on a phone once the script starts (layout shift 0.022, limit 0.1). The proper fix is for the page before the script starts to put the first sheet where the story will put it, so that nothing moves. That needs the header's height and the fit check before first paint, which is a change to how Home is laid out, not a one-line fix. It was not done. A person should decide whether it is worth it after measuring on the real host.
+
+## Step 17: Full check, part 1 (page checks)
+
+The first prompt of step 17, and "Quality bar" items 3 (ban list and page checks), 4 and 5. Measured on 24 December 2026 on `a5fb2c7` plus this part's changes. Chromium only (desktop and Pixel 7 emulation). **No real phone, screen reader, Safari or Firefox.** The other two prompts (web-design-guidelines, security) were run separately.
+
+### New checks
+- `tests/e2e/checks.ts` with `checks.spec.ts` (public) and `checks.preview.spec.ts` (preview): every page and state in both versions, including each Reset tool at start, running, done and "worse", chat after a match on a made-up test word, the form and the demo board. Each state gets: 320, 375, 768, 1024, 1440 px and 200% text (help in view, no sideways scroll, nothing over words); target sizes; the ban list as the browser draws it; calm pages carry no decoration; one primary button a section; axe (serious and critical); keyboard reach and focus ring; storage empty; nothing moving and reading text level under reduced motion; same order of choices on phone and wide; hover and pressed looks.
+- The same file walks every link (quality bar 4) and reaches a number without JavaScript (5).
+- `tests/unit/ban-list.test.ts`: the ban list items that can be read from source.
+- A state added later goes in the lists at the top of `checks.ts`.
+
+### DESIGN.md 22, box by box
+| Box | Result | Evidence or what is wrong |
+|---|---|---|
+| Safety: `Get help now` visible at every size | tested | `checks` "fits at five sizes and 200% text", every state; `shell.spec` |
+| Safety: within 2 Tab presses, works with JavaScript off | tested | `checks.spec` "two Tabs and Enter reach Help": 2 on all 18 addresses; `shell.spec` with and without JavaScript |
+| Safety: numbers checked in the last 30 days | **needs a person** | `lastChecked` is 2026-12-24, written by the build from official sites. No person has checked (LAUNCH.md) |
+| Safety tests for chat all pass | **not met** | `tests/safety` and the chat specs pass with made-up words. The reviewer's messages do not exist: 1 test skipped |
+| Replies approved by the reviewer | **needs a person** | launch-check: 126 replies unapproved. Chat is off in public |
+| Cover the logo: still only Empathway | **needs a person** | Screenshots `Empathway-screens/step17-public-*.png` and `step17-preview-*.png` |
+| Calm: collage moments and empty space | **needs a person** to judge | Measured empty share of the first screen (not text, controls or pictures; blank paper counts as empty). 375 px: 49% (`/reset/write`) to 85%; all but Write and `/help` (61%) are 68% or more. 1440 px: 77% to 95%. Target "about 60%". Calm pages carry no tape, doodle or pin (`checks`) |
+| Ban list | tested | Table below |
+| Hallmark `audit` | **not run** | Not in `.claude/skills/` (only `web-design-guidelines`). Its rules were not guessed |
+| `web-design-guidelines` | part 2 of step 17 | Not run here |
+| Reduced motion | tested; "feels calm" **needs a person** | `checks`: every state under reduced motion, every tool to the end, no running animation; `story.spec`, `hand.spec`, `breathe.spec`. The flaky `materials.preview` reduced-motion test from step 3 passed 48 of 48 |
+| Every control has all its states (13.2) | **failed** | No hover or pressed look: header logo link; footer links and footer mark; crisis numbers and "More ways to get help"; text links in sentences; the link after "Worse"; `/help` `next-step` link; workshop filter tabs and `.workshops-link`. Listed in `KNOWN_WITHOUT_STATES` in `checks.ts`, so a new one fails the test. Focus rings: all present. Disabled, loading, error, success: tested where a control has them (`materials.preview`, `sessions.preview`, `write`, `chat.preview`) |
+| Sizes 320 to 1440 and 200% text, nothing covers text | tested | `checks`, `story.spec`, `home.spec`. The covering test is itself tested with a piece laid over a heading |
+| On a real iPhone and Android phone | **needs a person** | Emulation only |
+| Keyboard, top to bottom | tested | `checks`: Tab reaches every control, with a ring, not behind the header or chat box |
+| One screen reader, top to bottom | **needs a person** | |
+| Automated accessibility check | tested | axe in `checks` on every state: 0 serious or critical; `pages.spec` 0 violations of any level |
+| Speed limits met | **failed on four counts** | Below |
+| Privacy: only our own site; storage empty until chosen | tested | `fixtures.ts` fails any outside request; `checks` storage and cookies empty (only `intro-seen` in `sessionStorage`); `write.spec`, `chat.preview`, `offline.spec` |
+| Security: headers, no secrets, dependencies | tested here; full review in part 3 | `pages.spec` headers; `npm audit` 0; `git grep` for key patterns finds none; only `.env.example` is tracked |
+| Words read aloud; nothing invented | **needs a person** | |
+| No `[DECIDE]` or `[CHECK]` in what visitors see | tested | `check:text` finds only the 24 policy brackets, which public does not show (`policies.spec`) |
+| Five questions: one main action; deleting looks different | tested | `checks` (one primary a section; no "Clear"/"Delete" as primary); `write.spec` two steps |
+| Five questions: empty states say what next; errors specific | tested | Board: "Try something in Reset" (`workshops.spec`); `sessions.preview` fields named; `chat.preview` empty send |
+| Five questions: phone keeps the order of choices | tested, one difference | `checks`, every state. Chat's `Save` and `Clear` move above the first message on phones, as PAGE-LAYOUTS.md 4 says |
+
+### Speed (DESIGN.md 19.1)
+Lighthouse 13.9.1 mobile preset, public build, `next start`, median of 3, this machine under load 5 to 8. Not a real phone or host.
+
+| Page | LCP sim / applied, s | CLS | P / A / BP / SEO | JS KB as served (gzip) |
+|---|---|---|---|---|
+| Home | **3.01 / 3.69** | 0.022 | 94 / 100 / 100 / 100 | 158 |
+| `/help` | 0.91 / 1.63 | 0 | 100 / 100 / 100 / 100 | 153 |
+| `/reset` | 0.90 / 1.62 | 0 | 100 / 100 / 100 / 100 | 153 |
+| `/reset/breathe` | 1.06 / 1.65 | 0 | 100 / 100 / 100 / 100 | 164 |
+| `/workshops` | **2.93** / 1.67 | 0 | 95 / 100 / 100 / 100 | 170 |
+| `/sessions` | **2.70** / 1.64 | 0.003 | 96 / 100 / 100 / 100 | 162 |
+| `/about` | 0.91 / 1.64 | 0 | 100 / 100 / 100 / 100 | 153 |
+
+INP (Pixel 7, CPU x4, 3 runs, seven pages): 40 to 88 ms. Fonts 76.9 KB. First screen of Home about 310 KB. Missed: Home LCP; `/workshops` and `/sessions` simulated LCP; Home JavaScript over 130 KB with gzip (124 with Brotli, step 16); `/help` JavaScript 5.4 KB beyond the framework. Causes are in the step 16 notes.
+
+### Ban list (DESIGN.md 21)
+"Drawn" is the computed-style check in `checks` on every state; "source" is `tests/unit/ban-list.test.ts`; "looked" is the builder's own look at the screenshots, which is not a reviewer's.
+
+| Items | Result |
+|---|---|
+| 1, 4, 5 gradients, gradient text, blobs | None. The only gradients copy paper, tape or a pin, including the ruled lines (`repeating-linear-gradient`, see Conventions). Drawn and source |
+| 2, 3, 6 glow, glass, neon | None. Drawn and source. Sage on warm charcoal, looked |
+| 7, 8 fonts | Newsreader, Atkinson, Reenie Beanie only (`pages.spec` fonts) |
+| 9, 10, 12 to 18 layout | Looked only: no centred hero, pill, three icon cards, bento, numbered steps or counters. Judgement: a person |
+| 19 large rounded corners | None over 8 px except circles. Drawn |
+| 20, 21 emoji, stock or sparkle icons | None. Drawn and source. Icons are the drawn `Icon` component |
+| 22, 23 AI art, testimonials | None: the only pictures are the logo and its icons; `review.spec` 10 |
+| 24, 25 shimmer, glowing cursor | None. Looked and drawn |
+| 26 fade-up everywhere | One group per screen change. Looked |
+| 27, 28 particles, shaders, scroll hijack | None. Source; `story.spec` "scrolls as the page scrolls" |
+| 29 random tilt | No `Math.random` in source |
+| 30 marquees, carousels, endless motion | None. Drawn and source |
+| 31 to 34 words | No stock phrases (source). Placeholder text only in the 24 policy brackets. Tone: a person |
+
+### Quality bar 4: the public version as a visitor
+`checks.spec` "every link leads somewhere", at 375 and 1440 px: header, phone menu, footer, page bodies and the links of all nine mood answers. 18 addresses walked. The only outside link is `findahelpline.com` (not followed). No link to `/chat`, no dead link, no empty section, no missing picture; no console error or outside request (`fixtures.ts`).
+
+| Pages | Found |
+|---|---|
+| `/`, `/help`, `/reset`, five tools, `/workshops`, `/sessions`, `/about`, `/offline`, `/500`, unknown address | Nothing wrong. Three rooms, no Talk, no waitlist form, the board's empty state |
+| `/chat` (only by typing it) | "This isn't ready yet." with links to Reset and Help |
+| `/privacy`, `/terms`, `/accessibility` | "This page isn't ready yet." under the heading, as step 15 decided, until facts and approval exist. No bracket shown |
+
+### Quality bar 5
+- JavaScript off: on each of the 18 addresses, 2 Tabs and Enter open `/help`, then 7 Tabs reach the first number (9 presses and Enter). By pointer: 2 taps (`Get help now`, the number). The footer also has numbers one tap away (`shell.spec`).
+- Reduced motion: every page and each tool to the end and through "Worse" (`checks`).
+
+### Fixed in this part
+- Touch screens: the footer's `999`, `112` and `More ways to get help` were 38 and 41 px targets crowding each other. `styles/safety.css`, one `@media (pointer: coarse)` rule.
+
+### Left open
+1. Hover and pressed looks listed above (visual work: `styles/shell.css`, `safety.css`, `globals.css`, `workshops.css`).
+2. The speed misses (owner's decision, step 16).
+3. Workshop cards lean by up to 1.1 degrees with their words. DESIGN.md 3 allows cards to tilt (rule 4) and asks for level reading text (rule 3). The check allows 3 degrees on cards only. A person can settle it.
+4. Apostrophes are curly on Home and the board and straight in `content/copy.ts`, the footer and Help (noted in step 8). Not changed: the words are copied from the documents.
+
+### Commands, final run
+| Command | Result |
+|---|---|
+| `npm run typecheck` | passes |
+| `npm test` | 641 passed, 1 skipped |
+| `npm run test:e2e` | 1080 passed, 71 skipped, 0 failed |
+| `npm run check:text` | fails: 24 policy brackets |
+| `npm run launch-check` | fails: 77 problems, none from tests |

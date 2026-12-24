@@ -91,6 +91,15 @@
     padding-inline: 4px;
   }
 
+  /* On a touch screen the numbers and "More ways" are 44 px targets (DESIGN.md 15.1). */
+  @media (pointer: coarse) {
+    .crisis-note a:not(.help-button) {
+      min-width: 44px;
+      padding-block: 8px;
+      text-align: center;
+    }
+  }
+
   .crisis-line {
     display: flex;
     flex-wrap: wrap;

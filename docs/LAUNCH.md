@@ -74,6 +74,12 @@
 - iPhone and Android phone: open the site, wait ten seconds, turn on airplane mode, then open `Get help now` and run each Reset tool to the end. Also close the browser and try again. No real phone has done this.
 - On a cheap Android phone, on an iPhone in low power mode: scroll Home and use each tool; report any stutter (DESIGN.md 19.1).
 
+## Look, listen and read (step 17)
+- Cover the logo on the screenshots or the running site (`/`, `/reset`, `/workshops`, `/sessions`, `/chat` in preview): could it still only be Empathway? Also say whether each screen feels calm, with one collage moment at most.
+- One screen reader, every page and tool from top to bottom (`docs/BUILD-PROGRESS.md`, step 17).
+- Read every visible word aloud, public and preview, and say that nothing in it is made up.
+- Ask 5 test users to "find a number to call" and time it: under 10 seconds each. Do not test with people who are in crisis.
+
 ## Open the waitlist (step 14)
 
 Waitlist, in this order (the form stays hidden until step 4):
