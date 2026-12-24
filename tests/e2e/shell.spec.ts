@@ -100,6 +100,19 @@ test('on a wide screen the footer links sit in one row', async ({ page }) => {
   }
 })
 
+test('no page preloads a file it then does not use', async ({ page }) => {
+  // Chromium warns a few seconds after load. The error boundary once caused this on every page.
+  const warnings: string[] = []
+  page.on('console', (message) => {
+    if (message.text().includes('preloaded using link preload but not used')) warnings.push(message.text())
+  })
+  for (const path of ['/', '/help', '/reset']) {
+    await page.goto(path, { waitUntil: 'load' })
+    await page.waitForTimeout(4000)
+  }
+  expect(warnings).toEqual([])
+})
+
 test.describe('text at 200%', () => {
   for (const path of ['/', '/help', '/reset']) {
     test(`${path} does not scroll sideways at 320 px, and Get help now stays in view`, async ({ page }) => {

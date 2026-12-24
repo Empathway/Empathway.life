@@ -5,6 +5,9 @@
 @import './controls.css';
 @import './shell.css';
 @import './safety.css';
+/* The error pages' few rules live here, not in their own file: the error boundary wraps
+   every page, so a separate file was preloaded everywhere and never used. */
+@import './errors.css';
 
 @layer base {
   html {

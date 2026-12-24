@@ -1,6 +1,5 @@
 import { Paper } from '@/components/paper/Paper'
 import { pages } from '@/content/copy'
-import '@/styles/errors.css'
 import { ErrorLinks } from './ErrorLinks'
 
 /** One torn sheet, straight (PAGE-LAYOUTS.md 8). */

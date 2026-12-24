@@ -1,0 +1,32 @@
+{
+  "lead": { "notReady": "We’re not ready yet.", "invite": "Leave your email and we’ll write once, when it opens." },
+  "crisis": { "text": "This is a waitlist, not a way to get help today.", "ask": "Need someone now?", "link": "Get help now" },
+  "closed": "The waitlist isn’t open yet.",
+  "stub": "Admit one",
+  "name": "What should we call you?",
+  "email": "Email",
+  "heardFrom": "How did you hear about us?",
+  "adult": "I’m 18 or over.",
+  "consent": "Keep my email so you can tell me when sessions open. I can ask you to delete it at any time.",
+  "privacy": "Privacy",
+  "join": "Join the waitlist",
+  "joining": "Joining…",
+  "errors": {
+    "emailRequired": "We need an email address to write to you.",
+    "emailFormat": "Email needs an @, like name@mail.com.",
+    "adult": "Tick this box if you’re 18 or over.",
+    "consent": "Tick this box so we can keep your email.",
+    "slowDown": "That’s a few tries in a row. Please wait a minute.",
+    "failed": "That didn’t save. Your details are still here.",
+    "tryAgain": "Try again",
+    "orEmail": ", or email us."
+  },
+  "slow": "Still working. This can take up to a minute.",
+  "done": { "heading": "You’re on the list.", "before": "We’ll write to", "after": "once.", "reset": "Try something in Reset", "help": "Need someone now?" },
+  "noScript": "You need JavaScript to join the waitlist.",
+  "roadmap": {
+    "label": "Roadmap",
+    "stops": ["Waitlist", "Finding the right people", "A small trial", "Open to everyone"],
+    "now": "Now"
+  }
+}

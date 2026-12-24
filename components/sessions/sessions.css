@@ -1,0 +1,207 @@
+/* Sessions: the appointment card (DESIGN.md 12.5, PAGE-LAYOUTS.md 7). */
+@layer components {
+  .sessions {
+    box-sizing: border-box;
+    max-width: calc(820px + 2 * var(--page-margin));
+    margin-inline: auto;
+    padding: var(--space-5) var(--page-margin) var(--space-section);
+    overflow-wrap: break-word;
+  }
+
+  .sessions h1 {
+    margin: 0;
+  }
+
+  .sessions a:not(.btn) {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .sessions-lead {
+    margin: var(--space-2) 0 0;
+    color: var(--color-ink-soft);
+  }
+
+  /* Crisis words: a plain box, straight, never decorated. */
+  .sessions-crisis {
+    max-width: none;
+    margin: var(--space-3) 0 var(--space-4);
+    padding: var(--space-2);
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-paper);
+    background: var(--color-crisis-bg);
+  }
+
+  .sessions-ticket {
+    --stub: 120px;
+    --notch: 14px;
+    width: 100%;
+  }
+
+  .sessions-ticket .ticket-main {
+    min-width: 0;
+    padding: 40px 40px 40px 48px;
+  }
+
+  .sessions-ticket .ticket-stub {
+    font-size: var(--text-tiny);
+  }
+
+  /* On kraft, links are ink: the dusk blue is too faint there. */
+  .sessions-ticket a:not(.btn) {
+    color: var(--color-ink);
+  }
+
+  .sessions-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  .sessions-form .field {
+    min-width: 0;
+  }
+
+  .sessions-form .check-row > label {
+    min-width: 0;
+  }
+
+  .sessions-send {
+    margin-top: var(--space-1);
+  }
+
+  .sessions-send .btn {
+    max-width: 100%;
+  }
+
+  .sessions-form .status-region:empty,
+  .sessions-form .status-region:not(:has(.status)) {
+    margin-top: calc(-1 * var(--space-2));
+  }
+
+  .sessions-closed {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-h3);
+    line-height: 1.3;
+  }
+
+  .sessions-done {
+    max-width: var(--container-form);
+    margin-inline: auto;
+  }
+
+  .sessions-done h2 {
+    margin: 0;
+  }
+
+  .sessions-done p {
+    margin: var(--space-2) 0 0;
+  }
+
+  .sessions-done-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .sessions-done .sessions-done-links {
+    margin-top: var(--space-3);
+  }
+
+  /* A dashed pencil path with four stops. */
+  .sessions-road {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: var(--space-6) 0 0;
+    padding: 0 0 0 9px;
+    list-style: none;
+  }
+
+  .sessions-road li {
+    position: relative;
+    min-width: 0;
+    padding: 0 0 var(--space-4) var(--space-3);
+    border-left: 3px dashed var(--color-pencil);
+  }
+
+  .sessions-road li:last-child {
+    border-left-color: transparent;
+    padding-bottom: 0;
+  }
+
+  .sessions-road li::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: -11px;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-desk);
+  }
+
+  .sessions-road li[aria-current]::before {
+    background: var(--color-sage);
+  }
+
+  .sessions-road span {
+    display: block;
+    color: var(--color-ink-soft);
+  }
+
+  @media (min-width: 701px) {
+    .sessions-road {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 9px 0 0;
+    }
+
+    .sessions-road li {
+      padding: var(--space-3) var(--space-2) 0 0;
+      border-left: 0;
+      border-top: 3px dashed var(--color-pencil);
+    }
+
+    .sessions-road li:last-child {
+      border-top-color: transparent;
+    }
+
+    .sessions-road li::before {
+      top: -11px;
+      left: 0;
+    }
+  }
+
+  /* Phones: the stub goes underneath, along a dashed line. */
+  @media (max-width: 520px) {
+    .sessions-ticket {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sessions-ticket .ticket-main {
+      padding: 28px 20px;
+      mask: none;
+    }
+
+    .sessions-ticket .ticket-stub {
+      grid-row: 2;
+      min-height: 56px;
+      border-left: 0;
+      border-top: 2px dashed rgb(236 229 216 / .34);
+      mask: none;
+    }
+
+    .sessions-ticket .ticket-stub span {
+      writing-mode: horizontal-tb;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .sessions-road li[aria-current]::before {
+      background: Highlight;
+    }
+  }
+}
