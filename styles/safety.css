@@ -11,7 +11,7 @@
     min-height: 52px;
     min-width: 200px;
     box-sizing: border-box;
-    padding: 12px 24px;
+    padding: 12px min(24px, 4vw);
     border: 1.5px solid var(--color-sage);
     border-radius: var(--radius-control);
     background: var(--color-sage);
@@ -44,6 +44,19 @@
   .help-button-2:active {
     background: var(--color-paper-2);
     box-shadow: none;
+  }
+
+  /* Very large text on a narrow phone: the icon goes above and the number keeps its room. */
+  @media (max-width: 374px) {
+    .helpline .help-button {
+      flex-wrap: wrap;
+      padding-inline: 2px;
+    }
+  }
+
+  /* A phone number is never split over two lines. */
+  .whole {
+    white-space: nowrap;
   }
 
   /* ---------- CrisisNote ---------- */
@@ -87,7 +100,9 @@
     text-underline-offset: 4px;
   }
 
+  /* The margin takes back the padding, so the sentence has no gaps in it. */
   .crisis-note .crisis-number {
+    margin-inline: -4px;
     padding-inline: 4px;
   }
 
@@ -191,7 +206,8 @@
 
   .emergency-actions .help-button {
     flex: 1 1 130px;
-    min-width: 0;
+    /* At large text the two buttons stack instead of spilling over each other. */
+    min-width: max-content;
     padding-inline: var(--space-1);
     white-space: nowrap;
   }
@@ -279,6 +295,18 @@
     color: var(--color-ink);
     font-weight: 600;
     text-underline-offset: 5px;
+  }
+
+  @media (hover: hover) {
+    .next-step:hover {
+      text-decoration-thickness: 3px;
+    }
+  }
+
+  .next-step:active {
+    color: var(--color-dusk);
+    text-decoration-thickness: 3px;
+    translate: 0 1px;
   }
 
   @media (min-width: 521px) {

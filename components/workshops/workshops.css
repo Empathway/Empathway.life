@@ -85,6 +85,10 @@
     }
   }
 
+  .workshops-tab:active {
+    translate: 0 1px;
+  }
+
   /* One real board of cork in a kraft frame, dim and low in contrast. */
   .workshops-cork {
     padding: 34px min(5vw, 24px) 40px;
@@ -321,6 +325,35 @@
 
   .workshops-lone .btn {
     margin-top: var(--space-3);
+  }
+
+  @media (max-width: 520px) {
+    .workshops-cork {
+      padding-inline: 8px;
+    }
+
+    .workshops-lone {
+      padding-inline: 16px;
+    }
+
+    .workshops-lone .index-title {
+      margin-inline: -16px;
+      padding-inline: 16px;
+    }
+
+    .workshops-lone .index-body {
+      margin-inline: -16px;
+      padding-inline: 16px;
+    }
+
+    .workshops-lone .btn {
+      padding-inline: 12px;
+    }
+  }
+
+  /* One card does not need the whole wall. */
+  .workshops-cork:has(> .workshops-lone) {
+    max-width: 760px;
   }
 
   .workshops-ghost {

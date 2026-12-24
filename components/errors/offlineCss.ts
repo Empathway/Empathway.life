@@ -31,7 +31,9 @@ a:hover{text-decoration-thickness:2px}
 .numbers li{padding:16px 0;border-top:1px solid var(--color-pencil)}
 .numbers-links{display:flex;flex-wrap:wrap;column-gap:32px}
 .numbers a{display:inline-block;min-width:24px;box-sizing:border-box;padding:8px 0;font-weight:600}
-.numbers .crisis-number{padding:8px 4px}
+.numbers .crisis-number{margin:0 -4px;padding:8px 4px}
+@media (max-width:520px){.paper .error-links{flex-direction:column;align-items:flex-start;gap:8px}}
+@media (max-width:359px){.header-row{padding-inline:12px}.brand{letter-spacing:0;font-size:1.25rem}.help-now{padding:0 10px}}
 .help-now:hover{background:var(--color-paper-2)}
 .error-links a.btn:hover{text-decoration:underline}
 .numbers-small{color:var(--color-ink-soft);font-size:1rem;line-height:1.5}

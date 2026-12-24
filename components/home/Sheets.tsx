@@ -48,7 +48,8 @@ function underlined(text: string, word: string) {
   if (at < 0) return text
   return (
     <>
-      {text.slice(0, at)}
+      {/* A soft hyphen: at very large text the long word breaks with one. */}
+      {text.slice(0, at).replace('everything', 'every\u00adthing')}
       <span className="home-loud">
         {word}
         <svg aria-hidden="true" focusable="false" viewBox="0 0 100 10" preserveAspectRatio="none">

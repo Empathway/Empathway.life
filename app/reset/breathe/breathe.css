@@ -202,4 +202,11 @@
       gap: 6px;
     }
   }
+
+  /* The narrowest phones: two and two, never three and one. */
+  @media (max-width: 359px) {
+    .breathe-lengths .breathe-choice {
+      flex-basis: 40%;
+    }
+  }
 }
