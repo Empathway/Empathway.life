@@ -21,7 +21,7 @@ Branch: `build/site`. Started 24 December 2026.
 | 13 | Workshops | Done. Every state seen on the preview demo board with made-up workshops; Back closes an open card (browser test) | typecheck passes; 256 unit tests, 1 skipped; 481 browser tests, 2 skipped, 1 failed (Home "a mood is never sent": a CSS preload warning; it fails the same way on 4a65be3, before this step, and comes and goes with timing); both builds; axe clean on the empty board, the demo board, an open card and a workshop page; no sideways scroll at 320, 375, 1440, also with 200% text; `web-design-guidelines` run | See step 13 notes | Chromium only; no real phone, Safari, Firefox or screen reader |
 | 14 | Sessions waitlist | Built against a fake and a local database. **No real database: "Done when" is not met for a live one** | typecheck passes; 290 unit tests, 1 skipped; `db/test-local.sh` passes (Postgres 16: public roles refused, row-level security, delete on request, expiry); 505 browser tests, 2 skipped, 2 failed: Home "a mood is never sent" on a CSS preload warning, which fails the same way on 4a65be3; one end-to-end run, browser to built server to a stand-in database on localhost; both builds; axe clean; no sideways scroll at 320, 375, 1440, also at 200% text; `web-design-guidelines` run | See step 14 notes | Supabase adapter and pg_cron schedule never run; Chromium only; no real phone or screen reader |
 | 15 | About, policies, error pages | Done  (33351e5). The team has **not** filled the brackets and nobody with legal knowledge has read Privacy or Terms (LAUNCH.md) | typecheck passes; 186 unit tests, 1 skipped (reviewer); 213 browser tests (Chromium desktop, Pixel 7, preview), 2 skipped (screenshots); both builds; `npm audit` 0; axe WCAG 2.2 AA clean (preview line excluded, known since step 11); `web-design-guidelines` applied; check:text now fails with 24 policy brackets, as it should; launch-check fails with 67 problems, none from tests | See step 15 notes | Chromium only. No real phone or screen reader. `global-error` checked by hand with a temporary break, plus a unit test |
-| 16 | Speed, search, offline | Not started | | | |
+| 16 | Speed, search, offline | Done. Reset works offline in Chromium with the network cut; **no real phone in airplane mode was used**. Three limits are still missed (step 16 notes) | typecheck passes; 627 unit tests, 1 skipped; 665 browser tests (Chromium desktop, Pixel 7, preview), 2 skipped; both builds; `npm audit` 0; check:text fails with the 24 policy brackets, as before; launch-check fails with 77 problems, none from tests (5 are the new pictures made from the logo, licence unknown) | See step 16 notes | Chromium only; no real phone, Safari, Firefox, screen reader or Vercel deployment |
 | 17 | Full check | Not started | | | |
 
 ## Conventions
@@ -207,6 +207,19 @@ The component wraps everything in the frame:
 
 ### Release check row to replace
 | Waitlist on without database | Checks settings only. It does not connect: prove the database by hand (LAUNCH.md) |
+
+### Offline (step 16)
+- `lib/offline/worker.ts` is the service worker as text, served by `app/sw.js/route.ts`. `lib/offline/register.ts` turns it on from an inline script in the layout (builds only, after `load`, never on `/chat…`).
+- It stores only `OFFLINE_PAGES` (`/offline`, `/help`, `/reset`, the five tools) and the files their HTML and CSS name under `/_next/static`, `/fonts`, `/logo`, `/icons`. A sixth tool must be added to `OFFLINE_PAGES`. A tool file elsewhere (a recording, say) or loaded only by a later `import()` is not stored: add it and test it offline.
+- `scripts/build.ts` sets `SW_BUILD`, so every build is a new worker. Never build with `next build` alone.
+- To remove the worker later, do not just delete `/sw.js`: ship one that unregisters itself and deletes the `empathway-` caches.
+- Browser tests block service workers (`playwright.config.ts`); `tests/e2e/offline.spec.ts` turns them on. A test of "nothing stored or requested" would otherwise count the worker's own caches and fetches.
+
+### Search and pictures (step 16)
+- Metadata: `lib/page-metadata.ts` (`pageMetadata`, `sharedMetadata`). A new page needs a description there or in `content/copy.ts`. Every page's metadata goes through it, so that Help and Talk previews say only "Empathway".
+- Address: `lib/site-url.ts` reads `content/site.json` `domain`. While it is null there is no canonical link, `og:image`, sitemap entry or structured data. A new public page goes in `lib/public-paths.ts`.
+- Icons and `public/share.jpg`: `node scripts/make-pictures.ts`. New pictures need an entry in `content/image-credits.json`.
+- Font fallbacks (`styles/fonts.css`, stacks in `styles/tokens.css`) are sized per local font; a new face needs its own.
 
 ## Step 0: what was unclear, and the reading chosen
 
@@ -501,3 +514,85 @@ Screenshots are in `Empathway-screens/` (`step10-*`), outside the repository.
 | 16 | 10 px stamp and ticket text | Only in hidden decoration | `review.spec` "review 16" |
 | 17 | Circle never stops | Two breaths | `review.spec` "review 17" |
 | 18 | Mark recoloured by a filter | Cream files | `review.spec` "review 18". **Partly:** still WebP, not SVG (step 3), and logo rights unconfirmed |
+
+## Step 16: Speed, search and offline
+
+### How it was measured
+- Public production build, `next start`, which compresses with gzip. A host that serves Brotli sends less.
+- Lighthouse 13.9.1 (run from the scratch folder, not in `package.json`), Chromium for Testing 161 headless with `--no-sandbox`, its mobile preset: 412 x 823 at 1.75, 150 ms RTT, 1.6 Mbit/s, CPU slowed 4 times. 3 runs a page, median.
+- Three modes: **sim** (Lighthouse's default, simulated throttling), **applied** (`--throttling-method=devtools`), and **sim x10** (CPU slowed 10 times, because this machine is very fast: benchmark index about 3,700 to 3,900).
+- Desktop-class aarch64 Linux under changing load from other work. **No real phone was used.**
+
+### Before (0450f6a) and after (d668a25)
+
+LCP in seconds, limit 2.5. CLS limit 0.1. Scores are performance/accessibility/best practices/SEO from the sim run; limits 90/95/95/95.
+
+| Page | LCP sim | LCP applied | LCP sim x10 | CLS | JS KB (gzip, as served) | Scores |
+|---|---|---|---|---|---|---|
+| Home | 3.00 -> 3.05 | 3.70 -> 3.68 | 3.12 -> 3.04 | 0.023 -> 0.022 | 164.6 -> 161.5 | 95/100/100/100 -> 94/100/100/100 |
+| /help | 0.91 -> 0.91 | 1.59 -> 1.59 | 0.90 -> 0.90 | **0.108 -> 0.000** | 157.9 -> 156.4 | 97/100/100/100 -> 100/100/100/100 |
+| /reset | 0.91 -> 0.90 | 1.60 -> 1.60 | 0.91 -> 0.90 | 0.001 -> 0.000 | 157.9 -> 156.4 | 100/100/100/100 -> 100/100/100/100 |
+| /reset/breathe | 1.06 -> 1.05 | 1.65 -> 1.60 | 1.06 -> 1.05 | 0.001 -> 0.000 | 173.9 -> 168.0 | 100/100/100/**91** -> 100/100/100/100 |
+| /workshops | 2.95 -> 2.80 | 1.64 -> 1.65 | 2.96 -> 2.90 | 0.003 -> 0.000 | 176.5 -> 173.7 | 95/100/100/100 -> 96/100/100/100 |
+| /sessions | 2.71 -> 2.68 | 1.69 -> 1.60 | 2.76 -> 2.83 | 0.009 -> 0.003 | 167.8 -> 166.1 | 96/100/100/**91** -> 97/100/100/100 |
+| /privacy | 0.91 -> 0.90 | 1.62 -> 1.60 | 0.91 -> 0.90 | 0.004 -> 0.000 | 157.9 -> 156.4 | 100/100/100/**91** -> 100/100/100/100 |
+
+| Other limit | Before | After |
+|---|---|---|
+| INP, 200 ms: longest interaction, Pixel 7 emulation, CPU x4, 3 runs, all seven pages | 40 to 88 ms | 32 to 96 ms |
+| JS in the script files, gzip level 6 / Brotli: Home (limit 130) | 150.4 / 128.3 | 145.4 / 124.0 |
+| Same, `/help` | 145.3 / 123.9 | 142.1 / 121.0 |
+| Same, an empty Next 16.5.3 app (the framework) | 136.7 / 116.1 | |
+| `/help` beyond the framework (limit 0) | 8.6 / 7.8 | 5.4 / 4.9 |
+| Fonts, 150 KB: all four files | 76.9 KB | 76.9 KB |
+| First screen of Home, 700 KB (Lighthouse transfer) | 306.3 KB | 310.1 KB |
+| Largest picture, 120 KB | 10.3 KB on a page | 35.0 KB (`icon-512.png`, not loaded by a page) |
+| Scroll, CPU x4, 900 px/s: worst frame on /, /help, /reset, /about, /sessions | not measured | 16.8 ms, 0 frames over 25 ms, 0 long tasks |
+
+"Usable with none": `/help` is complete without JavaScript (browser tests).
+
+### Still missed
+1. **Home LCP** (3.05 sim, 3.68 applied). The heading is first painted at about 1.7 s. When `StoryMotion` sets `data-story`, the first sheet leans (`rotate: -1deg`, `styles/home.css`, `.home-story[data-story] [data-home-sheet='1'] > .paper-wrap`) and Chrome counts `#home-title` again, slightly larger (66,946 to 69,753 px²), at about 3.5 s. With that rotation replaced by `none` the second entry is gone. It happens with the intro already seen too, so it is not time under the intro. **For Home's owner:** apply the three leans only under `.home-story[data-story][data-started]` (once the visitor scrolls), or from first paint under `html[data-motion='full']`. Neither form was tried; only removing the lean was.
+2. **Home JavaScript, 130 KB.** The empty framework is 136.7 KB gzip, so no change of ours can meet it with gzip. With Brotli, Home is 124.0 KB and meets it. Vercel was not tried.
+3. **`/help` 0 KB beyond the framework.** 5.4 KB gzip is left, mostly the error page and helplines that `app/error.tsx` and `app/global-error.tsx` must have ready on every page. Removing it means an error screen without the written-out numbers. **Owner's decision;** not recommended.
+4. **Simulated LCP on /workshops and /sessions** (2.7 to 2.9 s). With applied throttling they are 1.6 s and equal to first paint. On localhost every file arrives before the first frame, and the simulation then seems to count them all as needed for it (an inference: observed LCP and FCP are the same, about 90 ms). No change made. Measure again on the real host.
+
+### What was fixed
+- Largest: `/help` layout shift. The fallback fonts named only `Georgia` and `Arial`, which this Linux and Android do not have. Added faces for Times/Liberation, DejaVu and Roboto with measured `size-adjust`. Roboto was measured from a copy of `Roboto-Regular.ttf` found on this machine; Android's heading font (Noto Serif) is not installed here and has no face.
+- Error page code was sent twice on every page (once for `error.tsx`, once for `global-error.tsx`). `components/errors/ShareErrorPage.tsx`, drawn (as nothing) by the layout, makes it one copy: 3.2 KB gzip less.
+- The grain is not baked: no slow frame measured. Headless graphics are not slowed, so this says nothing about a cheap phone's GPU.
+
+### Offline: what it guarantees
+- Server answers: the server's page, asked for again each time (`no-cache`). The stored one is not used.
+- Server takes over 4 s, or answers 5xx: the stored copy only if it was fetched under 24 hours ago. An older one is never used in these cases: the browser waits, or shows the server's answer.
+- The request fails outright (no network, or the site cannot be reached): the stored copy, **whatever its age**. There is nothing newer to give. Help prints "Checked <date>".
+- `/help` and `/offline` are fetched again when over an hour old: on opening a page, on load, on coming back to the tab, on reconnecting, and hourly while open. Not on the way to Talk.
+- Never stored: any other page, any address with its query, anything from `/api`, anything typed. `POST` is not touched.
+- New version: every build changes `/sw.js`. The browser notices on a visit; the new worker stores all eight pages and their files, then takes over at once. If one file fails it is thrown away, the old one carries on and the next visit tries again. One older cache is kept for pages still open. Open pages are not reloaded.
+- A first visit stores 37 files, 396 KB gzip in all (much of it already in the browser's cache from the page itself), after `load`. Someone who loses the network before that finishes has nothing stored.
+- Tested in Chromium with a small server in front that cuts the connection and can ship a changed version, plus `setOffline`; the refresh rule with a made-up clock (`tests/unit/offline.test.ts`).
+- The CSP is unchanged. Stored pages keep their own headers, so each keeps its own script hashes.
+
+### Search
+- Descriptions from DESIGN.md 14.3: Home, Chat, Reset, Workshops, Sessions, Help. **Pages that had none**, and what they use:
+  - Breathe, Body scan, Write: a sentence on the page. Ground, Timer: their sentence on the `/reset` card.
+  - About, Privacy, Terms, Accessibility: the first sentence shown, else "This page isn't ready yet."
+  - 404, 500: the h1. A workshop: its summary.
+  - `/sessions` closed and `/chat` off had their descriptions taken out by steps 14 and 12. They now use the sentence on the page ("The waitlist isn’t open yet.", "This isn't ready yet. …"), and the two tests that expected none expect that.
+- Help and Talk previews (`og:`, `twitter:`) say only "Empathway". The page's `<title>` and description are unchanged.
+- Sharing picture: the cream mark on the desk colour with one strip of kraft tape, drawn from our own CSS. The logo's missing licence is reported for it and the icons.
+- No `icon.svg` (DESIGN.md 9.3): the mark has not been traced.
+- `robots.txt` lets preview pages be fetched so that their `noindex` is seen; only `/api/` is closed. Preview's sitemap is empty.
+- `content/site.json` `domain` is null, so the public sitemap is empty too; launch-check already reports `domain`.
+
+## After merging steps 10 and 16
+
+Measured again on the merged branch (public build, `next start`, Lighthouse 13.9.1 mobile preset, 3 runs, no real phone): Home's largest paint is 2.99 to 3.09 s simulated and 3.66 to 3.69 s with applied throttling. The limit is 2.5 s, so **Home still misses it**.
+
+The cause is not the one in the step 16 notes. Leaning the first sheet only after scrolling starts was tried and changed nothing (3.03, 3.05, 2.96 s), so it was taken out again. What happens:
+
+- The heading is painted with the first paint. In a probe with the processor slowed four times it was counted at 868 ms.
+- When the page's script starts, the story switches on and the first sheet becomes `position: absolute`, centred in the stage (`.home-story[data-story] .home-sheet` in `styles/home.css`). On a 412 x 823 phone the heading moves down about 35 px (top 281.6 px to 316.3 px) and is painted again.
+- The second paint is counted as one unit taller (374 x 180 against 374 x 179), because it lands on a different part-pixel. Chromium reports a new "largest paint" whenever the same thing is painted larger, so the time jumps to when the script started. Switching off only the `position: absolute` rule removed the second entry; switching off the sticky header, the clipping or `will-change` did not.
+
+So the visitor sees the heading early, and the number reports the later small move. The move itself is real: about 35 px on a phone once the script starts (layout shift 0.022, limit 0.1). The proper fix is for the page before the script starts to put the first sheet where the story will put it, so that nothing moves. That needs the header's height and the fit check before first paint, which is a change to how Home is laid out, not a one-line fix. It was not done. A person should decide whether it is worth it after measuring on the real host.

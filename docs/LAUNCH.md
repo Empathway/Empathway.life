@@ -26,6 +26,10 @@
 - If the groups really are small, change `intro` in `content/workshops-words.json` to "Small groups, simple topics. Come as you are."
 - Check the workshop wording listed in the step 13 notes.
 - The reviewer reads and signs the word lists that pick a chat reply (`content/chat-matching.json`, `approvedBy` and `approvedOn`). The builder wrote them; chat stays off in public until they are signed.
+- Put the site's address in `content/site.json`, `domain` (for example `example.ie`). Until then there is no sitemap, canonical link or sharing picture in message previews. After deploying, open `/sitemap.xml` and paste a Help link into a message to check the preview.
+- Run Lighthouse (mobile) on the deployed site, above all JavaScript on Home (limit 130 KB; needs Brotli) and LCP on Home, `/workshops` and `/sessions`.
+- Privacy reviewer: the policy says nothing about pages kept on the device. The fact to add to `docs/CONTENT.md` section 8 and `content/policy-text.ts`: "On your first visit to any page except Talk it through, your browser keeps a copy of the Help page, the offline page, the Reset pages and their files, so that they work without a connection. It holds nothing you type. It stays until you clear this site's data." (The wording is the builder's draft; the reviewer writes the final words.)
+- Say who confirms the logo's licence (`content/image-credits.json`, `licence` on the seven pictures made from the mark).
 
 ## Check the helplines (before launch, then every month)
 - A person opens each `source` and `otherSources` link in `content/helplines.json` and checks every number, keyword, hour and cost, including 999, 112 and the Text About It fallback 086 1800 280. Then update `lastChecked`. No check has been made by a person yet. Do not ring or text the lines to test them.
@@ -67,6 +71,8 @@
 - On a real iPhone and Android phone: open the keyboard on `/chat`; the box, `Send` and `Get help now` stay in view, also after the card appears.
 - With VoiceOver and TalkBack: are new replies read, is the card announced, does focus stay in the box?
 - With a screen reader and a real phone: filter, open a card, press Back, and open one workshop's page.
+- iPhone and Android phone: open the site, wait ten seconds, turn on airplane mode, then open `Get help now` and run each Reset tool to the end. Also close the browser and try again. No real phone has done this.
+- On a cheap Android phone, on an iPhone in low power mode: scroll Home and use each tool; report any stutter (DESIGN.md 19.1).
 
 ## Open the waitlist (step 14)
 
@@ -93,3 +99,4 @@ Waitlist, in this order (the form stays hidden until step 4):
 - Countries: Ireland only, then findahelpline.com (DESIGN.md 4.4 [DECIDE]).
 - Heading font: Newsreader is used, because Gambetta's licence does not allow its files in a public repository (`docs/BUILD-PROGRESS.md`). Keep it, or ask Indian Type Foundry for permission.
 - Hallmark `audit` skill (DESIGN.md 22): install after reading its licence, or drop that check.
+- Home's largest paint measures about 3.0 s on a mid-range phone setting against a limit of 2.5 s. The heading shows early, then moves about 35 px when the story switches on, and the browser counts that. See "After merging steps 10 and 16" in `docs/BUILD-PROGRESS.md`. Decide whether to change Home's first layout so nothing moves, after measuring on the real host.
