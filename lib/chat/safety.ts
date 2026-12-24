@@ -29,7 +29,7 @@ const NEGATION_REACH = 3
 
 const squash = (tokens: Token[]) => collapseRepeats(tokens.map((token) => token.word).join(''))
 
-type Phrases = { forms: Set<string>; longest: number }
+export type Phrases = { forms: Set<string>; longest: number }
 
 function compile(phrases: string[], rewrite: (tokens: Token[]) => Token[]): Phrases {
   const forms = new Set<string>()
@@ -45,20 +45,37 @@ function compile(phrases: string[], rewrite: (tokens: Token[]) => Token[]): Phra
  * phrase's letters, so spacing mistakes still match and nothing matches inside a
  * longer word.
  */
-function starts(tokens: Token[], { forms, longest }: Phrases): number[] {
-  const found: number[] = []
-  for (let from = 0; from < tokens.length; from++) {
-    let run = ''
-    for (let to = from; to < tokens.length; to++) {
-      run = collapseRepeats(run + tokens[to]!.word)
+export function starts(tokens: Token[], { forms, longest }: Phrases): number[] {
+  // Worked from the last word back, so that a start can reuse the answer for the
+  // start after it. Without that, a long message of one repeated letter ("q q q ...")
+  // was read again from every word: a million steps for 2,000 characters.
+  const matches = new Array<boolean>(tokens.length).fill(false)
+  for (let from = tokens.length - 1; from >= 0; from--) {
+    let run = collapseRepeats(tokens[from]!.word)
+    if (run.length > longest) continue
+    if (forms.has(run)) {
+      matches[from] = true
+      continue
+    }
+    if (from + 1 === tokens.length) continue
+    const next = tokens[from + 1]!.word
+    run = collapseRepeats(run + next)
+    // This word adds nothing to the next one (the same letter again), so every
+    // run from here is letter for letter a run from the next word.
+    if (run === collapseRepeats(next)) {
+      matches[from] = matches[from + 1]!
+      continue
+    }
+    for (let to = from + 1; to < tokens.length; to++) {
+      if (to > from + 1) run = collapseRepeats(run + tokens[to]!.word)
       if (run.length > longest) break
       if (forms.has(run)) {
-        found.push(from)
+        matches[from] = true
         break
       }
     }
   }
-  return found
+  return matches.flatMap((match, index) => (match ? [index] : []))
 }
 
 function negated(tokens: Token[], start: number): boolean {

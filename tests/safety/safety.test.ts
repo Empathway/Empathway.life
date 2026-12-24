@@ -8,9 +8,12 @@ import {
   initialSafetyState,
   nextSafetyState,
   safetyListProblems,
+  starts,
   type CardWording,
+  type Phrases,
   type SafetyState,
 } from '../../lib/chat/safety'
+import { collapseRepeats, type Token } from '../../lib/chat/normalise'
 import { lists } from './fixtures'
 
 const root = join(import.meta.dirname, '../..')
@@ -151,6 +154,39 @@ describe('long and unusual messages', () => {
     const started = performance.now()
     expect(check('q '.repeat(1000))).toEqual({ level: 0 })
     expect(performance.now() - started).toBeLessThan(500)
+  })
+
+  // The quick way of finding where a phrase starts must give exactly what the
+  // plain way gives: every start, read word by word to the end. Made-up letters only.
+  it('finds the same starts as reading from every word in turn', () => {
+    const plain = (tokens: Token[], { forms, longest }: Phrases): number[] => {
+      const found: number[] = []
+      for (let from = 0; from < tokens.length; from++) {
+        let run = ''
+        for (let to = from; to < tokens.length; to++) {
+          run = collapseRepeats(run + tokens[to]!.word)
+          if (run.length > longest) break
+          if (forms.has(run)) {
+            found.push(from)
+            break
+          }
+        }
+      }
+      return found
+    }
+    // A small fixed generator, so a failure can be repeated.
+    let seed = 12345
+    const random = (below: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648
+      return seed % below
+    }
+    const words = ['q', 'q', 'qq', 'z', 'zz', 'qz', 'zq', 'x', '7', '77', 'qzx', '']
+    for (let round = 0; round < 400; round++) {
+      const forms = new Set(Array.from({ length: 1 + random(4) }, () => collapseRepeats(Array.from({ length: 1 + random(4) }, () => words[random(words.length - 1)]).join(''))).filter(Boolean))
+      const phrases: Phrases = { forms, longest: Math.max(0, ...[...forms].map((form) => form.length)) }
+      const tokens: Token[] = Array.from({ length: random(40) }, () => ({ word: words[random(words.length)]!, newSentence: false }))
+      expect(starts(tokens, phrases), JSON.stringify([tokens.map((token) => token.word), [...forms]])).toEqual(plain(tokens, phrases))
+    }
   })
 
   it('reads through pasted right-to-left text and emoji', () => {

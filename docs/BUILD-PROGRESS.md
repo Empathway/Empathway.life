@@ -785,3 +785,9 @@ All three parts are merged (`5edd1a5` page checks, `build/step-17-security`, `bu
 - On Vercel, preview deployments are the Preview version only if `SITE_MODE=preview` is set for the Preview environment (`resolveSiteMode` in `lib/site-mode.ts`). Without it they are Public builds on a preview address. This is in `docs/LAUNCH.md` step 7.
 
 Quality bar (`docs/AUTOBUILD.md`): items 1 and 2 are in "Step 17: Full check, part 2"; items 3, 4 and 5 are in "part 1"; the security prompt is "part 3". Not met, and not possible without people: anything needing a real phone, Safari, Firefox, a screen reader or test users.
+
+## After the first pull request check
+
+The check on GitHub failed on one unit test, `tests/safety/safety.test.ts` "stays quick with 2,000 characters of single letters": 1,679 ms against a limit of 500 ms. It passes on a fast machine, which is why no step saw it.
+
+The test was right. `starts` in `lib/chat/safety.ts` read on from every word to the end of the message when the words were one repeated letter, because repeated letters collapse and the run never grows past the longest phrase: about a million steps for 2,000 characters, for each of three lists and two readings. It now works from the last word back and reuses the answer for the next word when a word adds nothing to it. The same message takes about 4 ms here. What it finds is unchanged: a new test compares it with the plain word-by-word method on 400 made-up streams, and fails if the shortcut is broken (tried). No phrase list, wording or threshold changed, and the limit in the test is still 500 ms.
