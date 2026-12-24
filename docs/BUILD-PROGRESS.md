@@ -17,9 +17,9 @@ Branch: `build/site`. Started 24 December 2026.
 | 9 | Home, 3D story and intro | Built. "Smooth on a mid-range phone" is **not** confirmed: no real phone was used | typecheck passes; 247 unit tests, 1 skipped; 536 browser tests (Chromium desktop, Pixel 7, preview), 2 skipped; both builds; no overlap at every 5% of the story and of the page at 320 x 568, 320 x 700, 375 x 667, 375 x 812, 768 x 1024, 1440 x 900; 4x CPU throttle on a phone viewport: 0 long tasks, 0 frames over 25 ms; `web-design-guidelines` applied | See step 9 notes | Chromium only. One step 8 test is flaky under load (see step 9 notes). check:text still fails with the 24 policy brackets |
 | 10 | Home, hand and polish | Not started | | | |
 | 11 | Chat safety check | Done. The reviewer's lists and test messages do **not** exist yet (LAUNCH.md) | typecheck passes; 152 unit tests, 1 skipped (waiting for the reviewer); 160 browser tests (Chromium, desktop, Pixel 7, preview), 2 skipped (screenshots); both builds; check:text passes; launch-check fails with 40 problems, 6 of them the chat safety check | See step 11 notes | Chromium only. No screen reader. `web-design-guidelines` not run (the only page is a demo) |
-| 12 | Chat | Not started | | | |
-| 13 | Workshops | Not started | | | |
-| 14 | Sessions waitlist | Not started | | | |
+| 12 | Chat | Built, off in public. **"Done when" does not hold**: no reviewer approval, and no three people have been asked whether it is a person | typecheck passes; 554 unit tests, 1 skipped; browser tests 506 pass, 2 skipped when the load is light; chat alone 54 of 54 (`npx playwright test chat`, includes step 11's chat-safety spec); both builds; `npm audit` 0; launch-check fails, now listing 126 unapproved chat replies; axe WCAG 2.2 AA clean at 320, 375, 1440, also with 200% text; `web-design-guidelines` run | See step 12 notes | Chromium only; phone keyboard emulated; no real phone, Safari, Firefox or screen reader. Step 8's "a mood is never sent…" test fails on some runs: Chrome warns, a few seconds after load, about the error page's preloaded stylesheet (also on the base commit 4a65be3) |
+| 13 | Workshops | Done. Every state seen on the preview demo board with made-up workshops; Back closes an open card (browser test) | typecheck passes; 256 unit tests, 1 skipped; 481 browser tests, 2 skipped, 1 failed (Home "a mood is never sent": a CSS preload warning; it fails the same way on 4a65be3, before this step, and comes and goes with timing); both builds; axe clean on the empty board, the demo board, an open card and a workshop page; no sideways scroll at 320, 375, 1440, also with 200% text; `web-design-guidelines` run | See step 13 notes | Chromium only; no real phone, Safari, Firefox or screen reader |
+| 14 | Sessions waitlist | Built against a fake and a local database. **No real database: "Done when" is not met for a live one** | typecheck passes; 290 unit tests, 1 skipped; `db/test-local.sh` passes (Postgres 16: public roles refused, row-level security, delete on request, expiry); 505 browser tests, 2 skipped, 2 failed: Home "a mood is never sent" on a CSS preload warning, which fails the same way on 4a65be3; one end-to-end run, browser to built server to a stand-in database on localhost; both builds; axe clean; no sideways scroll at 320, 375, 1440, also at 200% text; `web-design-guidelines` run | See step 14 notes | Supabase adapter and pg_cron schedule never run; Chromium only; no real phone or screen reader |
 | 15 | About, policies, error pages | Done  (33351e5). The team has **not** filled the brackets and nobody with legal knowledge has read Privacy or Terms (LAUNCH.md) | typecheck passes; 186 unit tests, 1 skipped (reviewer); 213 browser tests (Chromium desktop, Pixel 7, preview), 2 skipped (screenshots); both builds; `npm audit` 0; axe WCAG 2.2 AA clean (preview line excluded, known since step 11); `web-design-guidelines` applied; check:text now fails with 24 policy brackets, as it should; launch-check fails with 67 problems, none from tests | See step 15 notes | Chromium only. No real phone or screen reader. `global-error` checked by hand with a temporary break, plus a unit test |
 | 16 | Speed, search, offline | Not started | | | |
 | 17 | Full check | Not started | | | |
@@ -173,6 +173,35 @@ The component wraps everything in the frame:
 - **Step 16 must cache:** `/offline` (the fallback for any page that is not cached; it needs no other file), plus `/help` and the Reset pages with their scripts, styles and fonts. Refresh `/offline` and `/help` at least daily (DESIGN.md 19.1).
 - `/dev/error` (preview only) breaks on a button press, to see `error.tsx`.
 
+### Chat (step 12)
+- Rules: `lib/chat/conversation.ts` (`take(helper, conversation, message)`, safety check first), `match.ts` (feelings, topics, "are you real" and so on), `helper.ts` (puts them together). Page: `components/chat/`, `styles/chat.css`.
+- Words: replies and "How this works" in `content/chat/{feelings,topics,shared,how-this-works}.json` (every file there but `safety.json` counts as replies for the release check); page words in `content/chat-page.json`; word lists for matching in `content/chat-matching.json` (not crisis phrases).
+- No line is said twice in a conversation. Where no written line fits, the helper says nothing and links to Reset and Help. Never add a line without the reviewer.
+- `app/chat/page.tsx` asks `process.env.NEXT_PUBLIC_FEATURE_CHAT` itself (an exception to "read `features`"), so that a public build with chat off does not ship the unapproved replies. A browser test checks it.
+- `/chat/made-up` (preview only) is chat with `tests/safety/fixtures.ts` lists: the card shows only on a match. Try `test-level-2`, `test-level-1-alpha`, `test-someone-else`.
+- Chat stores nothing, so `lib/storage.ts` is not used (DESIGN.md 12.2: kept only while the tab is open; "save" is a download).
+- **Step 16:** `/chat` preloads Atkinson 600 so nothing is requested mid-chat; caching must not add any request made while chatting.
+- **Step 9 or 17:** Home's `Talk it through` links appear when chat is on; nothing to change here.
+
+### Workshops (step 13)
+- Data: `content/workshops.json` (still `[]`). Shape: DESIGN.md 18.6 plus the optional fields in `lib/workshops/types.ts`. A wrong entry stops the build with a list of what is wrong (`listingProblems` in `lib/workshops/board.ts`), including an offset that is not the zone's on that day.
+- Words: `content/workshops-words.json`. Logic: `lib/workshops/`. Components and styles: `components/workshops/`.
+- Times are the venue's, with the zone named ("19:00 Irish Standard Time"), from `Intl`; no date library. Format on the server and pass strings to the browser.
+- URL: `/workshops?topic=sleep&open=<slug>`, written with the History API and read with `useSyncExternalStore`, not `useSearchParams`, so the static HTML holds the whole list.
+- **Do not add a `loading.tsx` to a page that must work without JavaScript:** it puts the page's content in a hidden block that only a script shows. (Found here: the list vanished without JavaScript.)
+- Preview only: `/workshops/demo` and `/workshops/demo/<slug>`, made-up data from `tests/fixtures/workshops.ts`.
+
+### Waitlist (step 14)
+- `POST /api/waitlist` is a route handler (`app/api/waitlist/route.ts`), not a server action: DESIGN.md 18.5 fixes the address, JSON shape and status codes, which a server action cannot set. Pages stay static. `GET /api/health` says `{ok:true}`.
+- Logic in `lib/waitlist/` (`handler`, `fields`, `limit`, `retention`, `store`, `supabase`, `client`). The server can only add (`WaitlistStore.add`). `memoryStore` is for tests and is never used by the site.
+- Words `content/sessions.json`, components `components/sessions/`, SQL `db/`, settings `.env.example`.
+- Preview only: `/sessions/demo` shows the form. With no database it can never say "saved".
+- Server secrets are read from `process.env` in the route only.
+- Never log a request, a field or an error object from the database.
+
+### Release check row to replace
+| Waitlist on without database | Checks settings only. It does not connect: prove the database by hand (LAUNCH.md) |
+
 ## Step 0: what was unclear, and the reading chosen
 
 - The build guide says "one step, one branch" and "a new session for each step". AUTOBUILD.md replaces both for `BUILD`: one branch, `build/site`. Each step is still built in a fresh session that reads the documents again.
@@ -224,6 +253,7 @@ The component wraps everything in the frame:
 - Merged into `build/site` after steps 2 and 11. Two conflicts, both resolved by keeping both sides (`styles/globals.css` imports, `content/image-credits.json`).
 - Found while testing step 3, in step 2's header: at 320 px wide with 200% text, every page scrolled sideways to 388 px because of the Menu button. DESIGN.md 15.1 forbids this. See the fix note under step 2.
 - One browser test is unreliable when the tests run side by side: `materials.preview.spec.ts`, "reacts when the reduced-motion setting changes while open". It failed 1 time in 12 in parallel, 0 in 12 one at a time, and 0 in 48 in a direct reproduction; when it fails, the page still says "Motion: reduced" after the device setting is switched back. The cause is not found. Step 17 must look again before this is called a test problem and not a page problem.
+  - **Found and fixed after step 12 was merged.** The test, not the page, was wrong: it wrote `data-motion` on `<html>` by hand straight after changing the device setting, and the page's own answer to the device change (step 2's script) sometimes arrived afterwards and overwrote it. The test now presses the real `Reduce movement` switch. 80 of 80 runs pass under heavy parallel load.
 - After the merge: typecheck passes, 165 unit tests (1 waiting for the reviewer), 179 browser tests of 181 (2 screenshot-only skipped), both builds.
 - Fixed after step 8 found it: ruled paper and index cards set their line height in px, so text enlarged by the visitor overlapped. Both are now in rem and the ruled lines grow with the text. Unchanged at the usual text size.
 
@@ -356,3 +386,72 @@ The component wraps everything in the frame:
 | 9 | `home.spec` "picking pins one slip…" (the `role="status"` region is there before any answer) |
 | 14 | `story.spec` "turning reduced motion on part way…" and "the Reduce movement switch turns it off…" |
 | 15 | `story.spec` "a link on a sheet that is out of sight brings the page to it" and "Tab never lands…" |
+
+## Step 12: Chat
+
+- **Rules chosen where the documents are silent** (for the reviewer):
+  - Cycle reflect, ask, offer over messages that name a feeling or topic. On a reflect turn a topic line follows the reflect line; on an ask turn with no feeling ever named, a topic line is used.
+  - After level 2: crisis reply once; later messages get only `point-02`, then `point-06`, then no words, always with a `Get help now` link. "Are you real?" and medical questions still get their written answers. No offers, tool links, questions, slips or goodbye.
+  - Level 1: a reflect line (if a feeling is named) plus the level 1 line; the second time `point-02` instead; always a `Get help now` link.
+  - Message 15: `point-06` instead of the usual reply, with `Get help now`.
+  - Two unmatched messages in a row: a fallback without a question, plus `Reset` and `Get help now` links.
+  - When a pool is used up: an allow line, then a point line, then links only.
+  - "not", "never" and so on within three words before a feeling word drops it. "okay" counts only in phrases such as "I am okay".
+  - A goodbye counts only when it is the whole message.
+  - Offer lines link to the tool they name (breathe, ground, timer, write, body scan); water, window and shoulders have no link.
+- **Gaps for the reviewer** (nothing was written to fill them):
+  1. No line for when every suitable line has been used.
+  2. No line for later messages after level 2 beyond the two "point to people" lines.
+  3. `suggestions` is empty on every reply: the documents give none per reply. After a reply the page offers `Help me breathe` and `I want to keep writing` (DESIGN.md 12.2 example), and they are answered by `offer-01` and an allow line.
+  4. `softerSentence` is still missing (step 11).
+  5. No words for chat without JavaScript (only `Reset` and `Get help now` links).
+  6. Feeling, topic and intent word lists (`content/chat-matching.json`) are the builder's: the documents name the feelings and topics but give no words.
+  7. Reply rule "use the visitor's own feeling word": the lines are fixed, so only the feeling's own lines are chosen.
+  8. "I'm an automated helper … I can listen and suggest small things" (DESIGN.md 12.2) says "listen"; CONTENT.md limits "I" to what the helper is or can do. Copied as written.
+- **Choices where documents differ:** four opening slips (DESIGN.md names four, and also "up to three"); the pencil scribble of DESIGN.md 12.2 is shown while a reply waits (hidden from screen readers, not shown with reduced motion, never before the card or crisis reply); "How this works" opens in place; straight apostrophes, as in the documents.
+- **Layout:** card and box form one lowest part. It is pinned to the bottom only while it takes at most 55% of what can be seen; a full card on a phone, large text or an open keyboard let it flow. On iPhone-style keyboards the script follows `visualViewport`; on Android the page resizes (`interactive-widget=resizes-content`).
+- In preview `/chat` the full card shows from the start, so on a small phone the box is below the first screen.
+- `Save as a text file` writes `note.txt`. `Clear` uses the two-step choice only, and starts a new safety state.
+- Leaving with unsent words warns (never for help links). Following a tool link or `Get help now` ends the conversation unless the browser restores the page.
+- `[DECIDE]` not acted on: `Leave quickly` (DESIGN.md 12.2), languages (English only).
+
+## Step 13: Workshops
+
+- Past workshops drop out, and "New" and the 7-day cancelled note expire, by the visitor's clock. Without JavaScript the list is as it was at the last build, so rebuild (redeploy) after a workshop ends.
+- A cancelled workshop stays 7 days from `cancelledOn`, even if its date passes in that time.
+- Loading and error: the list is inside the page, so there is nothing to load. The loading outlines are built and shown on the demo page only; the error card is also the `/workshops` error boundary.
+- The intro is "Small group workshops from Empathway." (DESIGN.md 14.3). CONTENT.md 5's "Small groups, simple topics. Come as you are." is "only if the groups really are small", which only the team knows.
+- Topics Sleep, Stress, Starting again, Other are the DESIGN.md `[DECIDE]` defaults. Sign-up is the `[DECIDE]` default: a link to an outside booking page, with its name.
+- "Book on [site name]" takes the name from each workshop's `bookingSite`.
+- Words no document gives, for review (all in `content/workshops-words.json`): the fact labels (What to expect, Camera, Talking, Breaks, Access, Leaving early, Who runs it, How to book, How to cancel), the four camera and talking sentences, "Link to this workshop", "This workshop has been cancelled.", "This workshop has already happened.", "Online", "{minutes} minutes", "{left} of {places} places left", "Full, {places} places", "Nothing here for other topics right now." The empty card's heading and line are DESIGN.md 12.4's sentence split in two.
+- Workshop words are not in `content/approvals.json` (CONTENT.md 5 is "Needs facts", not "Needs review").
+- The visitor's own time is not shown: no document gives wording for it.
+
+## Step 14: Sessions waitlist
+
+- **Database client:** none added. The adapter (`lib/waitlist/supabase.ts`) is plain `fetch` to Supabase's REST address, written from their documents, **never run against a real project**.
+- **Departures from the documents, for review:**
+  - The request has two fields DESIGN.md 18.5 does not show: `adult` (the age tick box, required by the server) and `elapsedMs` (the 2 second rule).
+  - Sent in under 2 seconds, or without `elapsedMs`: 429 with `Retry-After: 2`, not a silent 202, so nothing unsaved is ever reported as saved. The page waits out the 2 seconds itself. The trap field answers 202, as 18.5 says.
+  - No `support_type` column or question (12.5: leave it out at launch). The table adds a check that `delete_after` is at most 12 months after `consented_at`.
+  - 17.1 asks for a database user that can only add. The server uses Supabase's secret key, which can do everything. A narrower role is possible and not built.
+  - 17.1 names SQLAlchemy; with the one-function option there is none. The body is sent as JSON values, never built into SQL.
+- **Rate limit:** 5 an hour per address, held in memory as a salted hash. Each server instance counts alone, and a restart forgets. The address comes from `x-real-ip` or `x-forwarded-for`, which only a host such as Vercel makes trustworthy. Every try from our own page counts, including failed ones. The message says "Please wait a minute." but the wait can be an hour: **for a person to decide.**
+- **Words no document gives, for review:** "Tick this box if you’re 18 or over.", "You need JavaScript to join the waitlist.". The done sheet's two links are from `prototype/pages.html`.
+- **Closed waitlist:** "We’re not ready yet." (the invitation to leave an email is dropped), "The waitlist isn’t open yet.", the roadmap without "Now", and no page description.
+- **"or email us":** shows the contact address from `site.json` as a mail link. While it is `null`, public leaves the words out; preview marks `[contact email]`.
+- **Left in:** `[DECIDE]` defaults for age (18) and for the one-function option; the Privacy page's brackets.
+- Typed words are not warned about before leaving: `Get help now` must never ask. Following the Privacy link may empty the form.
+- **Privacy wording against the behaviour (policy text not edited), for the legal reader:**
+  1. "3 months after sessions open" needs a person to run `waitlist_sessions_opened` on that day. It is not automatic.
+  2. "12 months after you joined" is automatic only once the pg_cron job is scheduled and running. A paused free project runs no jobs.
+  3. The page does not mention that our server holds a scrambled form of the IP address in memory for up to an hour (rate limit).
+  4. It says the database company sees technical details such as your IP address. Only our server talks to the database.
+  5. Database backups may keep a deleted row for a while. The page does not say.
+  6. Also kept: which wording was agreed to, and the deletion date.
+
+## After merging steps 12, 13 and 14
+
+- `content/chat-matching.json` (the word lists that pick a chat reply) now carries `approvedBy` and `approvedOn`, both null. `matchingApproval` in `lib/release/approvals.ts` keeps chat off in public and makes `launch-check` report it until the reviewer signs.
+- The error pages' style file was preloaded on every page and never used, because the error boundary wraps every page. Chromium warns about that a few seconds after load, which failed the Home test "a mood is never sent…" whenever a page stayed open long enough. The rules are now in the main stylesheet (`styles/globals.css` imports `errors.css`), with a browser test.
+- Waitlist: DESIGN.md 17.1 asks for a database user that can only add. The build uses the secret key. Recorded in `docs/LAUNCH.md` as a must-do before the waitlist opens; the form is hidden while there are no database settings.

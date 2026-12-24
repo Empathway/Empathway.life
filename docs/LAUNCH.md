@@ -18,6 +18,14 @@
 - Someone with legal knowledge reads Privacy and Terms (preview), including the mismatches in the step 15 notes, then fills `approvedBy` and `approvedOn` for `privacy` and `terms` in `content/approvals.json`.
 - Test Accessibility claims for real, then fill `accessibility.testedWith`, `testedOn` and `knownProblems` in `content/site.json`.
 - Check the new line "This page isn't ready yet." (`content/policies.ts`).
+- Reviewer: approve or change every line in `content/chat/feelings.json`, `topics.json`, `shared.json`, `how-this-works.json` (`approvedBy`, `approvedOn`), after filling `content/chat/safety.json` (docs/REVIEWER-CHAT-SAFETY.md).
+- Reviewer: check the rules and the eight gaps in the step 12 notes, above all what happens after level 2 (`lib/chat/conversation.ts`, `AFTER_CRISIS`) and the word lists in `content/chat-matching.json`.
+- Ask three people to use `/chat` in preview and say whether it is a person. All three must say it is not.
+- Add real workshops to `content/workshops.json` (fields: `lib/workshops/types.ts`; `startsAt` with the offset, such as `2027-07-15T19:00:00+01:00`, and `timeZone`). Set `leaveAnyTime: true` only if the person running it agrees to the line. Redeploy after each one ends.
+- Decide the topics and how people book (DESIGN.md 12.4 `[DECIDE]`).
+- If the groups really are small, change `intro` in `content/workshops-words.json` to "Small groups, simple topics. Come as you are."
+- Check the workshop wording listed in the step 13 notes.
+- The reviewer reads and signs the word lists that pick a chat reply (`content/chat-matching.json`, `approvedBy` and `approvedOn`). The builder wrote them; chat stays off in public until they are signed.
 
 ## Check the helplines (before launch, then every month)
 - A person opens each `source` and `otherSources` link in `content/helplines.json` and checks every number, keyword, hour and cost, including 999, 112 and the Text About It fallback 086 1800 280. Then update `lastChecked`. No check has been made by a person yet. Do not ring or text the lines to test them.
@@ -54,6 +62,24 @@
 - With a screen reader, on `/` with movement on: all three sheets are read, and Tab brings each link into view.
 - Someone who gets motion sickness, or is tired, tries the story and says whether it is too much (`/`).
 - Whoever checks the privacy page: Home keeps one entry, `intro-seen`, in `sessionStorage` until the tab closes, so the intro shows once (DESIGN.md 12.1). DESIGN.md 16's table and `content/policy-text.ts` do not list it.
+- On a real iPhone and Android phone: open the keyboard on `/chat`; the box, `Send` and `Get help now` stay in view, also after the card appears.
+- With VoiceOver and TalkBack: are new replies read, is the card announced, does focus stay in the box?
+- With a screen reader and a real phone: filter, open a card, press Back, and open one workshop's page.
+
+## Open the waitlist (step 14)
+
+Waitlist, in this order (the form stays hidden until step 4):
+1. Create a Supabase project in an EU region (check the plan: free projects may pause, and a paused project deletes nothing). Fill `database.*` and `minimumAge.waitlist` in `content/site.json`, and do the data protection impact assessment (DESIGN.md 16).
+2. SQL editor: run `db/001_waitlist.sql`. Turn on the pg_cron extension and run `db/002_daily_deletion.sql`.
+3. Prove the public key cannot read it. With the project's **publishable (anon)** key: `curl -i "$SUPABASE_URL/rest/v1/waitlist?select=*" -H "apikey: $PUBLISHABLE_KEY"`. It must answer with a permission error (401 or 403), never rows. Do the same with `-X POST "$SUPABASE_URL/rest/v1/rpc/waitlist_delete" -H 'content-type: application/json' -d '{"p_email":"a@example.invalid"}'`: refused.
+4. On a private test deployment (not the public site), set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (the secret key) as server environment variables and rebuild. Never put them in a file in the repository.
+5. Join with a test address of your own. Check the row in the Table editor. Join again: same message, still one row. Then `select public.waitlist_delete('that address');` must answer 1.
+6. Add a row dated in the past and check the next morning that it has gone: `insert into public.waitlist (email, consent_version, consented_at, delete_after) values ('old@example.invalid','waitlist-v1', now() - interval '13 months', current_date - 40);` then `select * from cron.job_run_details order by start_time desc limit 3;`
+- On the day sessions open: `select public.waitlist_sessions_opened('YYYY-MM-DD');` once, send the email in CONTENT.md 6, and set `WAITLIST=off`.
+- Delete-on-request: someone watches the contact address and runs `waitlist_delete` within one month.
+- Turn on GitHub secret scanning. Set a weekly check that the database is awake.
+- **Before the waitlist opens:** give the server a database user that can only add to the waitlist table (DESIGN.md 17.1). The build uses the secret key, which can do everything. Until this is done, do not set the database settings on the public site.
+- The rate limit counts on each server instance separately and forgets on restart, and its message says "Please wait a minute." when the wait can be an hour. Decide whether that is good enough.
 
 ## Accounts and hosting
 - GitHub: turn on secret scanning and Dependabot alerts (Settings, Code security).

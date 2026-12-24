@@ -224,8 +224,11 @@ test('reacts when the reduced-motion setting changes while open', async ({ page 
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await expect(readout).toHaveText('Motion: full')
 
-  // The "Reduce movement" switch wins over the device, both ways.
-  await page.evaluate(() => (document.documentElement.dataset.motion = 'reduce'))
+  // The "Reduce movement" switch wins over the device, both ways. This presses the real switch
+  // in the footer: writing the attribute by hand raced with the page's own answer to a device
+  // change, and lost about 1 time in 12.
+  const motionSwitch = page.locator('[data-motion-switch]')
+  await motionSwitch.click()
   await expect(readout).toHaveText('Motion: reduced')
   // The hold line still takes the whole hold to fill.
   await hold(page).focus()
@@ -233,17 +236,22 @@ test('reacts when the reduced-motion setting changes while open', async ({ page 
   expect(await style(hold(page).locator('.hold-line'), 'transition-duration')).toBe('1.2s')
   await page.keyboard.up('Space')
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.evaluate(() => (document.documentElement.dataset.motion = 'full'))
+  await page.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  await motionSwitch.click()
   await expect(readout).toHaveText('Motion: full')
   expect(await longest()).toBe(0.2)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.evaluate(() => delete document.documentElement.dataset.motion)
+  await expect(readout).toHaveText('Motion: full')
   await page.evaluate(() => {
     const seen = window as unknown as { glided: boolean }
     new MutationObserver((changes) => {
       if (changes.some((c) => [...c.addedNodes].some((n) => (n as Element).className === 'focus-glide'))) seen.glided = true
     }).observe(document.body, { childList: true })
   })
+  // Back from the footer switch to the middle of the page, then two Tabs: the ring glides
+  // from one keyboard-focused thing to the next.
+  await hold(page).focus()
+  await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
   await expect.poll(() => page.evaluate(() => (window as unknown as { glided?: boolean }).glided)).toBe(true)
 })

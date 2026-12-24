@@ -370,6 +370,8 @@
   .chat-not-ready a {
     display: inline-block;
     padding-block: 6px;
+    /* Links inside a sentence are underlined, so colour is not the only sign. */
+    text-decoration: underline;
     text-underline-offset: 5px;
   }
 }
