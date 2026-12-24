@@ -221,6 +221,10 @@ The component wraps everything in the frame:
 - Icons and `public/share.jpg`: `node scripts/make-pictures.ts`. New pictures need an entry in `content/image-credits.json`.
 - Font fallbacks (`styles/fonts.css`, stacks in `styles/tokens.css`) are sized per local font; a new face needs its own.
 
+- A new route handler or other address without a page: `scripts/csp-hashes.ts` gives it `script-src 'self'`.
+- `/_next/image` is off (`images.unoptimized`): use plain `<img>`, or decide again.
+- Privacy tests use `tests/e2e/traces.ts` (`record`, `onDevice`). A new place to type needs one.
+
 ## Step 0: what was unclear, and the reading chosen
 
 - The build guide says "one step, one branch" and "a new session for each step". AUTOBUILD.md replaces both for `BUILD`: one branch, `build/site`. Each step is still built in a fresh session that reads the documents again.
@@ -700,3 +704,54 @@ INP (Pixel 7, CPU x4, 3 runs, seven pages): 40 to 88 ms. Fonts 76.9 KB. First sc
 | `npm run test:e2e` | 1080 passed, 71 skipped, 0 failed |
 | `npm run check:text` | fails: 24 policy brackets |
 | `npm run launch-check` | fails: 77 problems, none from tests |
+
+## Step 17: Full check, part 3 (security and privacy)
+
+Run on 2026-12-24 against our own two production builds on this machine, with a stand-in database on localhost. No outside host, no real Supabase project. Chromium only.
+
+**Results after the fixes:** typecheck passes; 633 unit tests, 1 skipped; 726 browser tests, 2 skipped; both builds; `db/test-local.sh` passes; `npm audit` 0.
+
+**Fixed, most serious first**
+1. Rate limit read the first `x-forwarded-for` entry, which the sender writes. Behind a proxy that appends, every request could claim a new address. Now the last entry. (`lib/waitlist/handler.ts`)
+2. Each IPv6 address counted alone, so one connection (a whole /64) had unlimited tries. Now counted by /64. (`lib/waitlist/limit.ts`)
+3. The database request followed redirects, carrying the `apikey` header and the entry with it. Now `redirect: 'error'`. (`lib/waitlist/supabase.ts`)
+4. `/_next/image` was open though nothing uses it: anyone could ask the server to resize pictures. Closed with `images.unoptimized`. (`next.config.ts`)
+5. C1 control characters (U+0085 is a line break to some mail software), half characters (a real database would answer 503) and, in addresses, invisible characters were accepted. Now refused. (`lib/waitlist/fields.ts`)
+6. `application/jsonx` and `application/json-patch+json` were taken as JSON. Now only `application/json`.
+7. `/offline`, `/sw.js`, `/api/*` and other addresses with no inline script carried the not-found page's script hashes. Now `script-src 'self'`. (`scripts/csp-hashes.ts`)
+
+Tests: `tests/unit/waitlist.test.ts`; `tests/e2e/security.spec.ts`; `tests/e2e/privacy.spec.ts`, `privacy.preview.spec.ts`, `traces.ts` (service worker on; requests, storage, IndexedDB, Cache Storage, cookies, URL, history state, console searched for made-up words).
+
+**DESIGN.md 17.1**
+
+| Line | Result |
+|---|---|
+| XSS | Met. `dangerouslySetInnerHTML` only for three fixed scripts in `app/layout.tsx`, `components/home/Intro.tsx`, and JSON-LD with `<` escaped. No `innerHTML`, `eval` |
+| Outside code | Met. No page asks another origin for anything (browser test guard); CSP 'self' only |
+| CSRF | Met. JSON only, `Origin` must match the host, no cookies, no CORS headers, GET changes nothing. The scheme of `Origin` is not compared; a browser cannot use that (preflight fails) |
+| Database injection | **Not met.** No SQLAlchemy (one-function option): values go as JSON to Supabase's REST address, never into SQL text. **The server uses the secret key, which can do everything in the project, not a user that can only add** |
+| Flooding | Met with limits: 5 an hour, 429 with `Retry-After`. Memory only, per server instance, forgets on restart. Relies on the host setting `x-real-ip` / `x-forwarded-for` |
+| Robots | Met. Trap field and 2 seconds. The time is what the browser says, so a script written for this site passes both |
+| Email injection | Met. Line breaks and control characters refused in every field, in the server and the table |
+| Leaked secrets | Met for the tree and history (no key, token, password or database address found). Environment only; nothing named SUPABASE or the key in browser files. **Person:** GitHub secret scanning. No automatic scan before a push |
+| Weak dependencies | Lockfile and `npm audit` on pull requests: met. No Python, so no `pip-audit`. **Person:** Dependabot alerts. Only DESIGN 18.1 packages and test tools |
+| Supabase open | Met in SQL: RLS on, no policies, public roles revoked from table and functions (tested on local Postgres 16). **Person:** prove on the real project |
+| Error details | Met. Fixed answers; the only log line is "waitlist: the database did not take an entry", also when the database's error quotes the row |
+| Site copied | **Needs a person:** close domain names, two-factor sign-in |
+
+**DESIGN.md 17.2:** every header is present with the written value on every page type, 404, `/sw.js`, `/api/*`, fonts, pictures and build files, in both builds; preview answers carry `noindex, nofollow`. CSP: hashes instead of a nonce (step 1), each page's hashes exactly match its inline scripts, no `unsafe-inline`/`unsafe-eval` in `script-src`, `connect-src` without the unused api host. Two exceptions, left:
+- Next.js's own 308 for a trailing slash (`/help/`) has no headers. The `Location` is always a path on this site.
+- An address differing only in capitals (`/HELP`) answers 404 with the CSP of `/help`, so that 404 page's scripts are blocked (header rules ignore capitals; pages do not). It fails closed; links and numbers work. `experimental.caseSensitiveRoutes` would likely fix it; not tried, being experimental.
+
+**17.3:** not applicable, there are no accounts.
+
+**Nothing typed leaves the browser:** confirmed for Home's mood check, the five Reset tools, chat in preview (both pages) and the waitlist form before sending. The only copy is Write's `localStorage["writing"]`, and only after `Keep on this device`. The worker stores its eight pages and their files; never `/chat`, `/api`, a query or a body. By design, and not typed words: a workshop topic and card are in the URL (`?topic=&open=`), and the page a mood link leads to is seen by the server like any visit.
+
+**Other checks:** no `target=_blank`; no open redirect; no visitor value in a response header; no source maps; `.env*` ignored, only `.env.example` in history; workshop links must be `https://`. Service worker scope is the whole site: a script injected on this origin could rewrite the stored Help page, so the CSP is what protects it.
+
+**Left open**
+- A database user that can only add (see LAUNCH).
+- Anyone can use up the 5 tries of people sharing their address (school, office, mobile network). The message says "wait a minute"; the wait can be an hour.
+- Without a proxy that sets the address headers (bare `next start`), a sender chooses its own address and the limit does not hold.
+- No limit across all addresses: many addresses can fill the table with made-up entries, since there is no confirmation email.
+- Text is stored as typed: a name such as `=HYPERLINK(...)` would run if the list were exported and opened in a spreadsheet.

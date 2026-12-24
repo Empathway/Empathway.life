@@ -94,6 +94,10 @@ Waitlist, in this order (the form stays hidden until step 4):
 - Turn on GitHub secret scanning. Set a weekly check that the database is awake.
 - **Before the waitlist opens:** give the server a database user that can only add to the waitlist table (DESIGN.md 17.1). The build uses the secret key, which can do everything. Until this is done, do not set the database settings on the public site.
 - The rate limit counts on each server instance separately and forgets on restart, and its message says "Please wait a minute." when the wait can be an hour. Decide whether that is good enough.
+- Host the site behind a proxy that sets `x-real-ip` or `x-forwarded-for` itself (Vercel does, by its documents; check after deploying: six joins from one connection, the sixth must be refused even with a made-up `X-Forwarded-For`).
+- Before exporting the waitlist to a spreadsheet: import every column as text, so that nothing typed runs as a formula.
+- The repository's commit history shows contributors' email addresses, including a university one. Anyone who minds should set GitHub's private address for later commits.
+
 
 ## Accounts and hosting
 - GitHub: turn on secret scanning and Dependabot alerts (Settings, Code security).
