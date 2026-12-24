@@ -13,7 +13,8 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The browser tests alone take about 20 minutes on this runner (1,166 tests, 2 at a time).
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:

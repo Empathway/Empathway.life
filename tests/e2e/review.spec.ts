@@ -64,8 +64,11 @@ test('review 12: every link on Home goes somewhere', async ({ page }) => {
   expect(hrefs.size).toBeGreaterThan(8)
 })
 
-test('review 13: the desk has no join where its texture tile repeats', async ({ page, context }) => {
-  await page.setViewportSize({ width: 1800, height: 1400 })
+test('review 13: the desk has no join where its texture tile repeats', async ({ browser, baseURL }) => {
+  // One picture dot per CSS pixel, whatever the project: the tile is 600 CSS px, and on the
+  // phone project (2.6 dots per pixel) lines 600 and 1200 of the picture were not its joins.
+  const context = await browser.newContext({ baseURL, viewport: { width: 1800, height: 1400 }, deviceScaleFactor: 1, serviceWorkers: 'block' })
+  const page = await context.newPage()
   await page.goto('/')
   // The desk alone: nothing lying on it.
   await page.evaluate(() => {
@@ -92,6 +95,7 @@ test('review 13: the desk has no join where its texture tile repeats', async ({ 
   }, shot)
   // A visible join would be a line that differs far more than its neighbours do.
   for (const join of joins) expect(join).toBeLessThan(typical * 2 + 1)
+  await context.close()
 })
 
 test('review 16: nothing smaller than 13 px is there to be read', async ({ page }) => {
