@@ -1,6 +1,5 @@
 import { Paper } from '@/components/paper/Paper'
 import { pages } from '@/content/copy'
-import '@/styles/errors.css'
 import { ErrorLinks } from './ErrorLinks'
 import { Numbers } from './Numbers'
 
