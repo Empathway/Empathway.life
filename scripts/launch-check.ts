@@ -34,7 +34,7 @@ const sections: [string, string[]][] = [
   ['Visible text', scanText(root)],
   ['Reviewer approval of exercises and help wording', unapproved(json('content/approvals.json'))],
   ['Chat safety check (docs/REVIEWER-CHAT-SAFETY.md)', safety.problems],
-  ['Chat replies', features.chat ? replies.problems : []],
+  ['Chat replies', replies.problems],
   ['Helplines', helplineProblems(json('content/helplines.json'), new Date())],
   ['Image credits', imageProblems(images, json('content/image-credits.json'))],
   ['Waitlist', waitlistProblems(env.WAITLIST, hasDatabaseSettings(env))],

@@ -1,0 +1,18 @@
+{
+  "replies": [
+    {"id": "sleep-01", "type": "topic", "feelings": [], "topics": ["sleep"], "text": "Nights can make everything louder.", "suggestions": [], "approvedBy": null, "approvedOn": null},
+    {"id": "sleep-02", "type": "topic", "feelings": [], "topics": ["sleep"], "text": "It might help to stop chasing sleep and just rest for a bit.", "suggestions": [], "approvedBy": null, "approvedOn": null},
+    {"id": "study-work-01", "type": "topic", "feelings": [], "topics": ["study-work"], "text": "Deadlines can take over the whole room.", "suggestions": [], "approvedBy": null, "approvedOn": null},
+    {"id": "study-work-02", "type": "topic", "feelings": [], "topics": ["study-work"], "text": "What's the smallest piece you could do, or leave, today?", "suggestions": [], "approvedBy": null, "approvedOn": null},
+    {"id": "family-01", "type": "topic", "feelings": [], "topics": ["family"], "text": "Family things can sit very deep.", "suggestions": [], "approvedBy": null, "approvedOn": null},
+    {"id": "family-02", "type": "topic", "feelings": [], "topics": ["family"], "text": "You can care about someone and still need space from this.", "suggestions": [], "approvedBy": null, "approvedOn": null},
+    {"id": "relationships-01", "type": "topic", "feelings": [], "topics": ["relationships"], "text": "It's hard when it's about someone who matters to you.", "suggestions": [], "approvedBy": null, "approvedOn": null},
+    {"id": "relationships-02", "type": "topic", "feelings": [], "topics": ["relationships"], "text": "What do you wish they understood?", "suggestions": [], "approvedBy": null, "approvedOn": null},
+    {"id": "money-01", "type": "topic", "feelings": [], "topics": ["money"], "text": "Money worry can follow you into everything.", "suggestions": [], "approvedBy": null, "approvedOn": null},
+    {"id": "money-02", "type": "topic", "feelings": [], "topics": ["money"], "text": "A free money advice service may help with the practical part.", "suggestions": [], "approvedBy": null, "approvedOn": null},
+    {"id": "health-01", "type": "topic", "feelings": [], "topics": ["health"], "text": "Health worries can be hard to switch off.", "suggestions": [], "approvedBy": null, "approvedOn": null},
+    {"id": "health-02", "type": "topic", "feelings": [], "topics": ["health"], "text": "A doctor or pharmacist can answer what this helper can't.", "suggestions": [], "approvedBy": null, "approvedOn": null},
+    {"id": "loss-01", "type": "topic", "feelings": [], "topics": ["loss"], "text": "That's a lot to be without.", "suggestions": [], "approvedBy": null, "approvedOn": null},
+    {"id": "loss-02", "type": "topic", "feelings": [], "topics": ["loss"], "text": "You can take as long as you need here.", "suggestions": [], "approvedBy": null, "approvedOn": null}
+  ]
+}

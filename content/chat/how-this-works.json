@@ -1,0 +1,8 @@
+{
+  "replies": [
+    {"id": "how-01", "lead": "It follows rules.", "text": "This helper looks for words about how you feel, then picks a reply people wrote earlier. It isn't a person and it doesn't understand you the way a person would.", "approvedBy": null, "approvedOn": null},
+    {"id": "how-02", "lead": "It can get things wrong.", "text": "If a reply doesn't fit, ignore it.", "approvedBy": null, "approvedOn": null},
+    {"id": "how-03", "lead": "It stays with you.", "text": "What you write stays in this page. We never receive it, and it's gone when you close the page.", "approvedBy": null, "approvedOn": null},
+    {"id": "how-04", "lead": "It isn't for emergencies.", "text": "If you might hurt yourself, or you're in danger, choose Get help now.", "approvedBy": null, "approvedOn": null}
+  ]
+}

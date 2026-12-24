@@ -1,0 +1,32 @@
+{
+  "expansions": { "im": "i am", "youre": "you are", "u": "you", "r": "are" },
+  "negators": ["not", "no", "never", "dont", "isnt", "arent", "wasnt"],
+  "feelings": {
+    "anxious": ["anxious", "anxiety"],
+    "sad": ["sad", "sadness"],
+    "overwhelmed": ["overwhelmed", "overwhelming"],
+    "angry": ["angry", "anger"],
+    "lonely": ["lonely", "loneliness"],
+    "numb": ["numb", "numbness"],
+    "tired": ["tired", "tiredness"],
+    "ashamed": ["ashamed", "shame"],
+    "grieving": ["grieving", "grief"],
+    "hopeful": ["hopeful"],
+    "okay": ["i am okay", "i am ok", "i am fine", "i am alright", "i feel okay", "i feel ok", "i feel fine", "feeling okay", "feeling ok", "doing okay", "doing ok", "today is okay"]
+  },
+  "topics": {
+    "sleep": ["sleep", "sleeping", "slept", "insomnia"],
+    "study-work": ["study", "studying", "exam", "exams", "deadline", "deadlines", "college", "school", "assignment", "job", "my work", "at work", "work is"],
+    "family": ["family", "mum", "mom", "dad", "parents", "brother", "sister"],
+    "relationships": ["relationship", "relationships", "boyfriend", "girlfriend", "partner", "breakup", "friend", "friends"],
+    "money": ["money", "rent", "bills", "debt"],
+    "health": ["health", "illness"],
+    "loss": ["loss", "died", "passed away", "funeral"]
+  },
+  "notAPerson": ["are you real", "are you a person", "are you a real person", "are you human", "are you a human", "are you a robot", "are you a bot", "are you ai", "are you an ai", "is this a real person", "am i talking to a person", "am i talking to a real person"],
+  "medical": ["diagnose", "diagnosis", "medication", "medications", "medicine", "medicines", "meds", "tablets", "prescription", "antidepressant", "antidepressants", "do i have depression", "do i have anxiety", "do i have adhd"],
+  "rude": ["you suck", "you are useless", "you are stupid", "you are rubbish", "shut up", "stupid bot", "useless bot"],
+  "goodbye": ["bye", "goodbye", "bye bye", "thanks", "thank you", "thanks so much", "thank you so much", "ok bye", "okay bye", "ok thanks", "okay thanks", "thanks bye", "good night", "goodnight"],
+  "breathe": ["help me breathe"],
+  "allow": ["i want to keep writing", "i dont know where to start", "i just need to vent"]
+}
