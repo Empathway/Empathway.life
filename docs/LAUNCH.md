@@ -35,6 +35,11 @@
 - Ground and Body scan, on a real phone (`/reset/ground`, `/reset/body-scan`): finish both with eyes half closed, pressing only one place (step 6's "Done when"; no person has done this). With a screen reader, check that each new card and passage is read once, and that `Swap it` reads the new words.
 - Reviewer: approve `content/reset/ground.json` (`ground`) and `content/reset/body-scan.json` (`body-scan`) in `content/approvals.json`. The "Worse" reply reads oddly straight after Ground (see the `frame-demo/ground` line above); it has not been changed.
 
+- Timer and Write, on a real iPhone and Android phone: run a timer with the phone locked and unlocked; in Write, use `Keep on this device`, `Delete from this device` and `Save as a text file`, try private browsing, and check the warning on closing the tab (iPhone Safari does not show it).
+- Reviewer: approve `content/reset/timer.json` (`timer`) and `content/reset/write.json` (`write`) in `content/approvals.json`. Decide whether Write should end with `Next` and "How was that?"; no document gives it an ending.
+- Whoever writes the privacy page: Write stores the text on the device under `writing`, only when asked.
+- Sound (optional): recordings we own or CC0, under 1 MB each, for `content/reset/sound.json` (`sounds`, `chime`). Until then there is no sound control.
+
 ## Accounts and hosting
 - GitHub: turn on secret scanning and Dependabot alerts (Settings, Code security).
 - After the first deployment: open `/help`, and check in the network panel that the `Content-Security-Policy` header has `sha256-` values and the page has no console errors.

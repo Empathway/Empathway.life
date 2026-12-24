@@ -1,0 +1,11 @@
+{
+  "off": "Sound is off",
+  "on": "Sound is on",
+  "volume": "Volume",
+  "chime": null,
+  "sounds": [
+    { "id": "rain", "label": "Rain", "file": null, "licence": null, "source": null },
+    { "id": "sea", "label": "Sea", "file": null, "licence": null, "source": null },
+    { "id": "noise", "label": "Soft noise", "file": null, "licence": null, "source": null }
+  ]
+}

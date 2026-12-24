@@ -1,0 +1,9 @@
+{
+  "question": "How long would you like?",
+  "unit": "min",
+  "start": "Start",
+  "pause": "Pause",
+  "carryOn": "Carry on",
+  "add": "Add 5 minutes",
+  "end": "Time's up. No rush."
+}

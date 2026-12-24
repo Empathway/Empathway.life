@@ -12,7 +12,7 @@ Branch: `build/site`. Started 24 December 2026.
 | 4 | Reset chooser | Done. No tool is built yet, so in the **public** build the "How was that?" question cannot be reached; `Worse` is tested in preview only | typecheck passes; 166 unit tests, 1 skipped; 216 browser tests (Chromium desktop, Pixel 7, preview), 2 skipped; both builds; check:text passes; launch-check fails with 41 problems, none from tests; axe WCAG 2.2 AA clean on every state at 320, 375, 1440 | See step 4 notes | Chromium only. No real phone or screen reader |
 | 5 | Breathe | Done. **No person has felt whether it is calm** (LAUNCH.md) | typecheck passes; 188 unit tests, 1 skipped; 258 browser tests (Chromium desktop, Pixel 7, preview), 2 skipped; both builds; check:text passes; launch-check fails with 41 problems, none from tests; full 2 minutes run in real time: 126 samples of word, count and circle, 0 differ from the timing function; `web-design-guidelines` run | See step 5 notes | Chromium only. No real phone or screen reader |
 | 6 | Ground, Body scan | Done. **No person has tried it with their eyes half closed** (LAUNCH.md) | typecheck passes; 191 unit tests, 1 skipped; 316 browser tests, 2 skipped; both builds; check:text passes; browser tests compare the button boxes on every card and passage at 320, 375 and 1440 px and at 200% text, and go through both tools by clicking one spot on 375 x 667; `web-design-guidelines` run | See step 6 notes | Chromium only. No real phone or screen reader |
-| 7 | Timer, Write, sound | Not started | | | |
+| 7 | Timer, Write, sound | Done. Sound is built and hidden (no recordings). No person has tried it on a real device | typecheck passes; 218 unit tests, 1 skipped; 376 browser tests, 2 skipped; both builds; check:text passes; browser tests show storage empty before `Keep on this device`, one entry after, empty after delete, damaged, blocked and full storage, and no request with the text; `web-design-guidelines` run | See step 7 notes | Chromium only. No real phone or screen reader |
 | 8 | Home, plain version | Not started | | | |
 | 9 | Home, 3D story and intro | Not started | | | |
 | 10 | Home, hand and polish | Not started | | | |
@@ -246,3 +246,17 @@ The component wraps everything in the frame:
 - **Words:** swaps are the CONTENT.md 4.3 table (not the single example in DESIGN.md 12.3). "found", in the circles' names ("1 found"), is from `prototype/pages.html`. No passage or prompt is missing.
 - The title is hidden visually while a tool runs: the line "Ground · 2 of 5" says it (PAGE-LAYOUTS 5).
 - On a 375 px phone Ground's buttons take three rows, with `Stop` on its own.
+
+## Step 7: Timer, Write and sound
+
+- **Storage:** `lib/storage.ts` holds one entry, `localStorage["writing"]` = `{"v":1,"text":…}`, written only by `Keep on this device`. Nothing else in `lib/storage.ts`. The privacy page should say this.
+- **Reduce movement choice (step 2) is left where it is:** its inline script reads and writes `localStorage` before first paint and cannot import `lib/storage.ts` without being rewritten.
+- **Keeping is a snapshot.** Later typing is not saved until `Keep` is pressed again, and the line under the box says "Not saved…" again. `Clear` empties the box only; `Delete from this device` removes the kept copy and leaves the box as it is.
+- **Damaged data** shows an empty box and still offers `Delete from this device`.
+- **Warning before leaving** (the browser's own) when the box holds words that are not kept, but never for `Get help now`, other `/help` links, `tel:`, `sms:` or `Stop` (DESIGN.md 4.1 and 4.7 come before 12.3). Those leave at once and the words are gone.
+- **How Write ends:** the documents give no button for it. `Next` (CONTENT.md 1) is used to reach "How was that?"; the words are kept in memory and `Again` shows them. **For the reviewer.**
+- The box turns spell checking and form helpers off, because some send what is typed to a server. Saved files are `note.txt`, a name that does not say where they came from.
+- A starter is added without its "…", after any selected words.
+- **Clear** uses the two-step choice only (DESIGN.md says hold or two-step), so `HoldToConfirm` and its extra hold button are not used.
+- **Timer:** starts at 5 minutes; `Add 5 minutes` may pass 60. With reduced motion the ring stays whole. The screen is not kept awake (only Breathe asks for that). The choice of length is not stored.
+- **Sound:** `components/reset/SoundControl.tsx`, `lib/sound.ts` (Web Audio, loops, 1 s fades, loads only when chosen), `content/reset/sound.json`. To add a recording: put the file under `public/`, fill `file`, `licence`, `source` there and an entry in `content/image-credits.json`; the control then appears in Breathe and Timer. `chime` is the timer's end sound, played only while sound is on. Never tried with a real file.

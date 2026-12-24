@@ -1,0 +1,17 @@
+{
+  "label": "Write whatever you like. Nobody else can see this.",
+  "starters": ["Right now I feel…", "Something I'm carrying is…", "One thing that helped today…"],
+  "notSaved": "Not saved. It disappears when you leave this page.",
+  "kept": "Kept on this device. Anyone who uses this browser could open it.",
+  "deleted": "Deleted.",
+  "returning": "Here's what you kept last time.",
+  "failed": "This browser won't let us keep it. You can save it as a text file instead.",
+  "keep": "Keep on this device",
+  "delete": "Delete from this device",
+  "saveFile": "Save as a text file",
+  "clear": "Clear…",
+  "clearQuestion": "Clear everything you wrote? This can't be undone.",
+  "clearIt": "Clear it",
+  "keepIt": "Keep it",
+  "next": "Next"
+}

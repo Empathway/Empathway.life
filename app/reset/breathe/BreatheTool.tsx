@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { SoundControl, useSound } from '@/components/reset/SoundControl'
 import { ToolFrame, type ToolControls } from '@/components/reset/ToolFrame'
 import { toolName } from '@/components/reset/tools'
 import { Button } from '@/components/ui/Button'
@@ -96,6 +97,7 @@ type Shown = { breath: Breath; count: number; step: number } | null
 
 function Running({ finish, stop, choices, change }: Props) {
   const reduced = useReducedMotion()
+  const sound = useSound()
   const [session, setSession] = useState(() => ({
     pattern: choices.pattern,
     targetMs: choices.minutes * 60_000,
@@ -246,6 +248,7 @@ function Running({ finish, stop, choices, change }: Props) {
         <Switch on={choices.announce} onChange={(announce) => change({ announce })}>
           {words.screenReaderWords}
         </Switch>
+        <SoundControl player={sound} />
         {canVibrate && (
           <Switch on={choices.vibrate} onChange={(vibrate) => change({ vibrate })}>
             {words.vibration}
