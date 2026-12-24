@@ -10,7 +10,7 @@ Branch: `build/site`. Started 24 December 2026.
 | 2 | Header, footer, Help | Done. A person has **not** checked the numbers yet (LAUNCH.md) | typecheck passes; 49 unit tests; 146 browser tests (Chromium, desktop, Pixel 7, preview); both builds; launch-check fails with 34 problems, none from tests or helplines; `web-design-guidelines` run on `/help` and the shell | See step 2 notes | Chromium only. No real phone or screen reader. gov.ie refused automated reading |
 | 3 | Paper materials and controls | Done. "As handmade as the prototype" was judged by the builder from screenshots, not by a person | typecheck passes; 50 unit tests; 104 browser tests (Chromium desktop, Pixel 7, preview); both builds; check:text passes; `npm audit` 0; `/dev/materials` is 404 in public; axe WCAG 2.2 AA clean on it; lowest contrast on screenshot 4.55 (pink sticky) | No real photo used (step 10); logo rights unconfirmed; see step 3 notes | Touch is Chromium emulation only; no real phone, Safari, Firefox or screen reader |
 | 4 | Reset chooser | Done. No tool is built yet, so in the **public** build the "How was that?" question cannot be reached; `Worse` is tested in preview only | typecheck passes; 166 unit tests, 1 skipped; 216 browser tests (Chromium desktop, Pixel 7, preview), 2 skipped; both builds; check:text passes; launch-check fails with 41 problems, none from tests; axe WCAG 2.2 AA clean on every state at 320, 375, 1440 | See step 4 notes | Chromium only. No real phone or screen reader |
-| 5 | Breathe | Not started | | | |
+| 5 | Breathe | Done. **No person has felt whether it is calm** (LAUNCH.md) | typecheck passes; 188 unit tests, 1 skipped; 258 browser tests (Chromium desktop, Pixel 7, preview), 2 skipped; both builds; check:text passes; launch-check fails with 41 problems, none from tests; full 2 minutes run in real time: 126 samples of word, count and circle, 0 differ from the timing function; `web-design-guidelines` run | See step 5 notes | Chromium only. No real phone or screen reader |
 | 6 | Ground, Body scan | Not started | | | |
 | 7 | Timer, Write, sound | Not started | | | |
 | 8 | Home, plain version | Not started | | | |
@@ -222,3 +222,16 @@ The component wraps everything in the frame:
 - **Without JavaScript:** the chooser and `Stop` work. An exercise needs JavaScript, so the question does too.
 - **Footer left as it is:** swapping in `RuledPage` would change its margin line (8 px to 52 px), line strength, torn edge and texture.
 - **Found, not changed (step 2's footer):** at 901 px and wider the footer links stack in a column; PAGE-LAYOUTS 1 shows rows. `flex: 1 0 calc(50% …)` in `styles/shell.css` still applies there; `flex: none` on those `li` inside the 901 px query should fix it.
+
+## Step 5: Breathe
+
+- **Length:** the session ends at the first end of an out-breath at or after the chosen time, so 2 minutes is 126 s (Gentle), 120 s (No holding), 124 s (Box) or 133 s (4-7-8). The 3 seconds of "Get comfortable" come first and are not counted.
+- **Count** goes up (1 to 4, 1 to 6). The documents do not say which way.
+- **Circle:** eased in and out, not linear as in the mockup. The ring is drawn over the fill so that it stays visible at full size.
+- **No holding, pressed part way:** a hold on full lungs becomes the out-breath, a hold on empty becomes the next in-breath, an in- or out-breath carries on; the time still to go is kept.
+- **Halfway** line shows for 10 seconds, on 3 and 5 minutes. It is not announced (only phase words are).
+- **Screen wake** is on while breathing and off while paused, with no switch (DESIGN.md 12.3 says to keep the screen awake). **Vibration** is off until chosen and offered only on touch devices that report it. Neither choice, nor pattern or length, is stored.
+- **Sound** control: not here yet; step 7 builds it, hidden.
+- **Labels written by the builder, for review:** "Screen reader words: on / off" and "Vibration: on / off" (no document names these switches). "Pattern", "Length" and "min" are from PAGE-LAYOUTS 5.
+- **Where documents differ:** the before screen uses the whole CONTENT.md 4.1 intro, not the mockup's "Follow the circle."; "Change pattern" in the mockup is not in any document and is left out; while breathing the title is hidden visually, since the line "Breathe · Gentle · 2 min" says it.
+- On a 375 x 667 phone, `Start` is in view on the before screen and all controls are in view while breathing. With larger text the page scrolls.

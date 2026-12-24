@@ -1,9 +1,8 @@
-import { EmptyTool } from '@/components/reset/EmptyTool'
 import { pageMetadata } from '@/lib/page-metadata'
-import { features } from '@/lib/site-mode'
+import { BreatheTool } from './BreatheTool'
 
 export const metadata = pageMetadata('/reset/breathe')
 
 export default function Page() {
-  return <EmptyTool tool="breathe" trial={features.devPages} />
+  return <BreatheTool />
 }

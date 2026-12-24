@@ -28,6 +28,10 @@
 
 - With NVDA, VoiceOver or TalkBack: on `/reset/frame-demo/breathe` (preview), press `Next` and `Worse`; check the question is read, then the reply and the numbers.
 
+- Breathe, on a real iPhone and Android phone (`/reset/breathe`): do the full 2 minutes and say whether it felt calm (step 5's "Done when"; no person has done this). Check that the screen stays on, that `Vibration` buzzes on Android, and that `Stop` and `Get help now` work throughout.
+- Breathe, with NVDA, VoiceOver or TalkBack: only the words In, Hold and Out are read, once each, and `Screen reader words: off` stops them.
+- Reviewer: approve the Breathe wording (`content/reset/breathe.json`) with `breathe` in `content/approvals.json`, including the builder's labels `screenReaderWords`, `vibration`, `on`, `off`.
+
 ## Accounts and hosting
 - GitHub: turn on secret scanning and Dependabot alerts (Settings, Code security).
 - After the first deployment: open `/help`, and check in the network panel that the `Content-Security-Policy` header has `sha256-` values and the page has no console errors.
