@@ -15,7 +15,7 @@ Branch: `build/site`. Started 24 December 2026.
 | 7 | Timer, Write, sound | Done. Sound is built and hidden (no recordings). No person has tried it on a real device | typecheck passes; 218 unit tests, 1 skipped; 376 browser tests, 2 skipped; both builds; check:text passes; browser tests show storage empty before `Keep on this device`, one entry after, empty after delete, damaged, blocked and full storage, and no request with the text; `web-design-guidelines` run | See step 7 notes | Chromium only. No real phone or screen reader |
 | 8 | Home, plain version | Done. "Happy to launch it" was judged by the builder from screenshots, not by a person | typecheck passes; 170 unit tests, 1 skipped; 262 browser tests (Chromium desktop, Pixel 7, preview), 2 skipped; both builds; check:text passes; `npm audit` 0; launch-check fails with 41 problems, none new; axe WCAG 2.2 AA clean at 320, 375, 1440 with and without an answer; no sideways scroll at 320 to 1440, also with 200% text; `web-design-guidelines` run | See step 8 notes | Chromium only; no real phone, Safari, Firefox or screen reader. One unit test failed once under heavy load and passed 34 times after; its name was not captured (probably the 500 ms timing test in `tests/safety/safety.test.ts`) |
 | 9 | Home, 3D story and intro | Built. "Smooth on a mid-range phone" is **not** confirmed: no real phone was used | typecheck passes; 247 unit tests, 1 skipped; 536 browser tests (Chromium desktop, Pixel 7, preview), 2 skipped; both builds; no overlap at every 5% of the story and of the page at 320 x 568, 320 x 700, 375 x 667, 375 x 812, 768 x 1024, 1440 x 900; 4x CPU throttle on a phone viewport: 0 long tasks, 0 frames over 25 ms; `web-design-guidelines` applied | See step 9 notes | Chromium only. One step 8 test is flaky under load (see step 9 notes). check:text still fails with the 24 policy brackets |
-| 10 | Home, hand and polish | Not started | | | |
+| 10 | Home, hand and polish | Built. **"Done when" is not met**: five people have not seen the hand (LAUNCH.md) | typecheck passes; 608 unit tests, 1 skipped; 689 browser tests (Chromium desktop, Pixel 7, preview), 2 skipped; both builds; `web-design-guidelines` applied | See step 10 notes | Chromium only; no real phone or screen reader. Frame timing could not be measured cleanly (machine load 30+) |
 | 11 | Chat safety check | Done. The reviewer's lists and test messages do **not** exist yet (LAUNCH.md) | typecheck passes; 152 unit tests, 1 skipped (waiting for the reviewer); 160 browser tests (Chromium, desktop, Pixel 7, preview), 2 skipped (screenshots); both builds; check:text passes; launch-check fails with 40 problems, 6 of them the chat safety check | See step 11 notes | Chromium only. No screen reader. `web-design-guidelines` not run (the only page is a demo) |
 | 12 | Chat | Built, off in public. **"Done when" does not hold**: no reviewer approval, and no three people have been asked whether it is a person | typecheck passes; 554 unit tests, 1 skipped; browser tests 506 pass, 2 skipped when the load is light; chat alone 54 of 54 (`npx playwright test chat`, includes step 11's chat-safety spec); both builds; `npm audit` 0; launch-check fails, now listing 126 unapproved chat replies; axe WCAG 2.2 AA clean at 320, 375, 1440, also with 200% text; `web-design-guidelines` run | See step 12 notes | Chromium only; phone keyboard emulated; no real phone, Safari, Firefox or screen reader. Step 8's "a mood is never sent…" test fails on some runs: Chrome warns, a few seconds after load, about the error page's preloaded stylesheet (also on the base commit 4a65be3) |
 | 13 | Workshops | Done. Every state seen on the preview demo board with made-up workshops; Back closes an open card (browser test) | typecheck passes; 256 unit tests, 1 skipped; 481 browser tests, 2 skipped, 1 failed (Home "a mood is never sent": a CSS preload warning; it fails the same way on 4a65be3, before this step, and comes and goes with timing); both builds; axe clean on the empty board, the demo board, an open card and a workshop page; no sideways scroll at 320, 375, 1440, also with 200% text; `web-design-guidelines` run | See step 13 notes | Chromium only; no real phone, Safari, Firefox or screen reader |
@@ -162,6 +162,12 @@ The component wraps everything in the frame:
 - The story's height, pieces and fit are measured when sizes change. A new piece inside `[data-home-pieces]` is picked up; give it a place up to 1100 px and above it, and run `tests/e2e/story.spec.ts` (add its class to `DECORATION` there if it is not a `.home-piece`).
 - The intro: `components/home/Intro.tsx` and `introScript.ts`. `<html data-intro>` while it covers, `data-arrived` while pieces settle. Any step-10 underline on "loud" should start when `data-arrived` appears, or at once when there is no intro.
 - Browser tests that visit `/` with movement allowed meet the intro. Set `reducedMotion: 'reduce'`, or add `sessionStorage` `intro-seen` first.
+
+### Home decoration (step 10)
+- The dotted hand is one component, `components/home/DottedHand.tsx`, behind one flag, `SHOW_HAND`. With it off, `tests/e2e/hand.spec.ts` skips the hand's tests and everything else passes.
+- `.home-piece.piece-extra` shows only from 1101 px while the story runs; the still page does not carry it. A new one needs a place in `styles/home.css` that stays clear of the other pieces at 700 px and 900 px of height.
+- The rooms' landing, tilt and two breaths: `components/home/RoomMotion.tsx`. A card that gets focus is shown at once. Anything new that hides content until it animates must do the same.
+- `tests/e2e/review.spec.ts` holds the tests for DESIGN.md 20 that no other test covers.
 
 ### Policies and error pages (step 15)
 - Policy wording: `content/policy-text.ts`, the quoted blocks of CONTENT.md 7 to 10, character for character (a unit test compares them). Change CONTENT.md first, then copy.
@@ -455,3 +461,43 @@ The component wraps everything in the frame:
 - `content/chat-matching.json` (the word lists that pick a chat reply) now carries `approvedBy` and `approvedOn`, both null. `matchingApproval` in `lib/release/approvals.ts` keeps chat off in public and makes `launch-check` report it until the reviewer signs.
 - The error pages' style file was preloaded on every page and never used, because the error boundary wraps every page. Chromium warns about that a few seconds after load, which failed the Home test "a mood is never sent…" whenever a page stayed open long enough. The rules are now in the main stylesheet (`styles/globals.css` imports `errors.css`), with a browser test.
 - Waitlist: DESIGN.md 17.1 asks for a database user that can only add. The build uses the secret key. Recorded in `docs/LAUNCH.md` as a must-do before the waitlist opens; the form is hidden while there are no database settings.
+
+## Step 10: Home, hand and polish
+
+- **Added:** the dotted hand (`--dusk` halftone dots, lifting "a good memory" and turning it 12°); polaroids "the sky held on", "slow waves", "tea first", "the window i open first", "still here" with pen drawings; the "things that helped today" note; gel notes, heart and stars; the rose underline on "loud"; rooms that land once and tilt up to 5° towards the mouse; the Reset card's two breaths.
+- **No photos or scans:** none with a licence is in the repository. The drawings are inline SVG in `components/home/Drawings.tsx`.
+- **Step 9's three weak points:**
+  1. The passing sheet: it now grows to 1.13 times at most, lifts 120 px and fades from 120 to 320 px past the camera (DESIGN.md 12.1 says 260 to 580). Its buttons are invisible unless the sheet is at least three quarters there.
+  2. A sheet ahead is drawn at a fifth of its true distance, so it arrives at about 0.8 of its size, not 0.44. `[0.2, 60]` became `[0.25, 60]` and `[0.65, 1760]` became `[0.7, 1760]` in the camera path; the dots still change at 30% and 75%.
+  3. The extra pieces above, on wide screens only. Phones keep step 9's slivers.
+- **Choices where documents differ:** the hand shows from 1101 px, not 900, because nothing narrower has room for it beside the sheet. "notice one thing" is not repeated on sheet 3: the mood check's polaroid already says it. On short screens (820 px high or less) the leaf, postmark, "keep this one" and the heart are left out. The card circle's two breaths take 16 s; the `Reduce movement` switch stops them.
+- **Shared files:** none under `components/paper/`, `components/ui/`, `styles/materials.css` or `app/layout.tsx`. `app/page.tsx` gained `RoomMotion`.
+- **Tests changed:** `story.spec` checks the hand as decoration too (tighter, nothing loosened). `tests/unit/home-story.test.ts`: the resting state now lists `depth` and `leaving`; two tests added.
+- **`web-design-guidelines` on Home:** decorative SVGs are hidden, movement is transform, opacity and clip-path only, and follows reduced motion and the switch. Title Case skipped. No change needed.
+- **Weak points left:** at 200% text on a 320 or 375 px phone, "everything" breaks without a hyphen (Chromium on Linux has no hyphenation). Some pieces overlap each other a little, as in a scrapbook. The leaving sheet is faint and large-ish for a short part of the scroll. At very large text the "you are not alone" strip is now hidden.
+- **Speed:** 4x CPU throttle, scrolling the story down and back: median frame 16.7 ms, no long task. Frames over 25 ms swung from 3 (412 px) to between 29 and 75 (1440 px) with the same page, with the hand on or off, on a machine at load 30 or more. **Not a usable measurement;** step 17 should repeat it on a quiet machine.
+
+### DESIGN.md section 20, all 18 rows
+
+Screenshots are in `Empathway-screens/` (`step10-*`), outside the repository.
+
+| # | In the prototype | Now | Evidence |
+|---|---|---|---|
+| 1 | Crisis help only at the bottom | `Get help now` in every header, `/help` | `shell.spec` "Get help now on every page at … px" |
+| 2 | "Talk to someone" opens a helper | "Talk it through" | `home.preview.spec` "with chat on: the Talk button…" |
+| 3 | No menu below 760 px | `Menu` and drawer | `shell.spec` "opens by keyboard, closes by Escape…" |
+| 4 | Sticky note covers a link on a phone | Nothing covers words | `story.spec` "no piece covers words"; `home.spec` "… covers words"; `step10-story-build-000-375.png` |
+| 5 | Intro never leaves without JavaScript | Intro only with JavaScript | `story.spec` "there is no intro, no story…", "ends on its own even if the site’s scripts never arrive" |
+| 6 | Intro on every load | Once a visit | `story.spec` "shows once per visit…" |
+| 7 | Mood answers in handwriting | Body font | `review.spec` "review 7" |
+| 8 | "pick one, or a few" | "pick one" | `review.spec` "review 8" |
+| 9 | Answer in a hidden region | Region always there | `home.spec` "picking pins one slip…"; a screen reader **needs a person** |
+| 10 | Invented quotes and club | Removed | `review.spec` "review 10" |
+| 11 | Fonts and a script from elsewhere | Own site only | `review.spec` "review 11"; `fixtures.ts` fails any outside request |
+| 12 | 14 links to `#` | Every link goes somewhere | `review.spec` "review 12" |
+| 13 | Wood-like desk with joins | Drawn dark card, no joins | `review.spec` "review 13" measures the joins. Whether it looks like card **needs a person**; it is not a scan |
+| 14 | Reduced motion checked once | Watched while open | `story.spec` "turning reduced motion on part way…", "the Reduce movement switch…"; `hand.spec` |
+| 15 | Focus on hidden sheets | The page goes to the sheet | `story.spec` "a link on a sheet that is out of sight…", "Tab never lands…" |
+| 16 | 10 px stamp and ticket text | Only in hidden decoration | `review.spec` "review 16" |
+| 17 | Circle never stops | Two breaths | `review.spec` "review 17" |
+| 18 | Mark recoloured by a filter | Cream files | `review.spec` "review 18". **Partly:** still WebP, not SVG (step 3), and logo rights unconfirmed |

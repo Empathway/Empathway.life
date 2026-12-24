@@ -36,7 +36,17 @@
     "care": "with care",
     "water": "drink some water :)",
     "ticketTwo": { "kicker": "next stop", "title": "whatever you need", "number": "No. 0002" },
-    "keepGoing": "keep going"
+    "keepGoing": "keep going",
+    "polaroids": {
+      "sky": "the sky held on",
+      "waves": "slow waves",
+      "tea": "tea first",
+      "window": "the window i open first",
+      "still": "still here",
+      "memory": "a good memory"
+    },
+    "helped": ["things that helped today:", "opening a window", "one deep breath", "this"],
+    "gel": { "trying": "me, trying.", "keep": "keep this one", "both": "both. always both.", "here": "you got here ♡" }
   },
   "mood": {
     "hand": "pick one",

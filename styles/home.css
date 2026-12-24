@@ -331,6 +331,36 @@
     }
   }
 
+  /* ---------- the underline on "loud": there at once when nothing may move ---------- */
+  .home-loud {
+    position: relative;
+    white-space: nowrap;
+  }
+
+  .home-loud svg {
+    position: absolute;
+    left: 0;
+    bottom: -.08em;
+    width: 100%;
+    height: .2em;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .home-loud path {
+    fill: none;
+    stroke: var(--color-rose);
+    stroke-width: 2.6px;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Pieces only the story carries, and the hand: off until it runs. */
+  .home-piece.piece-extra,
+  .story-hand {
+    display: none;
+  }
+
   /* ---------- mood check: a notebook page ---------- */
   .home-mood,
   .home-rooms {
@@ -807,7 +837,7 @@
     container-type: inline-size;
   }
 
-  @container (max-width: 10em) {
+  @container (max-width: 12em) {
     .home-sheet > .paper-wrap > .paper:not(.paper-ruled),
     .room-reset .paper,
     .room .index-card,
@@ -827,6 +857,11 @@
 
     .home :is(h1, h2, h3) {
       hyphens: auto;
+    }
+
+    /* Very large text: the strip on the top edge would grow up under the header. */
+    .home-piece.piece-not-alone {
+      display: none;
     }
   }
 
@@ -1105,6 +1140,138 @@
       }
     }
 
+    .home-story[data-story] .home-sheet :is(.home-actions, .home-skip) {
+      opacity: var(--actions, 1);
+    }
+
+    /* ---------- the fuller story: more pieces where there is room ---------- */
+    @media (min-width: 1101px) {
+      .home-story[data-story] .home-piece.piece-extra {
+        display: block;
+      }
+
+      .home-story[data-story] .piece-extra .polaroid {
+        width: 168px;
+      }
+
+      .piece-extra .gel {
+        white-space: nowrap;
+      }
+
+      .home-story[data-story] .piece-gel-trying { top: 62px; right: calc(50% + 336px); }
+      .home-story[data-story] .piece-sky { top: 150px; right: calc(50% + 338px); }
+      .home-story[data-story] .piece-leaf { top: 57%; right: calc(50% + 412px); }
+      .home-story[data-story] .piece-heart { bottom: -34px; right: calc(50% + 330px); color: var(--color-rose); }
+      .home-story[data-story] .piece-waves { top: 112px; left: calc(50% + 346px); }
+      .home-story[data-story] .piece-postmark { top: 49%; }
+      .home-story[data-story] .piece-gel-keep { bottom: 130px; left: calc(50% + 366px); }
+      .home-story[data-story] .piece-star-two { top: -34px; left: calc(50% + 490px); color: var(--color-ink-soft); }
+
+      /* The left of the second sheet is the hand's. */
+      .home-story[data-story] .piece-ring { top: 10px; right: calc(50% + 540px); }
+      .home-story[data-story] .piece-window { top: -128px; left: calc(50% + 338px); }
+      .home-story[data-story] .piece-okay { top: 112px; left: calc(50% + 334px); }
+      .home-story[data-story] .piece-care { bottom: 2px; left: calc(50% + 356px); }
+      .home-story[data-story] .piece-spiral { top: -40px; left: calc(50% + 250px); }
+      .home-story[data-story] .piece-small-steps { bottom: -86px; right: auto; left: calc(50% + 250px); }
+      .home-story[data-story] .piece-gel-both { bottom: -96px; right: calc(50% + 110px); }
+      .home-story[data-story] .piece-star-both { bottom: -30px; right: calc(50% + 320px); color: var(--color-ink-soft); }
+
+      .home-story[data-story] .piece-gel-here { bottom: -132px; right: calc(50% + 250px); }
+    }
+
+    /* A short screen has a short sheet: fewer pieces, so that they do not pile up. */
+    @media (min-width: 1101px) and (max-height: 820px) {
+      .home-story[data-story] .home-piece:is(.piece-leaf, .piece-postmark, .piece-gel-keep, .piece-heart) {
+        display: none;
+      }
+
+      .home-story[data-story] .piece-sky { top: 124px; }
+      .home-story[data-story] .piece-waves { top: 106px; }
+      .home-story[data-story] .piece-ticket-one { bottom: -34px; }
+      .home-story[data-story] .piece-small-steps { bottom: -126px; }
+      .home-story[data-story] .piece-breathe { bottom: -44px; }
+      .home-story[data-story] .piece-care { bottom: -72px; }
+    }
+
+    /* A second column, only where it is not cut off. */
+    @media (min-width: 1360px) {
+      .home-story[data-story] .piece-tea { top: 6px; left: calc(50% + 522px); }
+      .home-story[data-story] .piece-helped { top: 262px; left: calc(50% + 486px); }
+      .home-story[data-story] .piece-still { top: -70px; right: calc(50% + 530px); }
+    }
+
+    @media (max-width: 1359px) {
+      .home-story[data-story] .home-piece:is(.piece-tea, .piece-helped, .piece-still) {
+        display: none;
+      }
+    }
+
+    .piece-helped .paper {
+      width: 178px;
+      padding: 34px 16px 16px;
+    }
+
+    .piece-helped .paper > * {
+      display: block;
+    }
+
+    .piece-helped .handwritten {
+      font-size: 1.35rem;
+      line-height: 1.15;
+    }
+
+    .piece-helped .clip {
+      position: absolute;
+      top: -20px;
+      right: 14px;
+    }
+
+    /* ---------- the dotted hand (DESIGN.md 12.1): wide screens, story running ---------- */
+    @media (min-width: 1101px) {
+      .home-story[data-story] .story-hand {
+        display: block;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        /* Clear of the second sheet, and never past the left edge. */
+        right: min(calc(50% + 350px), calc(100% - 240px));
+        width: 240px;
+        z-index: 4;
+        overflow: clip;
+        pointer-events: none;
+        opacity: 0;
+      }
+    }
+
+    .hand-arm,
+    .hand-memory {
+      position: absolute;
+      top: 0;
+      will-change: transform;
+    }
+
+    .hand-arm {
+      left: 0;
+      width: 100%;
+      color: var(--color-dusk);
+    }
+
+    .hand-arm svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Held by the fingertips, which are 138 of the drawing's 300 across. */
+    .hand-memory {
+      left: 30px;
+    }
+
+    .hand-memory .polaroid {
+      width: 160px;
+    }
+
     /* ---------- the intro: a paper page that lifts away ---------- */
     html[data-intro] .intro {
       display: block;
@@ -1227,6 +1394,52 @@
 
     html[data-motion='reduce'] .intro {
       display: none;
+    }
+
+    /* ---------- the underline draws itself once, after the pieces have settled ---------- */
+    html[data-motion='full'] .home-loud svg {
+      animation: loud-draw .9s var(--ease) both;
+    }
+
+    html[data-motion='full'][data-introduced] .home-loud svg {
+      animation-delay: 1.6s;
+    }
+
+    html[data-motion='full'][data-intro='on']:not([data-arrived]) .home-loud svg {
+      animation: none;
+      clip-path: inset(-50% 100% -50% 0);
+    }
+
+    @keyframes loud-draw {
+      from { clip-path: inset(-50% 100% -50% 0); }
+      to { clip-path: inset(-50% 0 -50% 0); }
+    }
+
+    /* ---------- the rooms land once, then tilt towards the mouse ---------- */
+    html[data-motion='full'] .room {
+      transition: rotate var(--d-quick) var(--ease), translate var(--d-quick) var(--ease), transform var(--d-quick) var(--ease);
+    }
+
+    html[data-motion='full'] .rooms-area[data-land='wait'] .room-place {
+      opacity: 0;
+    }
+
+    html[data-motion='full'] .rooms-area[data-land='land'] .room-place {
+      animation: card-land var(--d-land) var(--ease) both;
+    }
+
+    @keyframes card-land {
+      from { opacity: 0; transform: perspective(1000px) translateY(60px) rotateX(38deg); }
+      to { opacity: 1; transform: perspective(1000px) translateY(0) rotateX(0deg); }
+    }
+
+    /* Two breaths, then still (DESIGN.md 10.2). */
+    html[data-motion='full'] .rooms-area[data-breathe] .room-breath > span {
+      animation: card-breath 8s ease-in-out 2;
+    }
+
+    @keyframes card-breath {
+      45%, 55% { transform: scale(1.4); }
     }
   }
 }

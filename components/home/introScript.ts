@@ -40,6 +40,8 @@ export const introScript = `(function () {
   function skip() { finish(true) }
 
   root.setAttribute('data-intro', 'on');
+  // Kept: the underline on the heading waits for the pieces to settle (styles/home.css).
+  root.setAttribute('data-introduced', '');
   events.forEach(function (name) { addEventListener(name, skip, options) });
   var watch = new MutationObserver(function () {
     if (root.getAttribute('data-motion') === 'reduce') { over = false; finish(false) }

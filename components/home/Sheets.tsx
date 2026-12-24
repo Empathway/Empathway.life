@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { CoffeeRing, PaperClip } from '@/components/paper/Details'
 import { Doodle } from '@/components/paper/Doodle'
+import { GelNote } from '@/components/paper/GelNote'
 import { Handwritten } from '@/components/paper/Handwritten'
 import { LabelStrip } from '@/components/paper/LabelStrip'
 import { Paper } from '@/components/paper/Paper'
@@ -13,6 +14,8 @@ import { Tape } from '@/components/paper/Tape'
 import { Ticket } from '@/components/paper/Ticket'
 import { pages } from '@/content/copy'
 import { words } from './content'
+import { DottedHand } from './DottedHand'
+import { Drawing, type DrawingName } from './Drawings'
 
 const arrow = (
   <span aria-hidden="true" className="arrow">
@@ -23,6 +26,38 @@ const arrow = (
 /** One piece of decoration around a sheet. Its place is set in styles/home.css. */
 function Piece({ at, children }: { at: string; children: ReactNode }) {
   return <div className={`home-piece piece-${at}`}>{children}</div>
+}
+
+/** A piece the still page does not carry: wide screens, while the story runs. */
+function Extra({ at, children }: { at: string; children: ReactNode }) {
+  return <div className={`home-piece piece-extra piece-${at}`}>{children}</div>
+}
+
+/** A polaroid with a pen drawing: there are no photos with a licence. */
+function Snap({ name, tape }: { name: DrawingName; tape: 'stripe' | 'mustard' | 'kraft' | 'dots' | 'grid' }) {
+  return (
+    <Polaroid id={`home-${name}`} caption={words.pieces.polaroids[name]} tape={<Tape kind={tape} position="top" width={80} />}>
+      <Drawing name={name} />
+    </Polaroid>
+  )
+}
+
+/** The heading with one word underlined in rose ink (DESIGN.md 10.3). The words are unchanged. */
+function underlined(text: string, word: string) {
+  const at = text.indexOf(word)
+  if (at < 0) return text
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="home-loud">
+        {word}
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 100 10" preserveAspectRatio="none">
+          <path d="M2 6.4C22 4.6 47 6.8 70 5.2S92 4.4 98 5.6M5 8.2C30 6.6 62 8.4 95 6.8" />
+        </svg>
+      </span>
+      {text.slice(at + word.length)}
+    </>
+  )
 }
 
 /** Decoration only: hidden from screen readers and never over a sheet's words. */
@@ -71,7 +106,7 @@ export function Sheets({ chat }: { chat: boolean }) {
           <p className="home-hand">
             <Handwritten>{one.hand}</Handwritten>
           </p>
-          <h1 id="home-title">{pages['/'].h1}</h1>
+          <h1 id="home-title">{underlined(pages['/'].h1, 'loud')}</h1>
           <p className="home-lead">{chat ? one.lead : one.leadWithoutChat}</p>
           <p className="home-actions">
             {chat ? (
@@ -125,6 +160,28 @@ export function Sheets({ chat }: { chat: boolean }) {
           <Piece at="star-one">
             <Doodle name="star" size={34} />
           </Piece>
+          <Extra at="sky">
+            <Snap name="sky" tape="stripe" />
+          </Extra>
+          <Extra at="waves">
+            <Snap name="waves" tape="mustard" />
+          </Extra>
+          <Extra at="gel-trying">
+            <GelNote arrow="right" angle={-5}>
+              {pieces.gel.trying}
+            </GelNote>
+          </Extra>
+          <Extra at="gel-keep">
+            <GelNote arrow="left" angle={4}>
+              {pieces.gel.keep}
+            </GelNote>
+          </Extra>
+          <Extra at="heart">
+            <Doodle name="heart" size={56} />
+          </Extra>
+          <Extra at="star-two">
+            <Doodle name="starFilled" size={24} />
+          </Extra>
         </Pieces>
       </section>
 
@@ -158,6 +215,28 @@ export function Sheets({ chat }: { chat: boolean }) {
           <Piece at="spiral">
             <Doodle name="spiral" size={46} />
           </Piece>
+          <Extra at="tea">
+            <Snap name="tea" tape="dots" />
+          </Extra>
+          <Extra at="window">
+            <Snap name="window" tape="kraft" />
+          </Extra>
+          <Extra at="helped">
+            <Paper id="home-helped" variant="grid" attached={<PaperClip />}>
+              <Handwritten>{pieces.helped[0]!}</Handwritten>
+              {pieces.helped.slice(1).map((line) => (
+                <span key={line}>
+                  <Handwritten>{`– ${line}`}</Handwritten>
+                </span>
+              ))}
+            </Paper>
+          </Extra>
+          <Extra at="gel-both">
+            <GelNote angle={-3}>{pieces.gel.both}</GelNote>
+          </Extra>
+          <Extra at="star-both">
+            <Doodle name="star" size={30} />
+          </Extra>
         </Pieces>
       </section>
 
@@ -197,9 +276,16 @@ export function Sheets({ chat }: { chat: boolean }) {
           <Piece at="star-three">
             <Doodle name="starFilled" size={30} />
           </Piece>
+          <Extra at="still">
+            <Snap name="still" tape="grid" />
+          </Extra>
+          <Extra at="gel-here">
+            <GelNote angle={-4}>{pieces.gel.here}</GelNote>
+          </Extra>
         </Pieces>
       </section>
 
+      <DottedHand />
       <p className="story-hint" aria-hidden="true">
         <Handwritten>{words.story.hint}</Handwritten>
         <Doodle name="arrow" size={28} />

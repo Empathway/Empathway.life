@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { camera, chapterAt, ORIGIN_Y, PERSPECTIVE, REST, sheetState } from '@/lib/home/story'
+import { camera, chapterAt, handAt, LIFT, ORIGIN_Y, PERSPECTIVE, REST, sheetState } from '@/lib/home/story'
 import { reducedMotionNow } from '@/lib/useReducedMotion'
 
 /** How far each piece of a sheet's decoration leans outwards as it comes forward. */
@@ -33,6 +33,12 @@ export function StoryMotion() {
       pieces: [],
     }))
     const dots = [...story.querySelectorAll<HTMLElement>('.story-dots i')]
+    // The dotted hand: absent when SHOW_HAND is off.
+    const hand = story.querySelector<HTMLElement>('.story-hand')
+    const arm = hand?.querySelector<HTMLElement>('.hand-arm') ?? null
+    const memory = hand?.querySelector<HTMLElement>('.hand-memory') ?? null
+    let restTop = 0
+    let armWidth = 0
 
     let on = false
     let startY = 0
@@ -58,15 +64,21 @@ export function StoryMotion() {
       turnY += (mouseY - turnY) * 0.07
       let reading = false
       sheets.forEach((sheet, index) => {
-        const { rel, opacity, reading: readable } = sheetState(index, cam)
+        const { rel, depth: drawn, leaving, opacity, reading: readable } = sheetState(index, cam)
         const shown = opacity > 0.01
         reading ||= readable
         sheet.el.style.opacity = opacity.toFixed(3)
         // Faded sheets stay in the page: the keyboard and screen readers reach them.
         sheet.el.style.pointerEvents = opacity > 0.6 ? '' : 'none'
+        // A sheet's buttons are seen only when the sheet is nearly all there: they
+        // go first as it leaves and come last as it arrives.
+        sheet.el.style.setProperty('--actions', Math.max(0, opacity * 4 - 3).toFixed(2))
         if (!shown) return
         const near = Math.min(rel, PERSPECTIVE - 500)
-        sheet.el.style.transform = Math.abs(near) < 0.5 ? '' : `perspective(${PERSPECTIVE}px) translateZ(${near.toFixed(1)}px)`
+        sheet.el.style.transform =
+          Math.abs(drawn) < 0.5 && !leaving
+            ? ''
+            : `perspective(${PERSPECTIVE}px) translate3d(0, ${(-leaving * LIFT).toFixed(1)}px, ${drawn.toFixed(1)}px)`
         const forward = Math.max(0, PERSPECTIVE / (PERSPECTIVE - near) - 1)
         for (const { el, x, y, depth } of sheet.pieces) {
           const k = forward * depth
@@ -78,6 +90,16 @@ export function StoryMotion() {
             : `perspective(${PERSPECTIVE}px) translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotateY(${(turnX * 7).toFixed(2)}deg) rotateX(${(-turnY * 5).toFixed(2)}deg)`
         }
       })
+      if (arm && memory && armWidth) {
+        const { shown, down, up } = handAt(p)
+        // The drawing is 300 wide; its fingertips are 572 down it.
+        const k = armWidth / 300
+        const reach = restTop - 572 * k + 8
+        const away = restTop + 600
+        hand!.style.opacity = (shown * sheetState(1, cam).opacity).toFixed(3)
+        arm.style.transform = `translateY(${(reach - (1 - down) * (reach + 620 * k) - up * away).toFixed(1)}px)`
+        memory.style.transform = `translateY(${(restTop - up * away).toFixed(1)}px) rotate(${(-5 + up * 12).toFixed(1)}deg)`
+      }
       // Stage furniture is shown only beside a sheet at rest: a sheet flying past would be under it.
       story!.toggleAttribute('data-reading', reading)
       story!.toggleAttribute('data-started', p > 0.04)
@@ -98,6 +120,8 @@ export function StoryMotion() {
       }
       for (const name of ['data-story', 'data-reading', 'data-started', 'data-moving', 'data-hint', 'style']) story!.removeAttribute(name)
       root.removeAttribute('data-home-story')
+      for (const el of [hand, arm, memory]) el?.removeAttribute('style')
+      armWidth = 0
     }
 
     /** Turns the story on if it may run and fits. Reads layout; never in a scroll frame. */
@@ -134,6 +158,8 @@ export function StoryMotion() {
             return { el, x: x - originX, y: el.offsetTop + el.offsetHeight / 2 - originY, depth: DEPTH[i % DEPTH.length]! }
           })
       }
+      restTop = height * 0.58
+      armWidth = arm?.offsetWidth ?? 0
       // The scroll hint needs a clear strip under the first sheet.
       const first = sheets[0]!
       story!.toggleAttribute('data-hint', height - (first.el.offsetTop + first.el.offsetHeight) >= 72)

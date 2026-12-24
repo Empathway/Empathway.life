@@ -1,5 +1,6 @@
 import { Intro } from '@/components/home/Intro'
 import { MoodCheck } from '@/components/home/MoodCheck'
+import { RoomMotion } from '@/components/home/RoomMotion'
 import { Rooms } from '@/components/home/Rooms'
 import { Sheets } from '@/components/home/Sheets'
 import { StoryMotion } from '@/components/home/StoryMotion'
@@ -27,6 +28,7 @@ export default function Page() {
     <main id="main" className="home">
       <Intro />
       <StoryMotion />
+      <RoomMotion />
       <Sheets chat={features.chat} />
 
       <section className="home-mood" id="mood" data-home="mood" aria-labelledby="mood-title">

@@ -58,9 +58,9 @@ async function scrollToY(page: Page, y: number) {
  */
 const problems = (page: Page, clear: number) =>
   page.evaluate((gap) => {
-    const DECORATION = '.home-piece > *, .story-hint, .story-dots, .tape, .home-bigmark, .rooms-deco > *, .mood-heart, .mood-polaroid, .pin, .clip, .room-breath, .footer-note'
+    const DECORATION = '.home-piece > *, .story-hint, .story-dots, .tape, .home-bigmark, .rooms-deco > *, .mood-heart, .mood-polaroid, .pin, .clip, .room-breath, .footer-note, .hand-arm svg, .hand-memory > .polaroid'
     /** The free pieces, which must also keep their distance from a sheet's words. */
-    const LOOSE = '.home-piece > *, .story-hint, .story-dots'
+    const LOOSE = '.home-piece > *, .story-hint, .story-dots, .hand-arm svg, .hand-memory > .polaroid'
     type Box = { left: number; top: number; right: number; bottom: number }
     const header = document.querySelector('.site-header')!
     const under = header.getBoundingClientRect().bottom

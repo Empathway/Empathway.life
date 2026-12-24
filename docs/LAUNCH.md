@@ -61,6 +61,8 @@
 - Home story, on a real mid-range iPhone and Android phone (`/`, step 9): scroll the whole story down and back with a thumb, fast and slow, and say whether it is smooth (step 9's "Done when"; only a slowed-down desktop browser has been measured). Check that nothing jumps when the address bar hides, that `Skip the story` works, and that the intro can be tapped away and `Get help now` tapped during it. Do the same in Firefox and Safari.
 - With a screen reader, on `/` with movement on: all three sheets are read, and Tab brings each link into view.
 - Someone who gets motion sickness, or is tired, tries the story and says whether it is too much (`/`).
+- **The dotted hand (step 10's "Done when"; nobody has done this):** show it to five people (`/` on a screen at least 1101 px wide, scroll to the second sheet). If even one finds it unsettling, remove it: set `SHOW_HAND` to `false` in `components/home/DottedHand.tsx` and rebuild.
+- A person looks at Home's drawings (the polaroids, the hand, the underline, the landing cards) and says whether they read as handmade, and whether the desk looks like dark card rather than wood (`step10-*` screenshots). Real photos, if any: add them with a licence in `content/image-credits.json`.
 - Whoever checks the privacy page: Home keeps one entry, `intro-seen`, in `sessionStorage` until the tab closes, so the intro shows once (DESIGN.md 12.1). DESIGN.md 16's table and `content/policy-text.ts` do not list it.
 - On a real iPhone and Android phone: open the keyboard on `/chat`; the box, `Send` and `Get help now` stay in view, also after the card appears.
 - With VoiceOver and TalkBack: are new replies read, is the card announced, does focus stay in the box?
