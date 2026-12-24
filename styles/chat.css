@@ -1,0 +1,375 @@
+/*
+ * Talk it through (DESIGN.md 12.2, PAGE-LAYOUTS.md 4): one sheet of lined paper
+ * with a strip of tape, and nothing else. The box and the card are straight,
+ * with no tape, texture or movement around them.
+ */
+@layer components {
+  .chat-page {
+    max-width: calc(var(--container-form) + 2 * var(--page-margin));
+    margin-inline: auto;
+    padding: var(--space-4) var(--page-margin) 0;
+  }
+
+  /* The header stays, and moves down with the visible screen when a phone
+     keyboard pushes the page up, so Get help now is never out of sight. */
+  html:has(.chat-page) .site-header {
+    position: sticky;
+    /* Over the header's own "scroll away" rule: here it never leaves. */
+    translate: 0 var(--chat-top, 0px) !important;
+    transition: none;
+  }
+
+  .chat-sheet {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 640px;
+    /* The page moves only when asked to: new words above the box must not drag it. */
+    overflow-anchor: none;
+    padding: var(--space-4) var(--space-4) 0;
+    background-color: var(--color-paper);
+    background-image:
+      var(--tooth),
+      repeating-linear-gradient(transparent 0 calc(2rem - 1px), rgb(143 166 189 / 0.14) calc(2rem - 1px) 2rem);
+    background-size: 240px 240px, 100% 2rem;
+    box-shadow: var(--shadow-rest);
+    overflow-wrap: anywhere;
+  }
+
+  /* The rose margin line of the mockup, where there is room for a margin. */
+  @media (min-width: 521px) {
+    .chat-sheet {
+      padding-left: var(--space-6);
+      background-image:
+        var(--tooth),
+        linear-gradient(90deg, transparent 36px, rgb(215 154 146 / 0.38) 36px 37.5px, transparent 38px),
+        repeating-linear-gradient(transparent 0 calc(2rem - 1px), rgb(143 166 189 / 0.14) calc(2rem - 1px) 2rem);
+      background-size: 240px 240px, 100% 100%, 100% 2rem;
+    }
+  }
+
+  .chat-head h1 {
+    margin: 0 0 var(--space-1);
+  }
+
+  .chat-head p {
+    margin: 0;
+  }
+
+  .chat-head > p,
+  .chat-how {
+    font-size: var(--text-small);
+    color: var(--color-ink-soft);
+  }
+
+  .chat-how summary {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-height: 44px;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .chat-how p + p {
+    margin-top: var(--space-1);
+  }
+
+  .chat-how strong {
+    color: var(--color-ink);
+  }
+
+  /* ---------- messages: 24 apart, two from the same side 8 apart ---------- */
+  .chat-log {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: var(--space-3);
+    margin: var(--space-3) 0 0;
+  }
+
+  .chat-message p {
+    margin: 0;
+    line-height: 2rem;
+  }
+
+  .chat-message p + p {
+    margin-top: var(--space-1);
+  }
+
+  .chat-helper {
+    align-self: flex-start;
+    max-width: 90%;
+  }
+
+  .chat-you {
+    align-self: flex-end;
+    max-width: 80%;
+    padding: 14px 20px;
+    background-color: var(--color-paper-2);
+    background-image: var(--tooth);
+    box-shadow: var(--shadow-rest);
+  }
+
+  .chat-you p {
+    white-space: pre-wrap;
+    line-height: 1.6;
+    text-align: start;
+  }
+
+  .chat-helper + .chat-helper,
+  .chat-you + .chat-you {
+    margin-top: calc(var(--space-1) - var(--space-3));
+  }
+
+  .chat-message .chat-links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-3);
+  }
+
+  .chat-links a,
+  .chat-noscript a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    color: var(--color-ink);
+    font-weight: 600;
+    text-underline-offset: 5px;
+  }
+
+  .chat-noscript {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-4);
+  }
+
+  .chat-links a:hover,
+  .chat-noscript a:hover,
+  .chat-notice a:hover,
+  .chat-retry:hover,
+  .chat-how summary:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .chat-scribble {
+    color: var(--color-ink-soft);
+  }
+
+  .chat-scribble path {
+    stroke-dasharray: 100;
+    animation: chat-draw 900ms var(--ease, ease) both;
+  }
+
+  @keyframes chat-draw {
+    from {
+      stroke-dashoffset: 100;
+    }
+  }
+
+  .chat-status p {
+    margin: var(--space-2) 0 0;
+  }
+
+  .chat-new {
+    position: sticky;
+    bottom: calc(var(--chat-below, 0px) + var(--chat-dock, 0px) + var(--space-1));
+    align-self: center;
+    z-index: var(--z-content);
+    background-color: var(--color-paper-2);
+  }
+
+  .chat-slips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: var(--space-3) 0 var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  /* ---------- the lowest part ---------- */
+  .chat-dock {
+    margin: 0 calc(-1 * var(--space-4));
+    padding: var(--space-1) var(--space-4) calc(var(--space-2) + env(safe-area-inset-bottom));
+    border-top: 1.5px solid var(--color-ink-soft);
+    background: var(--color-paper);
+    z-index: var(--z-content);
+  }
+
+  /* Out to the sheet's edge, over the margin line. Its own padding stays even, so
+     that the card's two buttons fit side by side (PAGE-LAYOUTS.md 4). */
+  @media (min-width: 521px) {
+    .chat-dock {
+      margin-left: calc(-1 * var(--space-6));
+    }
+  }
+
+  .chat-dock[data-pinned='yes'] {
+    position: sticky;
+    bottom: var(--chat-below, 0px);
+  }
+
+  .chat-dock .crisis-note {
+    max-width: none;
+  }
+
+  .chat-dock .crisis-card-region:has(.crisis-note) {
+    margin-block: var(--space-1);
+  }
+
+  .chat-write label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  /* At large text on a small screen, Send drops under the box. */
+  .chat-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: flex-end;
+    gap: var(--space-1);
+  }
+
+  /* One to six lines, then it scrolls; fewer when little of the screen can be seen. */
+  .chat-row textarea.field-input {
+    flex: 1 1 10rem;
+    min-width: 0;
+    min-height: 52px;
+    max-height: min(calc(6 * 1.5em + 27px), max(52px, calc(var(--chat-visible, 100dvh) * 0.28)));
+    line-height: 1.5;
+    resize: none;
+    font-size: var(--text-body);
+  }
+
+  .chat-row .btn {
+    flex: none;
+    padding-inline: var(--space-3);
+  }
+
+  .chat-write p {
+    margin: 4px 0 0;
+    font-size: var(--text-small);
+    line-height: 1.4;
+    color: var(--color-ink-soft);
+  }
+
+  .chat-write .chat-count,
+  .chat-write .chat-hint {
+    margin: 0;
+  }
+
+  .chat-count:not(:empty) {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .chat-write .chat-notice p {
+    color: var(--color-ink);
+  }
+
+  .chat-notice a,
+  .chat-retry {
+    display: inline-block;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 10px 4px;
+    border: 0;
+    background: none;
+    color: var(--color-ink);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .chat-hint {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .chat-write .chat-hint {
+      display: block;
+      margin-top: 4px;
+    }
+  }
+
+  .chat-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    padding-block: var(--space-1);
+  }
+
+  .chat-actions .btn-text {
+    min-height: 44px;
+    padding-inline: 0;
+    font-size: var(--text-small);
+  }
+
+  .chat-ask {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+  }
+
+  .chat-ask p {
+    flex-basis: 100%;
+    margin: 0;
+  }
+
+  @media (max-width: 520px) {
+    /* The full width of the screen, from the header down, with no side margins. */
+    .chat-page {
+      padding: var(--space-2) 0 0;
+    }
+
+    .chat-sheet {
+      min-height: calc(100dvh - 84px);
+      padding: var(--space-3) var(--space-2) 0;
+      box-shadow: none;
+    }
+
+    .chat-actions {
+      justify-content: flex-end;
+    }
+
+    .chat-dock {
+      margin-inline: calc(-1 * var(--space-2));
+      padding-inline: var(--space-2);
+    }
+
+    .chat-row .btn {
+      padding-inline: var(--space-2);
+    }
+
+    .chat-noscript {
+      padding-inline: var(--space-2);
+    }
+  }
+
+  html[data-motion='reduce'] .chat-scribble path {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion]) .chat-scribble path {
+      animation: none;
+    }
+  }
+
+  .chat-not-ready a {
+    display: inline-block;
+    padding-block: 6px;
+    text-underline-offset: 5px;
+  }
+}

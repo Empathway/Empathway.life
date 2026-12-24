@@ -62,8 +62,31 @@ export function replyApproval(root: string): Approval {
   return { approved: problems.length === 0, problems }
 }
 
+/**
+ * The word lists that pick a reply (content/chat-matching.json) were written by the builder,
+ * because the documents name the feelings and topics but give no words. They decide which
+ * reply a visitor gets, so they need the reviewer's signature like the replies do.
+ */
+export function matchingApproval(root: string): Approval {
+  const file = join(root, 'content', 'chat-matching.json')
+  const name = 'content/chat-matching.json'
+  if (!existsSync(file)) return { approved: false, problems: [`${name} is missing (the word lists that pick a reply)`] }
+  let data: unknown
+  try {
+    data = JSON.parse(readFileSync(file, 'utf8'))
+  } catch {
+    return { approved: false, problems: [`${name} cannot be read`] }
+  }
+  const problems = signed(data) ? [] : [`${name}: the word lists that pick a reply are not approved`]
+  return { approved: problems.length === 0, problems }
+}
+
 /** Chat is published only when everything here passes. */
 export function chatApproval(root: string): Approval {
-  const problems = [...safetyApproval(root).problems, ...replyApproval(root).problems]
+  const problems = [
+    ...safetyApproval(root).problems,
+    ...replyApproval(root).problems,
+    ...matchingApproval(root).problems,
+  ]
   return { approved: problems.length === 0, problems }
 }
