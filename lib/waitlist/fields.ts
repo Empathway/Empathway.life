@@ -9,8 +9,11 @@ export type Problem = 'required' | 'format' | 'too_long'
 export type Problems = Partial<Record<'email' | 'name' | 'heardFrom' | 'adult' | 'consent' | 'consentVersion', Problem>>
 export type Fields = { email: string; name: string | null; heardFrom: string | null; consentVersion: string }
 
-// Line breaks and other control characters, so nothing can add an email header later.
-const CONTROL = /[\u0000-\u001f\u007f\u2028\u2029]/
+// Line breaks and other control characters, so nothing can add an email header
+// later, and half characters, which a database cannot hold.
+const CONTROL = /[\p{Cc}\p{Cs}\u2028\u2029]/u
+// An address also takes no invisible characters: it would look like another one.
+const INVISIBLE = /\p{Cf}/u
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function emailProblem(value: unknown): Problem | undefined {
@@ -19,7 +22,7 @@ export function emailProblem(value: unknown): Problem | undefined {
   const email = value.trim()
   if (email === '') return 'required'
   if (email.length > LIMITS.email) return 'too_long'
-  return CONTROL.test(email) || !EMAIL.test(email) ? 'format' : undefined
+  return CONTROL.test(email) || INVISIBLE.test(email) || !EMAIL.test(email) ? 'format' : undefined
 }
 
 function lineProblem(value: unknown, max: number): Problem | undefined {

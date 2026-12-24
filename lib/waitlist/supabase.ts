@@ -27,6 +27,8 @@ export function supabaseStore(url: string, key: string, send: typeof fetch = fet
         }),
         signal,
         cache: 'no-store',
+        // A redirect would send the key and the entry on to wherever it points.
+        redirect: 'error',
       })
       // The reply's text is not read: an error from a database can quote the row.
       if (!response.ok) throw new Error(`database answered ${response.status}`)
