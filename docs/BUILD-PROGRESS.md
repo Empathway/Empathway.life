@@ -178,7 +178,7 @@ The component wraps everything in the frame:
 - **Client components:** `NavLink` and `HeaderFrame` only (under 0.5 KB), so that `aria-current` and the fixed header are in the static HTML. The menu uses `<dialog>` with `command`/`commandfor`; an inline script covers older browsers. With no JavaScript in an older browser `Menu` does nothing, and the footer has the same links.
 - **Still in brackets:** preview footer `[contact email]`. Not in public.
 - **For step 3:** `.help-button` styles and the footer's ruled page are local; they can move to the shared Button and `<RuledPage>` later, without adding any movement or texture to crisis information.
-- Fixed after step 3 found it: at 320 px wide with text at 200%, the header pushed every page sideways to 388 px. The header row now wraps, so `Menu` drops to a second line and `Get help now` stays fully in view. The footer's two link columns fall to one when a word no longer fits. Tested on `/`, `/help` and `/reset`.
+- Fixed after step 3 found it: at 320 px wide with text at 200%, the header pushed every page sideways to 388 px. The header row now wraps, so `Menu` drops to a second line and `Get help now` stays fully in view. The footer's two link columns fall to one when a word no longer fits. That change first broke the single row of footer links at 901 px and wider (step 4 noticed); fixed, with a test. Tested on `/`, `/help` and `/reset`.
 
 ## Step 3: paper materials and controls
 

@@ -90,6 +90,16 @@ test.describe('a phone without JavaScript', () => {
   })
 })
 
+test('on a wide screen the footer links sit in one row', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/help')
+  for (const name of ['Footer', 'Policies']) {
+    const tops = await page.getByRole('navigation', { name }).getByRole('link').evaluateAll((links) => links.map((a) => Math.round(a.getBoundingClientRect().top)))
+    expect(tops.length).toBeGreaterThan(1)
+    expect(new Set(tops).size, `${name} links`).toBe(1)
+  }
+})
+
 test.describe('text at 200%', () => {
   for (const path of ['/', '/help', '/reset']) {
     test(`${path} does not scroll sideways at 320 px, and Get help now stays in view`, async ({ page }) => {

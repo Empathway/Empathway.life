@@ -489,6 +489,12 @@
       justify-content: center;
     }
 
+    /* One row here: the two-column rule above is for narrow screens only. */
+    .footer-pages nav li,
+    .footer-settings nav li {
+      flex: none;
+    }
+
     .footer-pages nav ul,
     .footer-settings nav ul {
       display: flex;
